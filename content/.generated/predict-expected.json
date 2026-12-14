@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "entries": {
+    "modern-js.start.es-modules.predict-destructure": {
+      "inputHash": "45795437d2db2f033f210a5efe4967cd0217283907ac4adb6214f5d788287d9f",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "4500원"
+        ]
+      }
+    }
+  }
+}

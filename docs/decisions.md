@@ -54,3 +54,22 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
   최소 1단원 콘텐츠로 읽기→편집→실행→채점 루프를 완성합니다.
 - PR은 골격·패키지 복사·서버·웹·콘텐츠·e2e의 작은 단위로 나눕니다.
 - React JSX 샌드박스 v2, Next.js 컨테이너 실행, 전체 콘텐츠는 Phase 1 이후로 미룹니다.
+
+## D-007. Phase 0 콘텐츠는 모듈 단원 1개, 분량 기준은 잠정 — `확정`
+- 2026-12-14, Phase 0 구현 결정.
+- 콘텐츠는 `모던 JavaScript` 과정의 `ES 모듈로 코드 나누기` 단원 하나로 시작합니다.
+  연습 4개(mcq, fill_blank, predict_output, implement_function), 본문 확인 2개,
+  직접 써 보기 1개, 실행 예제 1개입니다.
+- 분량 기준은 Phase 0에서 잠정값을 씁니다. 단원당 연습 4~8개, 개념당 1개, 유형 구성비는
+  경고로 두고 `content:check`가 통과하게 합니다. Phase 2에서 제품 목표(단원 10~30개,
+  개념 6개, 유형 구성비)로 되돌립니다.
+- `content:check:run --frozen`이 쓰는 `content/.generated/predict-expected.json`은 저장소에
+  커밋합니다. `content/dist/`는 커밋하지 않습니다.
+
+## D-008. Phase 0 실행 검증은 클래식 스크립트까지 — `확정`
+- 2026-12-14, Phase 0 구현 결정.
+- 복사한 러너는 `js-console`·`dom` 모드에서 클래식 스크립트를 실행합니다. ES 모듈의
+  `import`·`export` 문법은 Phase 0 콘텐츠에서 mcq·fill_blank·개념 설명으로 다루고, 실행 예제와
+  코드 문제는 모듈 문법 없이 검증합니다.
+- React 샌드박스 v2(Phase 1)에서 `esbuild-wasm`으로 JSX·ES 모듈을 번들해 실행하는 경로를
+  추가하고, 그때 모듈 실행 문제를 콘텐츠에 넣습니다.

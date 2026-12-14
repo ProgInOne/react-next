@@ -1,0 +1,9 @@
+id: proginone-react-next
+version: 2026.12.14.1
+schemaVersion: 1
+title: 웹 개발자 트랙
+tracks:
+  - id: web-developer
+    title: 웹 개발자 트랙
+    summary: 모던 JavaScript에서 React, Next.js 앱 개발까지 이어지는 통합 웹 개발 트랙입니다.
+    courses: [modern-js]

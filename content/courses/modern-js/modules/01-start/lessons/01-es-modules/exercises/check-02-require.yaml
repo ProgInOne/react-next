@@ -1,0 +1,29 @@
+id: modern-js.start.es-modules.check-require
+type: true_false
+difficulty: 1
+usage: check
+concepts:
+  - { id: javascript.modules.esm, weight: 1 }
+tags: [modules, require, browser]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: '브라우저에서 `<script type="module">`로 불러온 파일 안에서는 `require()`로 다른 파일을 가져와도 된다.'
+  answer: false
+  misconceptionIfWrong: javascript.mc.require-in-browser
+misconceptions: [javascript.mc.require-in-browser]
+hints:
+  - >-
+    `require()`는 어느 런타임의 방식인지 떠올려 보세요.
+  - >-
+    브라우저의 ES 모듈은 `import`와 `export`를 써요.
+  - >-
+    브라우저 모듈에 `require()`를 쓰면 `require is not defined` 오류가 나요.
+explanation: |
+  틀린 문장이에요. 브라우저의 ES 모듈은 `import`와 `export`를 써요. `require()`는 Node.js의 CommonJS 방식이고, 브라우저 모듈에는 기본으로 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
