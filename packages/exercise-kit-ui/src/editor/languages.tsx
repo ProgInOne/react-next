@@ -26,6 +26,8 @@ const support = (
 
 export const EDITOR_LANGUAGES: Readonly<Record<EditorLanguage, EditorLanguageSupport>> = {
   js: support('js', /\.m?js$/i, () => javascript()),
+  jsx: support('jsx', /\.jsx$/i, () => javascript({ jsx: true })),
+  tsx: support('tsx', /\.tsx$/i, () => javascript({ jsx: true, typescript: true })),
   html: support('html', /\.html?$/i, () => html({ autoCloseTags: false })),
   css: support('css', /\.css$/i, () => css()),
 };

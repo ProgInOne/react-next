@@ -1,0 +1,155 @@
+<Section kind="objectives">
+- 컴포넌트를 함수로 만들고 JSX를 돌려주게 할 수 있어요.
+- props로 값을 전달하고, props를 직접 바꾸지 않고 읽기만 한다는 것을 설명할 수 있어요.
+- `useState`의 상태와 setter를 구분하고, 이벤트 처리기에서 setter로 상태를 바꿀 수 있어요.
+- 배열을 `map`으로 목록으로 그리고 각 항목에 안정적인 `key`를 줄 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+React는 화면을 **컴포넌트**라는 작은 단위로 나눠 만들어요. 컴포넌트는 값을 받아 화면을 설명하는 JSX를 돌려주는 함수예요. 화면이 바뀌어야 할 때는 React가 기억하는 **state**를 setter로 바꾸고, React가 달라진 부분을 다시 그려 줘요.
+
+이 단원에서는 <ConceptLink to="react.core.components">컴포넌트</ConceptLink>, <ConceptLink to="react.core.props">props</ConceptLink>, <ConceptLink to="react.core.state">state</ConceptLink>, <ConceptLink to="react.core.lists">목록과 key</ConceptLink>를 한 화면에서 함께 연습해요.
+</Section>
+
+<Section kind="principle">
+### 컴포넌트는 함수, 화면은 JSX
+
+```jsx
+function Greeting() {
+  return <h1>안녕하세요</h1>;
+}
+```
+
+JSX는 JavaScript 안에서 HTML처럼 화면 구조를 적는 문법이에요. JSX에서 컴포넌트를 쓸 때는 함수를 직접 호출하지 않고 `<Greeting />`처럼 태그로 써요. React가 컴포넌트를 호출하고 결과를 화면에 배치해요.
+
+### props는 부모가 주는 읽기 전용 값
+
+```jsx
+function Greeting({ name }) {
+  return <h1>안녕하세요, {name}!</h1>;
+}
+
+function App() {
+  return <Greeting name="코코" />;
+}
+```
+
+`name="코코"`가 props예요. 자식은 `{name}`으로 읽어 화면에 넣기만 하고, `name`을 직접 바꾸지 않아요. 값을 바꾸고 싶다면 값을 가진 부모의 state를 바꿔 새 props를 내려 줘요.
+
+### state는 setter로 바꾼다
+
+```jsx
+import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      count: {count}
+    </button>
+  );
+}
+```
+
+`count`는 현재 상태, `setCount`는 상태를 바꾸는 setter예요. 버튼을 누르면 `setCount`가 새 값을 저장하고 React가 컴포넌트를 다시 렌더링해요. `count = count + 1`처럼 직접 바꾸면 React가 모르기 때문에 화면이 갱신되지 않아요.
+
+### 목록은 map과 key로
+
+```jsx
+function FruitList({ fruits }) {
+  return (
+    <ul>
+      {fruits.map((fruit) => (
+        <li key={fruit.id}>{fruit.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+배열을 `map`으로 JSX 목록으로 바꿔요. 각 `<li>`에는 항목을 구분하는 `key`가 필요하고, 보통 데이터의 `id`를 써요.
+</Section>
+
+<Section kind="examples">
+아래 컴포넌트는 props로 이름을 받고, state로 숫자를 기억해요. 실행은 이어지는 직접 써 보기와 연습 문제에서 해 볼 수 있어요.
+
+```jsx
+import { useState } from 'react';
+
+function Greeting({ name }) {
+  return <h1>안녕하세요, {name}!</h1>;
+}
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  return (
+    <main>
+      <Greeting name="코코" />
+      <button onClick={() => setCount(count + 1)}>count: {count}</button>
+    </main>
+  );
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. `App`이 `Greeting`에 `name="코코"`를 넘겨요.
+2. `Greeting`은 `{name}` 자리에 `코코`를 넣어 `<h1>안녕하세요, 코코!</h1>`을 돌려줘요.
+3. 버튼을 누르면 `setCount(count + 1)`이 실행돼요. React는 `count`가 바뀐 것을 알고 `App`을 다시 렌더링해 `count: 1`을 보여 줘요.
+4. 목록을 그릴 때는 `map`의 각 항목에 `key`를 주어 React가 항목을 구분하게 해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="react.mc.component-call">
+<Wrong>`return Greeting();`처럼 컴포넌트를 직접 호출한다.</Wrong>
+<Actual>JSX에서는 `<Greeting />`처럼 태그로 써요. React가 컴포넌트를 호출해요.</Actual>
+<Right>화면에 컴포넌트를 배치할 때는 항상 JSX 태그로 써요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.props-mutation">
+<Wrong>자식 컴포넌트에서 `props.name = '다른 이름';`으로 props를 바꾼다.</Wrong>
+<Actual>props는 읽기 전용이에요. 직접 바꿔도 React가 화면을 갱신하지 않아요.</Actual>
+<Right>값을 바꾸려면 부모의 state를 바꾸고 새 props를 내려 주세요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.state-direct">
+<Wrong>`count = count + 1;`처럼 state 값을 직접 바꾼다.</Wrong>
+<Actual>React가 변경을 알지 못해 다시 렌더링하지 않아요.</Actual>
+<Right>`setCount(count + 1)`처럼 setter를 불러요. 배열·객체는 새 값을 만들어 setter에 넘겨요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.missing-key">
+<Wrong>`fruits.map((fruit) => <li>{fruit.name}</li>)`처럼 key를 빼고 목록을 그린다.</Wrong>
+<Actual>React가 콘솔에 key 경고를 내고, 항목 순서가 바뀔 때 상태를 잘못 연결할 수 있어요.</Actual>
+<Right>각 항목에 `<li key={fruit.id}>`처럼 안정적인 key를 주세요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+React 프로젝트에서는 화면을 컴포넌트 파일로 나누고, 부모가 데이터와 콜백을 props로 내려 줘요. 상태는 그 상태를 실제로 바꾸는 컴포넌트 가까이에 두고, 여러 곳에서 같은 값이 필요하면 공통 부모로 올려요. 이 원칙을 "state 끌어올리기"라고 해요.
+</Section>
+
+<Section kind="check">
+JSX에서 컴포넌트를 쓰는 방법을 확인해 보세요.
+
+<InlineExercise ref="react-core.start.components.check-jsx" />
+</Section>
+
+<Section kind="practice">
+props로 값을 받는 컴포넌트를 직접 작성해 보세요.
+
+<TryIt ref="react-core.start.components.try-greeting" />
+</Section>
+
+<Section kind="summary">
+- 컴포넌트는 props를 받아 JSX를 돌려주는 함수이고, JSX에서는 `<Greeting />`처럼 태그로 써요.
+- props는 부모가 주는 읽기 전용 값이에요. 바꾸려면 부모의 state를 바꿔요.
+- state는 `useState`의 setter로 바꾸고, React가 다시 렌더링해 화면을 갱신해요.
+- 목록은 `map`으로 그리고 항목마다 안정적인 `key`를 줘요.
+</Section>
+
+<Section kind="next">
+다음에는 컴포넌트 사이의 데이터 흐름을 넓혀서, 폼 입력과 조건부 렌더링, 부수 효과(`useEffect`)를 다뤄요.
+</Section>

@@ -1,0 +1,28 @@
+# 웹 개발자 트랙의 React 개념
+
+- id: react.core.components
+  title: 컴포넌트
+  importance: standard
+  summary: React 컴포넌트는 props를 받아 JSX(화면 설명)를 돌려주는 함수예요. 화면을 컴포넌트 단위로 나누면 재사용과 수정이 쉬워져요.
+  misconceptions: [react.mc.component-call]
+
+- id: react.core.props
+  title: props
+  importance: standard
+  summary: props는 부모 컴포넌트가 자식 컴포넌트에 넘기는 읽기 전용 값이에요. 자식은 props를 바꾸지 않고 화면을 그리는 데만 써요.
+  prerequisites: [react.core.components]
+  misconceptions: [react.mc.props-mutation]
+
+- id: react.core.state
+  title: state
+  importance: standard
+  summary: state는 컴포넌트가 기억하는 값이에요. useState가 주는 setter로 바꾸면 React가 다시 렌더링해서 화면을 갱신해요.
+  prerequisites: [react.core.components]
+  misconceptions: [react.mc.state-direct]
+
+- id: react.core.lists
+  title: 목록과 key
+  importance: standard
+  summary: 배열을 map으로 JSX 목록으로 바꿀 때 항목마다 안정적인 key를 줘요. key는 React가 항목을 구분해 효율적으로 갱신하는 데 쓰여요.
+  prerequisites: [react.core.components]
+  misconceptions: [react.mc.missing-key]

@@ -11,10 +11,12 @@ describe('REACT_NEXT_WEB_LANGUAGE', () => {
     expect(REACT_NEXT_WEB_LANGUAGE.exercises.codeTypes.has('web_task')).toBe(true);
   });
 
-  it('highlights JavaScript course snippets and fences', () => {
+  it('highlights JavaScript and React course snippets and fences', () => {
     expect(codeLanguageKey('javascript', 'console.log(1)')).toBe('js');
+    expect(codeLanguageKey('react', 'function App() { return <p />; }')).toBe('jsx');
     expect(fenceKey('javascript')).toBe('js');
-    expect(fenceKey('tsx')).toBeNull();
+    expect(fenceKey('jsx')).toBe('jsx');
+    expect(fenceKey('python')).toBeNull();
   });
 
   it('labels the modern JavaScript course language', () => {

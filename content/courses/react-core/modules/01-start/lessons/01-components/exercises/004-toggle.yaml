@@ -1,0 +1,93 @@
+id: react-core.start.components.toggle
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.core.state, weight: 0.5 }
+  - { id: react.core.components, weight: 1 }
+tags: [react, state, conditional-rendering, event]
+estimatedSeconds: 240
+prompt: |
+  `설명 보기` 버튼을 누르면 설명 문단이 나타나고, 버튼 글자가 `설명 숨기기`로 바뀌게 하세요. 처음에는 설명이 보이지 않아야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [visible, setVisible] = useState(false);
+            return (
+              <main>
+                <button type="button">설명 보기</button>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [visible, setVisible] = useState(false);
+            return (
+              <main>
+                <button type="button" onClick={() => setVisible(!visible)}>
+                  설명 {visible ? '숨기기' : '보기'}
+                </button>
+                {visible && <p>React는 화면을 컴포넌트로 나눠요.</p>}
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: hidden-first
+      description: >-
+        처음에는 설명 문단이 없어야 합니다.
+      selector: p
+      expect:
+        exists: false
+    - kind: event
+      id: shows-description
+      description: >-
+        버튼을 누르면 설명 문단과 `설명 숨기기` 버튼이 보여야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          exists: true
+          text:
+            includes: 컴포넌트
+        - selector: button
+          text:
+            includes: 숨기기
+hints:
+  - >-
+    `visible` 상태를 `setVisible(!visible)`로 뒤집어요.
+  - >-
+    `{visible && <p>...</p>}`는 `visible`이 참일 때만 문단을 그려요.
+  - >-
+    버튼 글자도 `visible ? '숨기기' : '보기'`로 바꿔요.
+explanation: |
+  `setVisible(!visible)`이 상태를 뒤집고, `{visible && <p>...</p>}`가 참일 때만 설명을 렌더링해요. 버튼 글자도 같은 상태로 바꾸면 화면과 버튼이 함께 갱신돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

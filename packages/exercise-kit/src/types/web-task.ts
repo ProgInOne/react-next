@@ -6,7 +6,7 @@ import type { ExerciseTypeDef, VerifyIssue } from '../core/types.ts';
 import {
   buildCheckRunPlan,
   codeAnswerSchema,
-  codeFileSchema,
+  fileSetSchema,
   gradeWithChecks,
   solutionKeyLines,
   toRunFiles,
@@ -23,28 +23,23 @@ const VERSION = 1;
 
 export const WEB_TASK_ENTRY = 'index.html';
 
-const singleHtmlSchema = z.object({
-  files: z
-    .array(codeFileSchema)
-    .length(1)
-    .refine(
-      (files) => files[0]?.path === WEB_TASK_ENTRY,
-      `basic web_task has exactly one ${WEB_TASK_ENTRY}`,
-    ),
-});
+const isReactEntry = (path: string | undefined): boolean =>
+  path !== undefined && /\.(jsx|tsx)$/i.test(path);
 
 export const webTaskSpecSchema = z
   .object({
-    focus: z.enum(['html', 'css', 'dom', 'project']),
+    focus: z.enum(['html', 'css', 'dom', 'project', 'react']),
     /**
      * The starter is a buggy page the learner fixes (D-069). Content metadata only: it makes the
      * task count as 디버깅 in the type mix (`content-cli` quantity rules), the same as `fix_bug`,
      * which runs without a DOM. Not sent to the client.
      */
     debugging: z.boolean().optional(),
-    starter: singleHtmlSchema,
+    starter: fileSetSchema,
     /** Reference result (answer key; shown side by side only after the hint ladder). */
-    solution: singleHtmlSchema,
+    solution: fileSetSchema,
+    /** React: the module entry file (e.g. `src/main.jsx`). */
+    entry: z.string().max(64).optional(),
     /** Check viewports. P0 uses the first one only. */
     viewports: z.array(z.int().min(320).max(1_920)).min(1).max(3).default([1_280]),
     timers: z.enum(['real', 'virtual']).default('real'),
@@ -61,6 +56,45 @@ export const webTaskSpecSchema = z
       .optional(),
   })
   .superRefine((spec, ctx) => {
+    if (spec.focus === 'react') {
+      if (!isReactEntry(spec.entry)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'react web_task needs an entry ending in .jsx or .tsx',
+          path: ['entry'],
+        });
+      } else {
+        for (const [role, set] of [
+          ['starter', spec.starter],
+          ['solution', spec.solution],
+        ] as const) {
+          if (!set.files.some((f) => f.path === spec.entry))
+            ctx.addIssue({
+              code: 'custom',
+              message: `react web_task ${role} is missing the entry ${spec.entry}`,
+              path: [role, 'files'],
+            });
+        }
+      }
+    } else {
+      for (const [role, set] of [
+        ['starter', spec.starter],
+        ['solution', spec.solution],
+      ] as const) {
+        if (set.files.length !== 1 || set.files[0]?.path !== WEB_TASK_ENTRY)
+          ctx.addIssue({
+            code: 'custom',
+            message: `basic web_task has exactly one ${WEB_TASK_ENTRY}`,
+            path: [role, 'files'],
+          });
+      }
+      if (spec.entry !== undefined)
+        ctx.addIssue({
+          code: 'custom',
+          message: 'entry is only used by react web_task',
+          path: ['entry'],
+        });
+    }
     const ids = new Set(spec.checks.map((c) => c.id));
     spec.milestones?.forEach((m, i) => {
       for (const id of m.checks) {
@@ -92,8 +126,9 @@ export const webTaskSpecSchema = z
 export type WebTaskSpec = z.infer<typeof webTaskSpecSchema>;
 
 export const webTaskPublicSpecSchema = z.object({
-  focus: z.enum(['html', 'css', 'dom', 'project']),
+  focus: z.enum(['html', 'css', 'dom', 'project', 'react']),
   starter: z.object({ files: z.array(z.object({ path: z.string(), content: z.string() })) }),
+  entry: z.string().optional(),
   viewports: z.array(z.int()),
   checks: z.array(publicCheckSchema),
   milestones: z
@@ -122,7 +157,9 @@ const elementBodies = (html: string, tag: 'style' | 'script') =>
  *   `<script src>` and no inline `on…` handler.
  * - `project` tasks and pages to fix (`debugging`) are never writing tasks.
  */
-export function webTaskStartsEmpty(spec: Pick<WebTaskSpec, 'focus' | 'debugging' | 'starter'>) {
+export function webTaskStartsEmpty(
+  spec: Pick<WebTaskSpec, 'focus' | 'debugging' | 'starter' | 'entry'>,
+) {
   if (spec.debugging === true) return false;
   const html = spec.starter.files.map((f) => f.content).join('\n');
   const markup = html.replace(HTML_COMMENT, '');
@@ -145,6 +182,10 @@ export function webTaskStartsEmpty(spec: Pick<WebTaskSpec, 'focus' | 'debugging'
       );
     case 'project':
       return false;
+    case 'react': {
+      const entry = spec.starter.files.find((f) => f.path === spec.entry);
+      return entry !== undefined && blankAfter(entry.content, BLOCK_COMMENT, LINE_COMMENT);
+    }
   }
 }
 
@@ -165,6 +206,7 @@ export const webTask: ExerciseTypeDef<WebTaskSpec, WebTaskPublicSpec, CodeAnswer
       viewports: spec.viewports,
       checks: spec.checks.map(redactCheck),
     };
+    if (spec.entry !== undefined) out.entry = spec.entry;
     if (spec.milestones)
       out.milestones = spec.milestones.map((m) => ({
         id: m.id,
@@ -175,6 +217,23 @@ export const webTask: ExerciseTypeDef<WebTaskSpec, WebTaskPublicSpec, CodeAnswer
   },
 
   buildRunPlan(spec, answer, options) {
+    if (spec.focus === 'react') {
+      if (spec.entry === undefined || !answer.files.some((f) => f.path === spec.entry)) {
+        throw new ExerciseKitError(
+          'INVALID_ANSWER',
+          `react web_task needs ${spec.entry ?? 'entry'}`,
+        );
+      }
+      return buildCheckRunPlan({
+        mode: 'react',
+        files: toRunFiles(answer.files, ['jsx', 'tsx', 'js', 'css']),
+        entry: spec.entry,
+        checks: spec.checks,
+        options,
+        viewports: spec.viewports,
+        timers: spec.timers,
+      });
+    }
     if (answer.files.length !== 1 || answer.files[0]?.path !== WEB_TASK_ENTRY) {
       throw new ExerciseKitError(
         'INVALID_ANSWER',
