@@ -10,7 +10,14 @@ import type {
   ObservationStep,
   SerializedValue,
 } from '@proginone/run-contract';
-import { apply, PromiseCtor, promiseThen, push, strSlice } from './intrinsics.ts';
+import {
+  apply,
+  getOwnPropertyDescriptor,
+  PromiseCtor,
+  promiseThen,
+  push,
+  strSlice,
+} from './intrinsics.ts';
 import { deserialize } from './serialize.ts';
 
 /**
@@ -319,7 +326,23 @@ const dispatch: StepFn<'dispatch'> = (step, ctx) => {
     }
     case 'input':
     case 'change':
-      if (step.value !== undefined && 'value' in el) (el as HTMLInputElement).value = step.value;
+      if (step.value !== undefined && 'value' in el) {
+        // React's value tracker patches the instance setter. Use the prototype setter so the
+        // input event reaches React (and other listeners) with the new value, like a real edit.
+        const proto =
+          el instanceof W.HTMLInputElement
+            ? W.HTMLInputElement.prototype
+            : el instanceof W.HTMLTextAreaElement
+              ? W.HTMLTextAreaElement.prototype
+              : el instanceof W.HTMLSelectElement
+                ? W.HTMLSelectElement.prototype
+                : null;
+        const descriptor = proto ? getOwnPropertyDescriptor(proto, 'value') : undefined;
+        // eslint-disable-next-line @typescript-eslint/unbound-method -- invoked with apply(el)
+        const setter = descriptor?.set as ((this: unknown, value: string) => void) | undefined;
+        if (setter) apply(setter, el, [step.value]);
+        else (el as HTMLInputElement).value = step.value;
+      }
       dom.dispatch(el, new W.Event(step.event, { bubbles: true }));
       break;
     case 'keydown':

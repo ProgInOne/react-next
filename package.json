@@ -14,20 +14,21 @@
     "lint": "NODE_OPTIONS=--max-old-space-size=4096 eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r --parallel --if-present typecheck",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit -p tsconfig.json && pnpm -r --workspace-concurrency=1 --if-present typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "pnpm build && pnpm content:build && pnpm --filter @proginone/e2e test",
     "test:e2e:visual": "PW_VISUAL=1 pnpm test:e2e",
     "build": "pnpm -r --if-present build",
     "check:deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
+    "check:bundle": "node tools/check-bundle.mjs",
     "content:check": "node tools/content-cli/src/cli.ts check --dir content",
     "content:check:run": "node tools/content-cli/src/cli.ts check --dir content --run",
     "content:check:run:frozen": "node tools/content-cli/src/cli.ts check --dir content --run --frozen",
     "content:build": "node tools/content-cli/src/cli.ts build --dir content --out content/dist/content.db",
     "content:build:dev": "node tools/content-cli/src/cli.ts build --dir content --out content/dist/content.db --include-drafts",
     "content:report": "node tools/content-cli/src/cli.ts report --dir content",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm content:check && pnpm content:build"
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm check:bundle && pnpm content:check && pnpm content:build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

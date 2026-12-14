@@ -436,6 +436,9 @@ importers:
 
   packages/runner:
     dependencies:
+      '@jridgewell/trace-mapping':
+        specifier: 0.3.31
+        version: 0.3.31
       '@proginone/run-contract':
         specifier: workspace:*
         version: link:../run-contract

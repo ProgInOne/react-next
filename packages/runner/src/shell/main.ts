@@ -25,9 +25,10 @@ import {
   type ShellControl,
   type ShellToHarness,
 } from '../protocol/messages.ts';
-import type { ConsoleEntry, RunResult } from '@proginone/run-contract';
+import type { ConsoleEntry, RunError, RunResult, SourcePosition } from '@proginone/run-contract';
+import { originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
 import { bundleReact } from '../react/bundle.ts';
-import { reactImportMap } from '../react/import-map.ts';
+import { assetOrigin, esbuildWasmUrl, reactImportMap } from '../react/import-map.ts';
 
 declare const __HARNESS_SOURCE__: string;
 
@@ -51,6 +52,8 @@ interface ActiveRun {
   hardStop: ReturnType<typeof setTimeout>;
   worker?: Worker;
   frame?: HTMLIFrameElement;
+  /** `react` mode: the bundle's source map, for mapping runtime errors to learner files. */
+  reactMap?: string | null;
   done: boolean;
 }
 
@@ -327,10 +330,11 @@ function startRun(request: RunRequest) {
 async function startReactRun(run: ActiveRun, request: RunRequest, config: HarnessConfig) {
   const files = request.files ?? [];
   const entry = request.entry ?? files[0]?.path ?? '';
+  const assetBase = assetOrigin(location);
   const bundled = await bundleReact({
     files,
     entry,
-    wasmURL: new URL('/sandbox/esbuild.wasm', location.href).href,
+    wasmURL: esbuildWasmUrl(assetBase),
   });
   // Aborted, superseded or timed out while esbuild was working.
   if (current !== run || run.done) return;
@@ -346,12 +350,13 @@ async function startReactRun(run: ActiveRun, request: RunRequest, config: Harnes
     ms: bundled.ms,
   });
   config.react = { code: bundled.code };
+  run.reactMap = bundled.map;
   const css = bundled.css ? `<style>${bundled.css.replace(/<\/style/gi, '<\\/style')}</style>` : '';
   const documentHtml =
     '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>React 미리보기</title>' +
     '<style>html,body,#root{height:100%}body{margin:0}</style>' +
     css +
-    `<script type="importmap">${reactImportMap(location.origin)}</script>` +
+    `<script type="importmap">${reactImportMap(assetBase)}</script>` +
     '</head><body><div id="root"></div><script>__pg.wm()</script></body></html>';
   const harnessTag = `${LEARNER_CSP}<script>self.${HARNESS_CONFIG_GLOBAL}=${scriptJson(config)};${__HARNESS_SOURCE__}</script>`;
   // Insert the harness right after the doctype (same rule as DOM mode).
@@ -454,8 +459,41 @@ function finish(
     console: run.console,
     consoleTruncated: dropped > 0,
     droppedConsoleEntries: dropped,
-    errors: partial.errors ?? [],
+    errors: (partial.errors ?? []).map((e) => mapReactError(run, e)),
     observations: partial.observations ?? [],
     pendingAtEnd: partial.pendingAtEnd ?? { timers: 0, intervals: 0 },
   });
+}
+
+/** Maps a React bundle position back to the learner's file (Phase 2 source-map support). */
+function mapReactError(run: ActiveRun, error: RunError): RunError {
+  const map = run.reactMap;
+  if (map === undefined || map === null) return error;
+  const bundledFile = (file: string | undefined): boolean =>
+    file === 'src:react' || file === 'orig:0' || file?.startsWith('blob:') === true;
+  const mapped = (position: SourcePosition): SourcePosition => {
+    if (!bundledFile(position.file)) return position;
+    try {
+      const original = originalPositionFor(new TraceMap(map), {
+        line: position.line,
+        column: Math.max(0, (position.column ?? 1) - 1),
+      });
+      if (original.source === null) {
+        return { file: run.request.entry ?? position.file, line: position.line };
+      }
+      return {
+        file: original.source.replace(/^pg-vfs:/, ''),
+        line: original.line,
+        column: original.column + 1,
+      };
+    } catch {
+      return { file: run.request.entry ?? position.file, line: position.line };
+    }
+  };
+  const position = error.position ? mapped(error.position) : undefined;
+  return {
+    ...error,
+    ...(position === undefined ? {} : { position }),
+    ...(error.stack === undefined ? {} : { stack: error.stack.map(mapped) }),
+  };
 }
