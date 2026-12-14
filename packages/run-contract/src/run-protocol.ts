@@ -448,12 +448,16 @@ export type RunResult = z.infer<typeof runResultSchema>;
 
 // ── Run plan (server → web app → runner) ─────────────────────────────────────
 
-export const RUN_MODES = ['js-console', 'dom', 'preview'] as const;
+export const RUN_MODES = ['js-console', 'dom', 'preview', 'react'] as const;
 export const RUN_PURPOSES = ['interactive', 'grading', 'verification'] as const;
 
+/**
+ * `react` is this app's extension (Phase 1): the shell bundles JSX/TSX files with esbuild-wasm
+ * and renders them in the sandboxed DOM. Its result has the same v1 shape as `dom`.
+ */
 export const runFileSchema = z.object({
   path: z.string().regex(/^[a-z0-9][a-z0-9._/-]{0,63}$/i),
-  language: z.enum(['html', 'css', 'js']),
+  language: z.enum(['html', 'css', 'js', 'jsx', 'tsx']),
   content: z.string().max(200_000),
 });
 export type RunFile = z.infer<typeof runFileSchema>;

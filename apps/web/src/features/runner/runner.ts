@@ -14,9 +14,19 @@ const SERVER_ORIGIN =
 
 let hidden: RunnerHost | null = null;
 
+/** Phase 1 measurements: the sandbox reports each React bundle's size and time. */
+function recordBundle(info: { bytes: number; ms: number }) {
+  const w = globalThis as { __proginoneRunnerBundles?: unknown[] };
+  (w.__proginoneRunnerBundles ??= []).push({ ...info, at: performance.now() });
+}
+
 /** Shared hidden runner for console runs (one shell, reused; the host replaces stuck shells). */
 export function consoleRunner(): RunnerHost {
-  hidden ??= createRunnerHost({ serverOrigin: SERVER_ORIGIN, placement: 'hidden' });
+  hidden ??= createRunnerHost({
+    serverOrigin: SERVER_ORIGIN,
+    placement: 'hidden',
+    onBundle: recordBundle,
+  });
   return hidden;
 }
 
@@ -70,6 +80,7 @@ export function previewRunner(
     serverOrigin: SERVER_ORIGIN,
     placement: 'visible',
     container,
+    onBundle: recordBundle,
     ...(onNotice
       ? {
           onNotice: (notice: RunnerNotice) => {

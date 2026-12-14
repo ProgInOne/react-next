@@ -14,6 +14,9 @@ import { build as esbuild, type Plugin } from 'esbuild';
 
 export const RUNNER_PATH = '/sandbox/runner.html';
 
+export { runnerAsset, reactAssets, REACT_ASSET_NAMES } from '../react/runtime.ts';
+export { reactImportMap } from '../react/import-map.ts';
+
 /**
  * Shell CSP (docs/design/code-execution-sandbox.md#셸의-csp). `'unsafe-inline'` is intended:
  * learner code runs as inline script. What this policy protects is the network, navigation and
@@ -21,13 +24,16 @@ export const RUNNER_PATH = '/sandbox/runner.html';
  */
 export const SHELL_CSP = [
   "default-src 'none'",
-  "script-src 'unsafe-inline' blob:",
+  // Phase 1 React runs: esbuild-wasm instantiates WebAssembly in its worker, and the import map
+  // loads the fixed React ES modules from the local server. No external host is allowed.
+  "script-src 'unsafe-inline' blob: 'wasm-unsafe-eval' http://*.localhost:* http://127.0.0.1:* http://localhost:*",
   'worker-src blob:',
   "style-src 'unsafe-inline'",
   'img-src data: blob:',
   'font-src data:',
   'media-src data: blob:',
-  "connect-src 'none'",
+  // The wasm binary and React modules come from the local server only.
+  'connect-src http://*.localhost:* http://127.0.0.1:* http://localhost:*',
   "frame-src 'none'",
   "child-src 'none'",
   "form-action 'none'",

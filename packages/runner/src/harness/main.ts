@@ -515,6 +515,17 @@ function start(config: HarnessConfig) {
       sourceIds[url] = `src:${script.id}`;
       apply(documentWrite, document, [`<script src="${url}"></scr` + 'ipt>']);
     },
+    /**
+     * React mode: writes the instrumented ES module as a parser-inserted `blob:` module script.
+     * The document's import map supplies the fixed React runtime.
+     */
+    wm: () => {
+      const code = config.react?.code;
+      if (typeof code !== 'string' || !documentWrite) return;
+      const url = createObjectURL(new BlobCtor([code], { type: 'text/javascript' }));
+      sourceIds[url] = 'src:react';
+      apply(documentWrite, document, [`<script type="module" src="${url}"></scr` + 'ipt>']);
+    },
   });
   // Blob delivery needs a parser-inserted script at the inline script's position, which only
   // document.write gives (PoC B6).
@@ -719,6 +730,12 @@ function start(config: HarnessConfig) {
   const afterScripts = async () => {
     try {
       const deadline = t0 + limits.maxDurationMs - 250;
+      // React renders after the module script has run: let its first render and effects finish
+      // before the first check observes the document.
+      if (config.react) {
+        await wait(0);
+        await settle(MathMin(1_000, MathMax(50, deadline - now())));
+      }
       // Without steps, wait for the program to settle. With steps, the bundle decides how long
       // to wait (it starts with `waitSettled`), so all of the time is left for the steps.
       if (steps.length === 0) await settle(MathMax(50, deadline - now()));
