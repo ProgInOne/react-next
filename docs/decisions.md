@@ -154,3 +154,48 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
   발생하고 폼 제출 검사가 동작합니다.
 - **번들 예산**: 첫 화면 `index-*.js`의 gzip 크기가 250KB 이하여야 합니다(`pnpm check:bundle`).
   CI `check` 작업에 포함합니다.
+
+## D-015. Next.js 서버 실행 스파이크: 격리 컨테이너 GO — `확정`
+- 2026-12-14, Phase 3 스파이크 결과(사용자 승인 범위).
+- **로컬 격리 Docker 컨테이너에서 `next build && next start` 후 HTTP를 검사하는 방식으로 갑니다.**
+  고정 이미지(Next 15.5.29, React 19.3.1)를 사용하고, 학습자 프로젝트는 `/app/src`에 읽기 전용으로
+  마운트합니다. 컨테이너는 `--network none`, `--read-only`, `--cap-drop ALL`,
+  `--no-new-privileges`, `--memory 1g`, `--cpus 1`, `--pids-limit 256`으로 실행합니다.
+- **비동기 실행을 전제로 합니다.** 빌드가 약 10초 걸려 동기 채점 요청에 부적합하므로, 앱 확장
+  라우트 `POST /api/v1/next-runs`(시작)와 `GET /api/v1/next-runs/:id`(상태·결과)를 둡니다.
+  한 번에 하나만 실행하고 결과는 5분간 보관합니다.
+- 측정(로컬 Docker, M 시리즈 Mac): 이미지 273,872,182B, 최초 이미지 빌드 69.96초(1회, 네트워크 필요),
+  빌드 10.39~10.74초, 시작 0.42~0.47초, 총 10.88~11.23초, 비동기 라우트 전체 12.35초,
+  피크 메모리 576.8~583.5MB. `/`와 `/api/health` 모두 HTTP 200.
+  `--network none`에서 외부 fetch가 차단됨을 확인했습니다.
+- **GO 조건**: 결과 채널을 학습자 코드와 분리해 위조를 막는 보강(호스트 측 HTTP 검사 또는 권한 분리),
+  고정 이미지 태그 관리, 기본 CI에서는 Next 컨테이너를 실행하지 않음.
+- 비용: 로컬 실행 비용 0. 클라우드로 환산하면 1 vCPU × 약 11초 ≈ 0.0031 vCPU·시간/실행입니다.
+- 대안: 호스팅 미리보기(StackBlitz/WebContainers)는 외부 의존·오프라인 미지원·코드 외부 전송 때문에
+  고르지 않았습니다.
+
+## D-016. React(client)와 Next(server) 혼합을 위한 core `RunSource` 제안 — `제안`
+- 2026-12-14, Phase 3 스파이크에서 확인한 core 제약.
+- **문제**: core `LanguageKit.runSource`와 `WebLanguageKit.run`은 앱 단위 하나입니다. 현재 앱은
+  React 문제 때문에 `client`인데, Next 문제는 서버 실행 `server`가 필요합니다. 한 앱에서 둘을
+  함께 쓰려면 core 계약을 확장해야 합니다. 이 저장소는 core를 수정하지 않았습니다.
+- **제안 A(권장)**: `runSource`를 단일 값 또는 문제 유형 해석기로 넓힙니다.
+  ```ts
+  type RunSourceResolver<Run, Plan> =
+    | RunSource<Run, Plan>
+    | { resolve(typeId: string, spec: unknown): RunSource<Run, Plan> };
+
+  interface LanguageKit<Run, Plan> {
+    runSource: RunSourceResolver<Run, Plan>;
+    // ...
+  }
+  ```
+  학습층은 제출마다 `resolve(typeId, spec)`로 실행 방식을 고릅니다. `client`면 요청의
+  `runResult`를 검증해 저장하고, `server`면 `runner.runPlan`을 사용합니다. 웹은 대응하는
+  `WebLanguageKit.run.resolve(typeId)`로 아이템 런타임(브라우저 실행 훅)을 고릅니다.
+  기존 단일 `RunSource`는 그대로 허용하므로 두 앱은 동작을 바꾸지 않고 옮겨 탈 수 있습니다.
+- **제안 B**: `runSources: { client?: ClientRunSource; server?: ServerRunSource; resolve(typeId) }`.
+  의미는 A와 같지만 스키마·타입이 더 큽니다.
+- **대안 C**: Next 앱을 별도 앱으로 분리. 학습 기록·콘텐츠·UI를 나눠야 해서 고르지 않습니다.
+- **다음 절차**: 사용자 승인 뒤 core 저장소 작업 세션이 별도 PR로 구현하고 `next` 사전 배포판으로
+  검증합니다. 정식 릴리스는 기존 운영 세션이 합니다. 승인 전에는 Next 콘텐츠를 쓰지 않습니다.

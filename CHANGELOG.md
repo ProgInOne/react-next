@@ -33,3 +33,10 @@
 - React 오류 소스맵, 안정적 자산 캐시, React 입력 이벤트, 첫 화면 gzip 250KB 번들 예산(D-014).
 - e2e 11개: 모던 JS 10문제 세트 완주, React 항목 채점, 접근성 2, 시각 4.
 - Phase 2 완료 보고서(`docs/reports/phase2.md`).
+
+### Phase 3
+
+- `@proginone/next-runner`: 고정 Next 15.5.29/React 19.3.1 이미지, 오프라인·읽기 전용 격리 컨테이너.
+- `RunPlan.mode: 'next'`, `http` 관측(v1 RunResult 확장), 비동기 `/api/v1/next-runs` 라우트.
+- 측정: 빌드 10.4초, 시작 0.4초, 피크 메모리 583MB, HTTP 200, 외부 네트워크 차단.
+- Phase 3 GO(조건부)와 core 혼합 `RunSource` 제안(D-015, D-016).
