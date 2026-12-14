@@ -200,8 +200,9 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **다음 절차**: 사용자 승인 뒤 core 저장소 작업 세션이 별도 PR로 구현하고 `next` 사전 배포판으로
   검증합니다. 정식 릴리스는 기존 운영 세션이 합니다. 승인 전에는 Next 콘텐츠를 쓰지 않습니다.
 - **구현(2026-12-14)**: core PR [#68](https://github.com/ProgInOne/core/pull/68)로 제안 A를
-  병합하고 `next` `0.14.0-next.20261214095038`을 배포했습니다. 기존 단일 값은 그대로 동작합니다.
-  이 앱은 그 사전 배포판으로 검증했고, 정식 릴리스 뒤 버전을 바꿉니다.
+  병합하고 `next` `0.14.0-next.20261214095038`을 배포해 검증했습니다. 정식 릴리스 PR
+  [#69](https://github.com/ProgInOne/core/pull/69)·[#70](https://github.com/ProgInOne/core/pull/70)로
+  `0.14.0`을 배포했고, 이 앱을 `^0.14.0`으로 올렸습니다.
 
 ## D-017. Next.js 문제는 `web_task` `focus: 'next'`와 `http` 체크로 — `확정`
 - 2026-12-14, Phase 4 실행 기반.
