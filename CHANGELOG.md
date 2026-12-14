@@ -40,3 +40,8 @@
 - `RunPlan.mode: 'next'`, `http` 관측(v1 RunResult 확장), 비동기 `/api/v1/next-runs` 라우트.
 - 측정: 빌드 10.4초, 시작 0.4초, 피크 메모리 583MB, HTTP 200, 외부 네트워크 차단.
 - Phase 3 GO(조건부)와 core 혼합 `RunSource` 제안(D-015, D-016).
+
+### 변경
+
+- 공통 패키지를 `next` `0.14.0-next.20261214095038`으로 올렸습니다. core PR #68의 유형별
+  `RunSource` resolver를 포함하며, 기존 단일 실행 방식 값은 그대로 동작합니다(D-016).
