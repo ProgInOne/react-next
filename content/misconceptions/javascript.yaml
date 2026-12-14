@@ -1,0 +1,21 @@
+# 웹 개발자 트랙의 JavaScript 오개념
+
+- id: javascript.mc.require-in-browser
+  concept: javascript.modules.esm
+  title: 브라우저 모듈에서 require를 쓸 수 있다고 생각함
+  statement: 브라우저에서 `<script type="module">`로 불러온 파일 안에서도 `require()`로 다른 파일을 가져올 수 있다고 생각한다.
+  reality: 브라우저의 ES 모듈은 `import`와 `export`를 쓴다. `require()`는 Node.js의 CommonJS 방식이고, 브라우저 모듈에는 기본으로 없다.
+  diagnosticHint: 브라우저 콘솔에 `require is not defined`가 보이면 CommonJS 문법을 ES 모듈 파일에 쓴 것이다.
+  remediation:
+    lessonSection: modern-js.start.es-modules#pitfalls
+    exercises: [modern-js.start.es-modules.check-require]
+
+- id: javascript.mc.default-import-name
+  concept: javascript.modules.import-export
+  title: default import 이름이 export 이름과 같아야 한다고 생각함
+  statement: default export를 가져올 때 export한 쪽과 똑같은 이름을 써야 한다고 생각한다.
+  reality: default export를 가져올 때 붙이는 이름은 내 파일에서 쓸 지역 이름이다. export한 쪽의 이름과 달라도 된다.
+  diagnosticHint: default import는 `import 내이름 from './파일.js'`처럼 중괄호 없이 쓰고, 내이름은 내가 정한다.
+  remediation:
+    lessonSection: modern-js.start.es-modules#pitfalls
+    exercises: [modern-js.start.es-modules.mcq-export]

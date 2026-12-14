@@ -1,0 +1,31 @@
+id: modern-js.start.es-modules.fill-import
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: javascript.modules.import-export, weight: 1 }
+tags: [modules, import, path]
+estimatedSeconds: 60
+prompt: |
+  `price.js`의 named export `formatPrice`를 가져오는 문장이에요. 빈칸에 들어갈 모듈 경로를 쓰세요.
+spec:
+  mode: text
+  template: 'import { formatPrice } from {{blank:b1}};'
+  blanks:
+    - id: b1
+      accept: ['"./price.js"', "'./price.js'"]
+hints:
+  - >-
+    같은 폴더의 파일을 가리킬 때는 `./`로 시작해요.
+  - >-
+    파일 이름과 확장자까지 적어요.
+  - >-
+    `"./price.js"`를 따옴표로 감싸서 넣으세요.
+explanation: |
+  정답은 `"./price.js"`예요.
+
+  `./`는 지금 파일이 있는 폴더를 뜻해요. import 경로는 문자열이라 따옴표로 감싸고, `.js` 확장자까지 적어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

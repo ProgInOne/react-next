@@ -19,7 +19,13 @@
     "test:watch": "vitest",
     "build": "pnpm -r --if-present build",
     "check:deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build"
+    "content:check": "node tools/content-cli/src/cli.ts check --dir content",
+    "content:check:run": "node tools/content-cli/src/cli.ts check --dir content --run",
+    "content:check:run:frozen": "node tools/content-cli/src/cli.ts check --dir content --run --frozen",
+    "content:build": "node tools/content-cli/src/cli.ts build --dir content --out content/dist/content.db",
+    "content:build:dev": "node tools/content-cli/src/cli.ts build --dir content --out content/dist/content.db --include-drafts",
+    "content:report": "node tools/content-cli/src/cli.ts report --dir content",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm content:check && pnpm content:build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

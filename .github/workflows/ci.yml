@@ -62,3 +62,9 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Content check
+        run: pnpm content:check
+
+      - name: Content build
+        run: pnpm content:build

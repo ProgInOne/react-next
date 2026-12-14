@@ -1,0 +1,16 @@
+# 웹 개발자 트랙의 JavaScript 개념
+
+- id: javascript.modules.esm
+  title: ES 모듈
+  importance: standard
+  summary: 파일 하나가 하나의 모듈이 되고, 모듈의 최상위 이름은 기본적으로 다른 파일에 보이지 않아요. 필요한 것만 export해서 명시적으로 공개해요.
+  misconceptions: [javascript.mc.require-in-browser]
+  mdn: Web/JavaScript/Guide/Modules
+
+- id: javascript.modules.import-export
+  title: import와 export
+  importance: standard
+  summary: export는 모듈이 공개할 이름을 정하고, import는 다른 모듈이 공개한 이름을 가져와요. default export는 모듈마다 하나이고, named export는 여러 개를 둘 수 있어요.
+  prerequisites: [javascript.modules.esm]
+  misconceptions: [javascript.mc.default-import-name]
+  mdn: Web/JavaScript/Reference/Statements/import

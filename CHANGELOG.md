@@ -11,3 +11,5 @@
   러너 셸 `/sandbox/runner.html`, 서버·보안·웹 테스트.
 - 웹 골격: Vite+React 웹 앱, `WebLanguageKit`(client 실행), web-kit 화면·라우트,
   브라우저 러너 훅과 레슨 예제·직접 써 보기. JavaScript 전용 프로젝트 화면은 제외.
+- 콘텐츠 도구와 최소 단원: `content-cli`의 `ContentLanguageKit`, 모던 JavaScript
+  `ES 모듈` 단원(연습 4·확인 2·직접 써 보기 1·예제 1), 실행 기대값 파일.

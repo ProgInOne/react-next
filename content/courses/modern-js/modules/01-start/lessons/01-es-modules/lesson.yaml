@@ -1,0 +1,14 @@
+id: modern-js.start.es-modules
+title: ES 모듈로 코드 나누기
+summary: export와 import로 파일 사이의 경계를 만들고, 필요한 것만 가져다 쓰는 방법을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 10, practice: 12 }
+concepts:
+  primary: [javascript.modules.esm, javascript.modules.import-export]
+objectives:
+  - 파일 하나가 하나의 모듈이 되고, 모듈의 최상위 이름은 다른 파일에 자동으로 새지 않는다는 것을 설명할 수 있다.
+  - named export와 default export를 구분해 쓰고, import 문법으로 가져올 수 있다.
+  - 브라우저에서 모듈을 불러올 때 script 태그에 type="module"이 필요한 이유를 말할 수 있다.
+practice:
+  targetCount: 4

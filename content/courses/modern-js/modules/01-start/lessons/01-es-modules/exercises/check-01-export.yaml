@@ -1,0 +1,39 @@
+id: modern-js.start.es-modules.check-export
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: javascript.modules.import-export, weight: 1 }
+tags: [modules, export, syntax]
+estimatedSeconds: 45
+prompt: |
+  `math.js` 파일에서 `add` 함수를 named export로 공개하려고 해요. 올바른 코드를 고르세요.
+spec:
+  options:
+    - id: a
+      text: '`export function add(a, b) { return a + b; }`'
+    - id: b
+      text: '`exports.add = (a, b) => a + b;`'
+      misconception: javascript.mc.require-in-browser
+    - id: c
+      text: '`module.exports.add = (a, b) => a + b;`'
+      misconception: javascript.mc.require-in-browser
+  correct: a
+misconceptions: [javascript.mc.require-in-browser]
+hints:
+  - >-
+    ES 모듈에서 공개한다는 표시는 어떤 단어로 시작하나요?
+  - >-
+    `exports`나 `module.exports`는 Node.js의 CommonJS 방식이에요.
+  - >-
+    함수 선언 앞에 `export`를 붙이면 그 이름이 named export가 돼요.
+explanation: |
+  정답은 `export function add(a, b) { ... }`예요.
+
+  - `export`를 함수 선언 앞에 붙이면 `add`가 이 모듈의 named export로 공개돼요.
+  - `exports.add`와 `module.exports`는 Node.js의 CommonJS 문법이라 브라우저 ES 모듈 파일에서는 쓸 수 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

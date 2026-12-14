@@ -1,0 +1,27 @@
+{
+  "name": "@proginone/content-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "콘텐츠 검증과 content.db 빌드 도구",
+  "type": "module",
+  "bin": {
+    "content-cli": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@proginone/content-kit": "^0.13.0",
+    "@proginone/content-schema": "^0.13.0",
+    "@proginone/exercise-kit": "workspace:*",
+    "@proginone/run-contract": "workspace:*",
+    "@proginone/runner": "workspace:*",
+    "better-sqlite3": "^13.2.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  }
+}

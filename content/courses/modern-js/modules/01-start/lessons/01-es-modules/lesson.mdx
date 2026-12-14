@@ -1,0 +1,114 @@
+<Section kind="objectives">
+- 파일 하나가 하나의 모듈이 되고, 모듈의 최상위 이름이 다른 파일에 자동으로 새지 않는다는 것을 설명할 수 있어요.
+- named export와 default export를 구분해 쓰고, `import` 문법으로 가져올 수 있어요.
+- 브라우저에서 모듈을 불러올 때 script 태그에 `type="module"`이 필요한 이유를 말할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+프로그램이 커지면 파일 하나에 모든 코드를 넣기 어려워져요. 파일을 역할별로 나누면 읽기 쉽고, 같은 코드를 여러 곳에서 다시 쓸 수 있어요.
+
+JavaScript의 **ES 모듈**은 파일 하나를 하나의 모듈로 다뤄요. 모듈 안에서 만든 이름은 기본적으로 그 파일 안에만 있고, 다른 파일에서 쓰려면 <ConceptLink to="javascript.modules.import-export">`export`</ConceptLink>로 공개해야 해요. 공개된 이름을 가져오는 쪽은 `import`를 써요.
+</Section>
+
+<Section kind="principle">
+### 파일이 곧 모듈
+
+`math.js` 파일에 `add` 함수를 만들었다고 해요. 다른 파일에서 `add`를 바로 쓸 수 있을까요? 아닙니다. 각 모듈은 자기만의 최상위 공간을 가져요. 그래서 `math.js`의 `add`를 쓰려면 먼저 공개해야 해요.
+
+```js
+// math.js
+export function add(a, b) {
+  return a + b;
+}
+```
+
+`export function`은 "이 함수를 이 모듈의 named export로 공개한다"는 뜻이에요. 가져오는 파일은 중괄호 안에 공개된 이름을 적어요.
+
+```js
+// app.js
+import { add } from './math.js';
+
+console.log(add(2, 3));
+```
+
+### named export와 default export
+
+| 구분 | 공개하는 쪽 | 가져오는 쪽 | 개수 |
+|---|---|---|---|
+| named export | `export function add() {}` | `import { add } from './math.js'` | 여러 개 |
+| default export | `export default function() {}` | `import myName from './math.js'` | 모듈마다 하나 |
+
+default export를 가져올 때 붙이는 이름은 **내 파일에서 쓸 이름**이에요. export한 쪽의 이름과 같을 필요가 없어요.
+
+<Callout kind="note" title="브라우저에서는 type=module">
+브라우저에서 모듈 파일을 불러올 때는 `<script type="module" src="./app.js"></script>`처럼 `type="module"`을 붙여요. 이 표시가 있어야 브라우저가 `import`·`export` 문법을 모듈로 해석해요. `require()`는 Node.js의 CommonJS 방식이라 브라우저 모듈에는 없어요.
+</Callout>
+</Section>
+
+<Section kind="examples">
+named export로 공개한 함수를 객체의 속성처럼 모아 쓸 수 있어요. 아래 예제는 모듈을 흉내 낸 객체로 같은 모양을 보여 줍니다.
+
+<RunnableExample id="named-export-shape" lang="js" predict predictKind="console" concepts={["javascript.modules.import-export"]}>
+```js
+function formatPrice(amount) {
+  return amount.toLocaleString('ko-KR') + '원';
+}
+
+const price = { formatPrice };
+console.log(price.formatPrice(12000));
+```
+</RunnableExample>
+</Section>
+
+<Section kind="walkthrough">
+`formatPrice(12000)`은 숫자 `12000`을 한국어 형식의 문자열 `12,000`으로 바꾸고 `원`을 붙여요. 그래서 콘솔에는 `12,000원` 한 줄이 나옵니다.
+
+`const price = { formatPrice };`는 함수를 `price` 객체의 속성으로 담아요. named export를 `import { formatPrice }`로 가져오면, 가져온 이름을 이렇게 내 모듈의 이름으로 다시 묶어 쓸 수 있다는 점을 보여 주는 예제예요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="javascript.mc.require-in-browser">
+<Wrong>브라우저의 모듈 파일에서 `const math = require('./math.js')`라고 쓴다.</Wrong>
+<Actual>브라우저 콘솔에 `require is not defined` 오류가 나요.</Actual>
+<Right>브라우저 ES 모듈에서는 `import { add } from './math.js'`를 써요. `require()`는 Node.js의 CommonJS 문법이에요.</Right>
+</Pitfall>
+
+<Pitfall misconception="javascript.mc.default-import-name">
+<Wrong>`export default function makePrice() {}`를 `import makePrice from './price.js'`로만 가져올 수 있다고 생각한다.</Wrong>
+<Actual>default export는 `import priceLabel from './price.js'`처럼 다른 이름으로 가져와도 돼요.</Actual>
+<Right>default import의 이름은 내 파일에서 쓸 지역 이름이에요. export한 쪽 이름과 맞출 필요가 없어요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+React 프로젝트에서도 컴포넌트마다 파일을 나누고 `export function Button() {}`처럼 공개해요. 다른 파일은 `import { Button } from './Button.jsx'`로 가져와 조립해요. 파일 경계를 명확히 하면 컴포넌트를 고칠 때 어디를 봐야 하는지 빨리 찾을 수 있어요.
+</Section>
+
+<Section kind="check">
+`export` 문법을 정확히 고르는지 확인해 보세요.
+
+<InlineExercise ref="modern-js.start.es-modules.check-export" />
+
+브라우저 모듈에서 `require()`를 써도 되는지도 확인해 보세요.
+
+<InlineExercise ref="modern-js.start.es-modules.check-require" />
+</Section>
+
+<Section kind="practice">
+모듈이 공개한 함수를 직접 작성해 보세요.
+
+<TryIt ref="modern-js.start.es-modules.try-named-export" />
+</Section>
+
+<Section kind="summary">
+- 파일 하나가 하나의 ES 모듈이고, 모듈의 최상위 이름은 다른 파일에 자동으로 새지 않아요.
+- `export`로 공개하고 `import`로 가져와요. named export는 여러 개, default export는 모듈마다 하나예요.
+- default import의 이름은 내 파일에서 정하는 지역 이름이에요.
+- 브라우저에서는 `<script type="module">`로 모듈을 불러오고, `require()` 대신 `import`를 써요.
+</Section>
+
+<Section kind="next">
+다음에는 모듈을 비동기로 불러오는 동적 `import()`와, 네트워크에서 데이터를 가져오는 `fetch`를 이어서 배워요. <MdnLink path="Web/JavaScript/Guide/Modules" />
+</Section>

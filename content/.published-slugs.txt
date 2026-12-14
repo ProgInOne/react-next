@@ -1,0 +1,17 @@
+# 공개한 콘텐츠 slug 목록. content-cli build가 갱신합니다(직접 고치지 않습니다).
+# 여기 있던 slug가 콘텐츠에서 사라지면 content-cli check가 경고합니다. aliases.yaml에
+# 새 slug를 기록하거나, 의도한 삭제라면 pnpm content:build로 이 파일을 갱신해 커밋하세요.
+concept javascript.modules.esm
+concept javascript.modules.import-export
+course modern-js
+exercise modern-js.start.es-modules.check-export
+exercise modern-js.start.es-modules.check-require
+exercise modern-js.start.es-modules.fill-import
+exercise modern-js.start.es-modules.impl-format-price
+exercise modern-js.start.es-modules.mcq-export
+exercise modern-js.start.es-modules.predict-destructure
+exercise modern-js.start.es-modules.try-named-export
+lesson modern-js.start.es-modules
+misconception javascript.mc.default-import-name
+misconception javascript.mc.require-in-browser
+module modern-js.start

@@ -1,0 +1,59 @@
+id: modern-js.start.es-modules.impl-format-price
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: javascript.modules.import-export, weight: 1 }
+tags: [modules, function, write-code]
+estimatedSeconds: 180
+prompt: |
+  `formatPrice` 함수를 완성하세요. 가격 숫자를 받아 `2,500원`처럼 천 단위 쉼표와 `원`을 붙인 문자열을 돌려주면 돼요. 이 함수는 모듈이 named export로 공개할 함수예요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function formatPrice(amount) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function formatPrice(amount) {
+            return amount.toLocaleString('ko-KR') + '원';
+          }
+  entry: formatPrice
+  checks:
+    - kind: call
+      id: thousands
+      description: 2500을 넣으면 2,500원을 돌려줍니다.
+      args: [2500]
+      expect: { equals: "2,500원" }
+    - kind: call
+      id: zero
+      visible: false
+      description: 0을 넣으면 0원을 돌려줍니다.
+      args: [0]
+      expect: { equals: "0원" }
+hints:
+  - >-
+    숫자에 천 단위 쉼표를 넣으려면 `toLocaleString('ko-KR')`을 써요.
+  - >-
+    단위 `원`은 문자열 `'원'`을 `+`로 이어 붙여요.
+  - >-
+    `return amount.toLocaleString('ko-KR') + '원';`을 함수 안에 쓰세요.
+explanation: |
+  예시 답안은 다음과 같아요.
+
+  ```js
+  function formatPrice(amount) {
+    return amount.toLocaleString('ko-KR') + '원';
+  }
+  ```
+
+  이 함수를 `export function formatPrice(amount) { ... }`로 선언하면 다른 모듈에서 `import { formatPrice } from './price.js'`로 가져와 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
