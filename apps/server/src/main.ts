@@ -37,6 +37,7 @@ import { SettingsService } from '@proginone/server-kit/settings';
 import { EvaluatorService } from '@proginone/server-kit/tutor/evaluator';
 import { MemoryService } from '@proginone/server-kit/tutor/memory';
 import { TutorService } from '@proginone/server-kit/tutor/tutor';
+import { NextRunner } from '@proginone/next-runner';
 import { reactNextExtensions } from './http/extensions.ts';
 import { APP_VERSION } from './version.ts';
 
@@ -226,7 +227,7 @@ const app = createApp({
   ai: { ai, tutor, memory, evaluator },
   maintenance,
   version: APP_VERSION,
-  extensions: reactNextExtensions(),
+  extensions: reactNextExtensions({ nextRunner: new NextRunner() }),
   ...(config.mode === 'production' ? { webDistDir } : {}),
 });
 if (config.mode === 'production' && !existsSync(join(webDistDir, 'index.html'))) {

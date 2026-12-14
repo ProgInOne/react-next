@@ -217,6 +217,9 @@ importers:
       '@proginone/learning-engine':
         specifier: ^0.13.0
         version: 0.13.0
+      '@proginone/next-runner':
+        specifier: workspace:*
+        version: link:../../packages/next-runner
       '@proginone/run-contract':
         specifier: workspace:*
         version: link:../../packages/run-contract
@@ -427,6 +430,16 @@ importers:
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
+
+  packages/next-runner:
+    dependencies:
+      '@proginone/run-contract':
+        specifier: workspace:*
+        version: link:../run-contract
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.5
 
   packages/run-contract:
     dependencies:
