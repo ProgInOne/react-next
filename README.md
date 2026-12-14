@@ -10,6 +10,20 @@
 - 서버 포트: 4320, 웹 개발 포트: 5175
 - 데이터 폴더: `ProgInOne React Next`
 
+## 구조
+
+| 경로 | 역할 |
+|---|---|
+| `apps/server` | 학습 서버(`createApp` + 앱 확장) |
+| `apps/web` | 학습 웹(Vite + React, 언어 부품 지연 로드) |
+| `packages/runner` | 브라우저 코드 실행 샌드박스 |
+| `packages/run-contract` | 실행 계획·결과 계약 |
+| `packages/exercise-kit` | 문제 유형과 채점 |
+| `packages/exercise-kit-ui` | 문제 렌더러·에디터 |
+| `tools/content-cli` | 콘텐츠 검사·빌드 |
+| `content/` | 레슨·문제 원본 |
+| `e2e/` | Playwright 검증 |
+
 ## 개발
 
 ```shell
@@ -17,4 +31,4 @@ pnpm install
 pnpm dev
 ```
 
-명령과 검증 절차는 `CONTRIBUTING.md`, 설계 결정은 `docs/decisions.md`에 기록합니다.
+공통 패키지 토큰과 검증 절차는 `CONTRIBUTING.md`, 설계 결정은 `docs/decisions.md`에 기록합니다.
