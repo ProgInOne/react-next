@@ -68,3 +68,43 @@ jobs:
 
       - name: Content build
         run: pnpm content:build
+
+  e2e:
+    name: e2e · visual · a11y
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host --init
+    env:
+      HOME: /root
+      PW_VISUAL: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@proginone'
+
+      - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build
+        run: pnpm build
+
+      - name: Content build
+        run: pnpm content:build
+
+      - name: Content run check (frozen)
+        run: pnpm content:check:run:frozen
+
+      - name: E2E · visual · a11y
+        run: pnpm --filter @proginone/e2e test

@@ -13,3 +13,5 @@
   브라우저 러너 훅과 레슨 예제·직접 써 보기. JavaScript 전용 프로젝트 화면은 제외.
 - 콘텐츠 도구와 최소 단원: `content-cli`의 `ContentLanguageKit`, 모던 JavaScript
   `ES 모듈` 단원(연습 4·확인 2·직접 써 보기 1·예제 1), 실행 기대값 파일.
+- Playwright e2e: 레슨 읽기·본문 확인·직접 써 보기·연습 세트 4문제 흐름, 접근성 검사,
+  Docker 이미지 기준 시각 회귀 2장. CI에 e2e·시각·접근성 작업과 `content:check:run:frozen`.
