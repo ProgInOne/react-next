@@ -1,0 +1,52 @@
+id: modern-js.tools.fetch-tools.impl-script-for
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: javascript.tools.vite, weight: 1 }
+tags: [vite, scripts, implement]
+estimatedSeconds: 150
+prompt: |
+  `scriptFor(mode)`를 완성하세요. `mode`가 `'dev'`면 `'vite'`, 아니면 `'vite build'`를 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function scriptFor(mode) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function scriptFor(mode) {
+            return mode === 'dev' ? 'vite' : 'vite build';
+          }
+  entry: scriptFor
+  checks:
+    - kind: call
+      id: dev
+      description: >-
+        dev는 'vite'입니다.
+      args: [dev]
+      expect: { equals: vite }
+    - kind: call
+      id: build
+      description: >-
+        build는 'vite build'입니다.
+      args: [build]
+      expect: { equals: vite build }
+hints:
+  - >-
+    조건에 따라 다른 값을 돌려주려면 삼항 연산자를 써요.
+  - >-
+    `mode === 'dev'`일 때 `'vite'`예요.
+  - >-
+    `return mode === 'dev' ? 'vite' : 'vite build';`
+explanation: |
+  `mode === 'dev'`이면 개발 서버 명령 `vite`, 아니면 배포 빌드 `vite build`를 돌려줘요. package.json의 scripts도 이렇게 이름과 명령을 연결해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

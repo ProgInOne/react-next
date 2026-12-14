@@ -1,0 +1,96 @@
+id: react-core.data.props-state.web-profile-update
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.data.props, weight: 1 }
+tags: [props, callback, state]
+estimatedSeconds: 260
+prompt: |
+  부모 `App`의 `name` state를 자식 `NameButton`이 콜백 props로 바꾸도록 완성하세요. 버튼을 누르면 제목이 `루나`가 되어야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function NameButton() {
+            return <button type="button">이름 바꾸기</button>;
+          }
+
+          export default function App() {
+            const [name, setName] = useState('코코');
+            return (
+              <main>
+                <h1>{name}</h1>
+                <NameButton />
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function NameButton({ onChange }) {
+            return <button type="button" onClick={onChange}>이름 바꾸기</button>;
+          }
+
+          export default function App() {
+            const [name, setName] = useState('코코');
+            return (
+              <main>
+                <h1>{name}</h1>
+                <NameButton onChange={() => setName('루나')} />
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: initial
+      description: >-
+        처음 제목은 코코여야 합니다.
+      selector: h1
+      expect:
+        text:
+          equals: 코코
+    - kind: event
+      id: changes
+      description: >-
+        버튼을 누르면 제목이 루나가 되어야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: h1
+          text:
+            equals: 루나
+hints:
+  - >-
+    자식은 `onChange` 콜백을 props로 받아요.
+  - >-
+    버튼의 `onClick`에 `onChange`를 연결해요.
+  - >-
+    부모가 `onChange={() => setName('루나')}`를 넘겨요.
+explanation: |
+  부모 state `name`을 바꾸는 콜백을 자식에게 넘기고, 자식은 클릭에 연결해요. 값은 부모가, 이벤트는 자식이 담당하는 데이터 흐름이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

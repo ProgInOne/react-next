@@ -1,0 +1,79 @@
+id: react-core.effects.data.web-fetch-effect
+type: web_task
+difficulty: 4
+concepts:
+  - { id: react.effects.async-data, weight: 1 }
+tags: [react, effect, async, data, apply]
+estimatedSeconds: 340
+prompt: |
+  effect에서 가짜 `fetch`의 응답을 기다려 `name`을 화면에 보여 주세요. 응답은 `Promise.resolve({ ok: true, json: async () => ({ name: '코코' }) })`로 흉내 내고, 늦은 응답을 막는 `alive` 플래그와 정리 함수를 써요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useEffect, useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            // 여기에 effect를 작성하세요.
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useEffect, useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            useEffect(() => {
+              let alive = true;
+              Promise.resolve({ ok: true, json: async () => ({ name: '코코' }) })
+                .then(async (response) => {
+                  if (!response.ok) throw new Error('failed');
+                  const data = await response.json();
+                  if (alive) setUser(data);
+                });
+              return () => {
+                alive = false;
+              };
+            }, []);
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: name
+      description: 데이터가 오면 코코가 보여야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: 코코
+hints:
+  - >-
+    effect 안에서 `Promise.resolve(...).then(...)`을 시작해요.
+  - >-
+    `response.json()`도 Promise라서 await해요.
+  - >-
+    `alive`가 true일 때만 `setUser(data)`를 부르고, 정리 함수에서 false로 바꿔요.
+explanation: |
+  effect에서 응답을 기다리고, `response.json()`까지 기다린 뒤 `alive`일 때만 state에 저장해요. 정리 함수는 컴포넌트가 사라질 때 `alive`를 false로 만들어 늦은 응답을 무시해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

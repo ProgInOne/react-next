@@ -1,0 +1,102 @@
+id: react-core.composition.context.web-theme-context
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.context.provider, weight: 1 }
+tags: [react, context, state, provider]
+estimatedSeconds: 300
+prompt: |
+  `App`의 `theme` state를 `ThemeContext.Provider`로 내려 주고, `Badge`가 `useContext`로 읽게 하세요. `바꾸기`를 누르면 `테마: dark`가 되어야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { createContext, useContext, useState } from 'react';
+
+          const ThemeContext = createContext('light');
+
+          function Badge() {
+            const theme = useContext(ThemeContext);
+            return <p>테마: {theme}</p>;
+          }
+
+          export default function App() {
+            const [theme, setTheme] = useState('light');
+            return (
+              <main>
+                <Badge />
+                <button type="button" onClick={() => setTheme('dark')}>바꾸기</button>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { createContext, useContext, useState } from 'react';
+
+          const ThemeContext = createContext('light');
+
+          function Badge() {
+            const theme = useContext(ThemeContext);
+            return <p>테마: {theme}</p>;
+          }
+
+          export default function App() {
+            const [theme, setTheme] = useState('light');
+            return (
+              <ThemeContext.Provider value={theme}>
+                <main>
+                  <Badge />
+                  <button type="button" onClick={() => setTheme('dark')}>바꾸기</button>
+                </main>
+              </ThemeContext.Provider>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: initial
+      description: 처음에는 테마가 light입니다.
+      selector: p
+      expect:
+        text:
+          equals: '테마: light'
+    - kind: event
+      id: changes
+      description: 버튼을 누르면 테마가 dark가 됩니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          text:
+            equals: '테마: dark'
+hints:
+  - >-
+    `ThemeContext.Provider`로 `main`을 감싸요.
+  - >-
+    `value={theme}`로 state를 내려 줘요.
+  - >-
+    Provider 값이 바뀌면 Badge가 새 테마를 읽어요.
+explanation: |
+  Provider의 `value`를 state와 연결하면 state가 바뀔 때 Provider 아래 컴포넌트가 새 값을 읽어요. Badge는 props 없이 context로 테마를 받아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

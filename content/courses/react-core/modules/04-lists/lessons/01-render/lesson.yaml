@@ -1,0 +1,15 @@
+id: react-core.lists.render
+title: 리스트 렌더링과 key
+summary: map으로 목록을 만들고, 데이터의 id로 key를 주어 항목을 안정적으로 구분합니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 20 }
+concepts:
+  primary: [react.lists.map, react.lists.keys]
+objectives:
+  - 배열을 map으로 JSX 목록으로 바꿀 수 있다.
+  - 각 항목에 안정적인 key를 줄 수 있다.
+  - 객체 배열을 name 같은 표시 값으로 렌더링할 수 있다.
+  - filter와 map을 조합해 원하는 목록을 만들 수 있다.
+practice:
+  targetCount: 10

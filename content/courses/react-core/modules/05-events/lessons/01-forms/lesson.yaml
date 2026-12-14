@@ -1,0 +1,15 @@
+id: react-core.events.forms
+title: 이벤트와 폼 입력
+summary: 이벤트 처리기 연결, controlled input, 폼 제출과 기본 동작 막기를 익힙니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 20 }
+concepts:
+  primary: [react.events.handlers, react.forms.controlled]
+objectives:
+  - 이벤트 처리기를 함수 참조로 넘기고, 이벤트 객체에서 값을 읽을 수 있다.
+  - input의 value와 onChange를 state에 연결한 controlled input을 만들 수 있다.
+  - 폼 제출에서 event.preventDefault()로 기본 동작을 막을 수 있다.
+  - 입력 검증과 버튼 비활성화를 state로 표현할 수 있다.
+practice:
+  targetCount: 10

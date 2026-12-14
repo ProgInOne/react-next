@@ -1,0 +1,79 @@
+id: react-core.lists.render.try-list
+type: web_task
+difficulty: 1
+usage: try
+concepts:
+  - { id: react.lists.keys, weight: 1 }
+tags: [react, list, key, write-code]
+estimatedSeconds: 200
+prompt: |
+  `items` 배열을 `<ul>` 목록으로 그리세요. 각 `<li>`에 `item.id`를 key로 주고 이름을 보여 주세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const items = [
+            { id: 'a', name: '첫째' },
+            { id: 'b', name: '둘째' },
+          ];
+
+          export default function App() {
+            return <main><ul></ul></main>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const items = [
+            { id: 'a', name: '첫째' },
+            { id: 'b', name: '둘째' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <ul>
+                  {items.map((item) => (
+                    <li key={item.id}>{item.name}</li>
+                  ))}
+                </ul>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: count
+      description: >-
+        목록 항목이 두 개여야 합니다.
+      selector: ul li
+      expect:
+        count: 2
+hints:
+  - >-
+    `items.map`으로 각 항목을 `<li>`로 바꿔요.
+  - >-
+    key는 `item.id`를 써요.
+  - >-
+    `{items.map((item) => <li key={item.id}>{item.name}</li>)}`
+explanation: |
+  `map`으로 각 항목을 `<li key={item.id}>{item.name}</li>`로 바꿔 목록을 그려요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

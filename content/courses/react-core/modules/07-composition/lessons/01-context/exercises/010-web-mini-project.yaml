@@ -1,0 +1,131 @@
+id: react-core.composition.context.web-mini-project
+type: web_task
+difficulty: 4
+concepts:
+  - { id: react.context.provider, weight: 1 }
+tags: [react, composition, context, list, project, apply]
+estimatedSeconds: 360
+prompt: |
+  작은 앱을 완성하세요. `ThemeContext.Provider`로 테마를 내려 주고, `Card`가 제목과 children을 보여 주며, `Badge`가 테마를 읽어 `테마: light`를 보여 줘야 해요. 과일 목록은 두 항목이고, `테마 바꾸기`를 누르면 `테마: dark`가 되어야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { createContext, useContext, useState } from 'react';
+
+          const ThemeContext = createContext('light');
+          const fruits = [{ id: 'apple', name: '사과' }, { id: 'banana', name: '바나나' }];
+
+          function Badge() {
+            const theme = useContext(ThemeContext);
+            return <span>테마: {theme}</span>;
+          }
+
+          function Card({ title, children }) {
+            return <section className="card"><h2>{title}</h2>{children}</section>;
+          }
+
+          export default function App() {
+            const [theme, setTheme] = useState('light');
+            return (
+              <main>
+                <Card title="과일">
+                  <ul>{fruits.map((fruit) => <li key={fruit.id}>{fruit.name}</li>)}</ul>
+                </Card>
+                <Badge />
+                <button type="button" onClick={() => setTheme('dark')}>테마 바꾸기</button>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { createContext, useContext, useState } from 'react';
+
+          const ThemeContext = createContext('light');
+          const fruits = [{ id: 'apple', name: '사과' }, { id: 'banana', name: '바나나' }];
+
+          function Badge() {
+            const theme = useContext(ThemeContext);
+            return <span>테마: {theme}</span>;
+          }
+
+          function Card({ title, children }) {
+            return <section className="card"><h2>{title}</h2>{children}</section>;
+          }
+
+          export default function App() {
+            const [theme, setTheme] = useState('light');
+            return (
+              <ThemeContext.Provider value={theme}>
+                <main>
+                  <Card title="과일">
+                    <ul>{fruits.map((fruit) => <li key={fruit.id}>{fruit.name}</li>)}</ul>
+                  </Card>
+                  <Badge />
+                  <button type="button" onClick={() => setTheme('dark')}>테마 바꾸기</button>
+                </main>
+              </ThemeContext.Provider>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: title
+      description: 카드 제목이 과일이어야 합니다.
+      selector: section.card h2
+      expect:
+        text:
+          equals: 과일
+    - kind: dom
+      id: items
+      description: 과일 항목이 두 개여야 합니다.
+      selector: section.card li
+      expect:
+        count: 2
+    - kind: dom
+      id: initial-theme
+      description: 처음 테마는 light입니다.
+      selector: span
+      expect:
+        text:
+          equals: '테마: light'
+    - kind: event
+      id: changes
+      description: 버튼을 누르면 테마가 dark가 됩니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: span
+          text:
+            equals: '테마: dark'
+hints:
+  - >-
+    `ThemeContext.Provider`로 `main`을 감싸고 `value={theme}`를 줘요.
+  - >-
+    Card의 children과 Badge의 context는 이미 연결돼 있어요.
+  - >-
+    Provider를 추가하고 목록·카드·배지를 그대로 조립하세요.
+explanation: |
+  Provider로 테마 state를 내려 주고, Card의 children과 목록, Badge의 context를 함께 조립했어요. state가 바뀌면 Provider 아래 Badge가 새 테마를 읽어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

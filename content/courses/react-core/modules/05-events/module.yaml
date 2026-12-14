@@ -1,0 +1,4 @@
+id: react-core.events
+title: 이벤트와 폼
+summary: 클릭·입력 이벤트를 처리하고, controlled input과 폼 제출을 state로 다룹니다.
+lessons: [forms]

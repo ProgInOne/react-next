@@ -1,0 +1,49 @@
+id: modern-js.async.promises.try-delay
+type: implement_function
+difficulty: 1
+usage: try
+concepts:
+  - { id: javascript.async.promise, weight: 1 }
+tags: [promise, timer, write-code]
+estimatedSeconds: 180
+prompt: |
+  `after(ms, value)`를 완성하세요. `ms`밀리초 뒤에 `value`로 성공하는 Promise를 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function after(ms, value) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function after(ms, value) {
+            return new Promise((resolve) => {
+              setTimeout(() => resolve(value), ms);
+            });
+          }
+  entry: after
+  checks:
+    - kind: call
+      id: resolves
+      description: >-
+        after(10, 'done')은 'done'으로 성공합니다.
+      args: [10, done]
+      expect: { equals: done }
+hints:
+  - >-
+    `new Promise`의 실행 함수에서 `resolve`를 받아요.
+  - >-
+    `setTimeout`으로 기다린 뒤 `resolve(value)`를 불러요.
+  - >-
+    `return new Promise((resolve) => setTimeout(() => resolve(value), ms));`
+explanation: |
+  `new Promise`가 `resolve`를 주고, `setTimeout`이 `ms` 뒤에 `resolve(value)`를 불러 Promise를 성공시켜요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

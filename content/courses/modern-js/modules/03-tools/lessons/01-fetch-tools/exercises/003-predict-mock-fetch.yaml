@@ -1,0 +1,36 @@
+id: modern-js.tools.fetch-tools.predict-mock
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: javascript.network.fetch, weight: 1 }
+tags: [fetch, json, predict]
+estimatedSeconds: 60
+prompt: |
+  가짜 fetch로 응답을 읽는 프로그램이에요. 콘솔에 무엇이 출력되나요? 한 줄에 하나씩 적어 주세요.
+spec:
+  code: |
+    const fetch = async () => ({
+      ok: true,
+      json: async () => ({ name: '코코' }),
+    });
+    async function run() {
+      const response = await fetch('/api/me');
+      const data = await response.json();
+      console.log(response.ok, data.name);
+    }
+    run();
+  answerKind: console
+hints:
+  - >-
+    fetch의 결과는 가짜 Response 객체예요.
+  - >-
+    response.json()도 await해야 객체가 나와요.
+  - >-
+    console.log는 true와 코코를 한 줄에 출력해요.
+explanation: |
+  `response.ok`는 `true`, `data.name`은 `코코`라서 한 줄 `true 코코`가 출력돼요. response.json()도 Promise라서 await가 필요해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

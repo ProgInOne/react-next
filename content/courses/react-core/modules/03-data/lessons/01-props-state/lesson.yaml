@@ -1,0 +1,15 @@
+id: react-core.data.props-state
+title: props와 state 설계
+summary: state 끌어올리기, 콜백 props, 불변 갱신으로 데이터 흐름을 설계합니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 20 }
+concepts:
+  primary: [react.data.props, react.data.state]
+objectives:
+  - 여러 컴포넌트가 함께 쓰는 state를 공통 부모로 끌어올릴 수 있다.
+  - 자식이 부모 state를 바꾸도록 콜백 props를 넘길 수 있다.
+  - 객체·배열 state를 기존 값 변경 없이 새 값으로 갱신할 수 있다.
+  - 함수형 setter로 이전 상태를 안전하게 사용할 수 있다.
+practice:
+  targetCount: 10

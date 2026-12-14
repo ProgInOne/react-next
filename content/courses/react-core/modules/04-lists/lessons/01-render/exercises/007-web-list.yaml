@@ -1,0 +1,92 @@
+id: react-core.lists.render.web-list
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.lists.keys, weight: 1 }
+tags: [react, list, key, implement]
+estimatedSeconds: 220
+prompt: |
+  과일 배열을 `<ul>` 목록으로 그리세요. 각 `<li>`에 `fruit.id`를 key로 주고, 항목은 사과·바나나·체리 세 개여야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+            { id: 'cherry', name: '체리' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <ul></ul>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+            { id: 'cherry', name: '체리' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <ul>
+                  {fruits.map((fruit) => (
+                    <li key={fruit.id}>{fruit.name}</li>
+                  ))}
+                </ul>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: item-count
+      description: >-
+        목록 항목이 세 개여야 합니다.
+      selector: ul li
+      expect:
+        count: 3
+    - kind: dom
+      id: first-item
+      description: >-
+        첫 항목은 사과여야 합니다.
+      selector: ul li
+      expect:
+        text:
+          equals: 사과
+hints:
+  - >-
+    `fruits.map`으로 각 과일을 `<li>`로 바꿔요.
+  - >-
+    각 `<li>`에 `key={fruit.id}`를 줘요.
+  - >-
+    `<ul>{fruits.map((fruit) => <li key={fruit.id}>{fruit.name}</li>)}</ul>`
+explanation: |
+  `map`이 각 과일을 `<li key={fruit.id}>{fruit.name}</li>`로 바꿔요. key는 목록 항목을 안정적으로 구분해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

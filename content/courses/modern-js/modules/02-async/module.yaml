@@ -1,0 +1,4 @@
+id: modern-js.async
+title: 비동기와 Promise
+summary: 시간이 걸리는 일을 Promise와 async/await로 다루고, 실행 순서를 읽습니다.
+lessons: [promises]

@@ -1,0 +1,29 @@
+id: react-core.lists.render.predict-map
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: react.lists.map, weight: 1 }
+tags: [react, map, predict]
+estimatedSeconds: 60
+prompt: |
+  `map`이 만든 배열을 출력하는 프로그램이에요. 콘솔에 무엇이 출력되나요?
+spec:
+  code: |
+    const fruits = [{ name: '사과' }, { name: '바나나' }];
+    const names = fruits.map((fruit) => fruit.name);
+    console.log(names.join(' / '));
+  answerKind: console
+hints:
+  - >-
+    map은 각 항목을 fruit.name으로 바꿔요.
+  - >-
+    names는 문자열 두 개의 배열이에요.
+  - >-
+    join(' / ')이 두 문자열을 ' / '로 이어요.
+explanation: |
+  `map`이 `['사과', '바나나']`를 만들고 `join(' / ')`이 `사과 / 바나나` 한 줄로 이어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

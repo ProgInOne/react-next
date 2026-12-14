@@ -1,0 +1,28 @@
+id: react-core.start.components.tf-props-readonly
+type: true_false
+difficulty: 1
+concepts:
+  - { id: react.core.props, weight: 1 }
+tags: [react, props, state]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: '자식 컴포넌트에서 `props.name = "다른 이름"`처럼 props를 바꾸면 부모 화면도 자동으로 갱신된다.'
+  answer: false
+  misconceptionIfWrong: react.mc.props-mutation
+misconceptions: [react.mc.props-mutation]
+hints:
+  - >-
+    props는 누가 정하는 값인가요?
+  - >-
+    props는 부모가 넘기는 읽기 전용 값이에요.
+  - >-
+    값을 바꾸려면 값을 가진 부모의 state를 setter로 바꿔야 해요.
+explanation: |
+  틀린 문장이에요. props는 부모가 정한 읽기 전용 값이라 자식이 직접 바꿔도 React가 화면을 갱신하지 않아요. 바꾸려면 부모의 state를 바꾸고 새 props를 내려 줘야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

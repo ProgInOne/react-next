@@ -1,0 +1,29 @@
+id: modern-js.tools.fetch-tools.fill-json
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: javascript.network.fetch, weight: 1 }
+tags: [fetch, json]
+estimatedSeconds: 60
+prompt: |
+  `Response`의 본문을 JSON 객체로 읽는 코드의 빈칸을 채우세요.
+spec:
+  mode: text
+  template: 'const data = await response.{{blank:b1}}();'
+  blanks:
+    - id: b1
+      accept: [json]
+hints:
+  - >-
+    Response의 본문을 JSON으로 읽는 메서드예요.
+  - >-
+    이름이 `json`이에요.
+  - >-
+    `await response.json();`처럼 써요.
+explanation: |
+  `await response.json()`은 본문을 읽어 JSON 객체로 바꾸는 Promise를 기다려요. `response.text()`는 글자, `response.json()`은 객체를 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

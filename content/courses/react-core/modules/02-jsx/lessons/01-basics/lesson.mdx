@@ -1,0 +1,114 @@
+<Section kind="objectives">
+- JSX에서 JavaScript 식을 중괄호로 감싸 값을 넣을 수 있어요.
+- `className`·`htmlFor`·`style` 객체 등 JSX 속성 규칙을 지킬 수 있어요.
+- 조건에 따라 다른 JSX를 렌더링할 수 있어요.
+- props와 children으로 컴포넌트의 내용을 채울 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+JSX는 JavaScript 안에서 화면 구조를 적는 문법이에요. 태그처럼 보이지만 실제로는 JavaScript 식이라서, 중괄호 안에 변수·계산·조건식을 넣을 수 있어요. React는 이 설명을 읽고 실제 DOM을 만들어요.
+
+이 단원에서는 <ConceptLink to="react.jsx.expressions">JSX 식</ConceptLink>과 <ConceptLink to="react.jsx.attributes">JSX 속성</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### 중괄호 안에는 JavaScript 식
+
+```jsx
+const name = '코코';
+return <h1>안녕하세요, {name}!</h1>;
+```
+
+`{name}`은 변수 `name`의 값으로 바뀌어요. 중괄호가 없으면 `name`이라는 글자가 그대로 나와요. 조건식도 넣을 수 있어요.
+
+```jsx
+return <p>{isLoggedIn ? '환영합니다' : '로그인하세요'}</p>;
+```
+
+### JSX 속성은 JavaScript 이름을 쓴다
+
+- HTML의 `class` 대신 `className`
+- `for` 대신 `htmlFor`
+- `style`은 문자열이 아니라 객체: `style={{ color: 'red' }}`
+- 이벤트는 `onClick`, `onChange`처럼 카멜 케이스
+
+```jsx
+<img src="/coco.png" alt="코코" className="avatar" />
+```
+
+### children은 태그 사이의 내용
+
+```jsx
+function Card({ children }) {
+  return <section className="card">{children}</section>;
+}
+
+<Card><h2>안내</h2><p>내용</p></Card>
+```
+
+`<Card>` 사이에 넣은 JSX가 `children` prop으로 전달돼요.
+</Section>
+
+<Section kind="examples">
+JSX 식과 조건부 렌더링을 함께 쓴 예제예요.
+
+```jsx
+function Status({ isLoggedIn, name }) {
+  return (
+    <section className="status">
+      <h2>{isLoggedIn ? `반가워요, ${name}!` : '로그인하세요'}</h2>
+    </section>
+  );
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. `isLoggedIn`이 `true`이면 템플릿 문자열 `` `반가워요, ${name}!` ``이 만들어져 `<h2>` 안에 들어가요.
+2. `false`이면 `로그인하세요`가 들어가요.
+3. `className="status"`는 HTML의 `class`와 같은 역할을 해요.
+4. JSX는 결국 JavaScript 식이라서 중괄호 안에서 계산·조건·함수 호출을 할 수 있어요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="react.mc.jsx-no-braces">
+<Wrong>`<h1>안녕하세요, name!</h1>`처럼 중괄호 없이 변수 이름을 쓴다.</Wrong>
+<Actual>화면에는 변수 값이 아니라 글자 `name`이 나와요.</Actual>
+<Right>변수 값을 넣으려면 `<h1>안녕하세요, {name}!</h1>`처럼 중괄호로 감싸요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.jsx-class-attr">
+<Wrong>`<div class="card">`처럼 HTML 속성 이름을 그대로 쓴다.</Wrong>
+<Actual>React는 `className`을 기대해요. `class`는 의도대로 적용되지 않아요.</Actual>
+<Right>`<div className="card">`를 쓰고, `for`는 `htmlFor`, `style`은 객체로 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+JSX가 길어지면 컴포넌트를 작은 단위로 나누고, 조건부 렌더링은 삼항 연산자나 `&&`로 표현해요. 목록은 `map`, 조건은 `? :` 또는 `&&`, 여러 갈래는 별도 컴포넌트로 나누는 것이 읽기 쉬워요.
+</Section>
+
+<Section kind="check">
+JSX 식의 표기를 확인해 보세요.
+
+<InlineExercise ref="react-core.jsx.basics.check-expression" />
+</Section>
+
+<Section kind="practice">
+JSX 식으로 이름을 화면에 넣어 보세요.
+
+<TryIt ref="react-core.jsx.basics.try-greeting" />
+</Section>
+
+<Section kind="summary">
+- JSX에서 JavaScript 식은 `{ }`로 감싸요.
+- `className`, `htmlFor`, `style={{ }}`, `onClick` 같은 React 속성 이름을 써요.
+- 조건부 렌더링은 삼항 연산자나 `&&`로 표현해요.
+- 태그 사이의 JSX는 `children` prop으로 전달돼요.
+</Section>
+
+<Section kind="next">
+다음에는 props와 state를 더 깊게 다뤄, 부모와 자식 사이의 데이터 흐름과 상태 갱신을 설계해요.
+</Section>

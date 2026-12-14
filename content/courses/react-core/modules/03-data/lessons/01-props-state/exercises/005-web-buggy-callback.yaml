@@ -1,0 +1,97 @@
+id: react-core.data.props-state.buggy-callback
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.data.props, weight: 1 }
+tags: [props, callback, debugging]
+estimatedSeconds: 240
+prompt: |
+  `추가` 버튼을 눌러도 목록 개수가 늘지 않아요. 부모가 넘긴 `onAdd` 콜백이 버튼 클릭에 연결되도록 고치세요.
+spec:
+  focus: react
+  debugging: true
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function AddButton({ onAdd }) {
+            return <button type="button">추가</button>;
+          }
+
+          export default function App() {
+            const [items, setItems] = useState(['사과']);
+            return (
+              <main>
+                <p>개수: {items.length}</p>
+                <AddButton onAdd={() => setItems([...items, '바나나'])} />
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function AddButton({ onAdd }) {
+            return <button type="button" onClick={onAdd}>추가</button>;
+          }
+
+          export default function App() {
+            const [items, setItems] = useState(['사과']);
+            return (
+              <main>
+                <p>개수: {items.length}</p>
+                <AddButton onAdd={() => setItems([...items, '바나나'])} />
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: initial
+      description: >-
+        처음에는 개수가 1이어야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: '개수: 1'
+    - kind: event
+      id: adds
+      description: >-
+        버튼을 누르면 개수가 2가 되어야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          text:
+            equals: '개수: 2'
+hints:
+  - >-
+    `AddButton`이 받은 `onAdd`를 어디에서 부르나요?
+  - >-
+    버튼의 `onClick`에 `onAdd`를 연결해야 해요.
+  - >-
+    `<button type="button" onClick={onAdd}>추가</button>`로 고치세요.
+explanation: |
+  부모가 `onAdd` 콜백을 넘겨도 자식이 버튼 클릭에 연결하지 않으면 불리지 않아요. `onClick={onAdd}`로 연결하면 클릭이 부모 state 갱신으로 이어져요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

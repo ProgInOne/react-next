@@ -1,0 +1,50 @@
+id: react-core.effects.data.impl-display
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: react.effects.async-data, weight: 1 }
+tags: [react, data, implement]
+estimatedSeconds: 150
+prompt: |
+  `displayName(user)`를 완성하세요. user가 있으면 `user.name`, 없으면 `손님`을 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function displayName(user) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function displayName(user) {
+            return user?.name ?? '손님';
+          }
+  entry: displayName
+  checks:
+    - kind: call
+      id: user
+      description: user가 있으면 이름을 돌려줍니다.
+      args: [{ name: '코코' }]
+      expect: { equals: 코코 }
+    - kind: call
+      id: guest
+      description: user가 없으면 손님입니다.
+      args: [null]
+      expect: { equals: 손님 }
+hints:
+  - >-
+    값이 없을 수 있으니 옵셔널 체이닝을 써요.
+  - >-
+    `??`로 기본값을 정해요.
+  - >-
+    `return user?.name ?? '손님';`
+explanation: |
+  `user?.name`은 user가 null/undefined면 undefined가 되고, `?? '손님'`이 기본값을 줘요. 데이터를 기다리는 동안의 화면에도 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,28 @@
+id: react-core.data.props-state.tf-immutable
+type: true_false
+difficulty: 1
+concepts:
+  - { id: react.data.state, weight: 1 }
+tags: [state, immutable, array]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: '`items.push(item); setItems(items);`처럼 기존 배열을 바꾼 뒤 같은 배열을 setter에 넘겨도 React가 변경을 알아차린다.'
+  answer: false
+  misconceptionIfWrong: react.mc.state-mutate-object
+misconceptions: [react.mc.state-mutate-object]
+hints:
+  - >-
+    React는 이전 값과 새 값의 참조를 비교해요.
+  - >-
+    같은 배열을 바꾸면 참조가 그대로예요.
+  - >-
+    `setItems([...items, item])`처럼 새 배열을 만들어요.
+explanation: |
+  틀린 문장이에요. 기존 배열을 push로 바꾸면 참조가 그대로라 React가 변경을 알아차리지 못해요. 새 배열 `[...items, item]`을 setter에 넘겨야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

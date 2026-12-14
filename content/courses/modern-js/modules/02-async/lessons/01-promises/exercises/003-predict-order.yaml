@@ -1,0 +1,29 @@
+id: modern-js.async.promises.predict-order
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: javascript.async.promise, weight: 1 }
+tags: [promise, order, predict]
+estimatedSeconds: 60
+prompt: |
+  다음 프로그램을 실행하면 콘솔에 무엇이 출력되나요? 한 줄에 하나씩 적어 주세요.
+spec:
+  code: |
+    console.log('A');
+    Promise.resolve().then(() => console.log('B'));
+    console.log('C');
+  answerKind: console
+hints:
+  - >-
+    동기 코드가 먼저 끝까지 실행돼요.
+  - >-
+    then 콜백은 마이크로태스크로 미뤄져요.
+  - >-
+    A와 C가 먼저, 그다음 B가 출력돼요.
+explanation: |
+  `A`와 `C`는 동기 코드라 바로 출력되고, `then` 콜백 `B`는 현재 실행이 끝난 뒤 마이크로태스크로 실행돼요. 그래서 `A`, `C`, `B` 순서예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

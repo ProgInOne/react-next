@@ -1,0 +1,117 @@
+<Section kind="objectives">
+- `fetch`가 `Promise<Response>`를 돌려주고 `response.json()`도 Promise라는 것을 설명할 수 있어요.
+- `response.ok`와 `status`로 성공·실패를 구분하고 오류를 처리할 수 있어요.
+- `package.json`의 `scripts`와 `npm run` 명령의 관계를 설명할 수 있어요.
+- Vite 개발 서버와 `build`·`preview`의 역할을 구분할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+웹 앱은 서버에서 데이터를 가져와 화면에 보여 줘요. 브라우저의 `fetch`는 네트워크 요청을 보내고 응답을 Promise로 알려 줘요. 프로젝트를 만들고 실행할 때는 npm 스크립트와 Vite 같은 개발 도구를 써요.
+
+이 단원에서는 <ConceptLink to="javascript.network.fetch">fetch</ConceptLink>와 <ConceptLink to="javascript.tools.vite">Vite 개발 도구</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### fetch는 응답 객체를 Promise로 준다
+
+```js
+const response = await fetch('/api/user');
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const data = await response.json();
+console.log(data.name);
+```
+
+`fetch`는 `Response` 객체로 성공하는 Promise를 돌려줘요. 응답 본문을 JSON으로 읽으려면 `response.json()`을 **한 번 더 await** 해요. `response.ok`는 상태 코드가 200~299일 때 `true`예요.
+
+### package.json scripts와 npm run
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
+```
+
+`npm run dev`는 `scripts.dev`에 적힌 명령을 실행해요. Vite의 `dev`는 개발 서버를 열고, `build`는 배포용 파일을 만들고, `preview`는 만들어진 결과를 로컬에서 확인해요.
+
+<Callout kind="note" title="이 앱의 실행 환경">
+학습용 실행 환경은 외부 네트워크를 차단해요. 이 단원의 실행 문제는 코드 안에서 만든 가짜 `fetch`나 응답 객체로 fetch의 규칙을 연습해요.
+</Callout>
+</Section>
+
+<Section kind="examples">
+가짜 응답으로 `fetch`의 두 단계(Promise, JSON Promise)를 보여 줘요.
+
+```js
+async function loadName() {
+  const fetch = async () => ({
+    ok: true,
+    json: async () => ({ name: '코코' }),
+  });
+  const response = await fetch('/api/me');
+  const data = await response.json();
+  return data.name;
+}
+
+loadName().then((name) => console.log(name));
+```
+</Section>
+
+<Section kind="walkthrough">
+1. `fetch('/api/me')`는 가짜 응답 객체로 성공하는 Promise를 돌려줘요.
+2. `await`가 응답 객체를 꺼내 `response`에 넣어요.
+3. `response.json()`도 Promise라서 한 번 더 `await`해야 `{ name: '코코' }`를 얻어요.
+4. `data.name`은 `코코`이고, `then` 콜백이 그것을 출력해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="javascript.mc.fetch-is-sync">
+<Wrong>`const data = fetch('/api/user');`의 `data`가 바로 응답 데이터다.</Wrong>
+<Actual>`data`는 `Response`로 성공하는 Promise예요. `await`로 응답 객체를 꺼내야 해요.</Actual>
+<Right>`const response = await fetch(url);`로 응답 객체를 받아요.</Right>
+</Pitfall>
+
+<Pitfall misconception="javascript.mc.json-not-promise">
+<Wrong>`const data = response.json();`의 `data`가 바로 객체다.</Wrong>
+<Actual>`response.json()`도 Promise예요. `await`해야 객체를 얻어요.</Actual>
+<Right>`const data = await response.json();`로 기다려요.</Right>
+</Pitfall>
+
+<Pitfall misconception="javascript.mc.vite-script">
+<Wrong>`npm run build`가 개발 서버를 연다.</Wrong>
+<Actual>`scripts.build`는 보통 `vite build`로 배포 파일을 만들어요. 개발 서버는 `npm run dev`예요.</Actual>
+<Right>실행하려는 일에 맞는 script 이름을 확인하고 `npm run <이름>`으로 실행해요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+API 응답은 항상 성공하지 않아요. `response.ok`를 확인하고, 실패하면 사용자에게 다시 시도하라고 안내해요. 개발할 때는 Vite 개발 서버의 빠른 새로 고침(HMR)을 쓰고, 배포 전에 `npm run build`와 `npm run preview`로 결과를 확인해요. 브라우저 개발자 도구의 Network 탭에서 요청·상태 코드·응답 시간을 볼 수 있어요.
+</Section>
+
+<Section kind="check">
+fetch의 반환값을 확인해 보세요.
+
+<InlineExercise ref="modern-js.tools.fetch-tools.check-response" />
+</Section>
+
+<Section kind="practice">
+JSON 문자열을 객체로 바꾸는 함수를 직접 작성해 보세요.
+
+<TryIt ref="modern-js.tools.fetch-tools.try-parse-json" />
+</Section>
+
+<Section kind="summary">
+- `fetch`는 `Response`로 성공하는 Promise를 돌려줘요.
+- `response.json()`도 Promise라서 한 번 더 `await`해요.
+- `response.ok`와 `status`로 성공·실패를 구분해요.
+- `package.json`의 `scripts`를 `npm run <이름>`으로 실행하고, Vite는 dev·build·preview로 나뉘어요.
+</Section>
+
+<Section kind="next">
+이제 모던 JavaScript 도구를 갖췄어요. 다음 과정에서는 React 컴포넌트로 화면을 나누고 상태를 다루는 방법을 배워요.
+</Section>

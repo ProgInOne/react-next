@@ -1,0 +1,15 @@
+id: modern-js.tools.fetch-tools
+title: fetch와 개발 도구
+summary: fetch 응답을 JSON으로 다루고, npm 스크립트와 Vite 개발 서버로 프로젝트를 실행합니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 20 }
+concepts:
+  primary: [javascript.network.fetch, javascript.tools.vite]
+objectives:
+  - fetch가 Promise<Response>를 돌려주고 response.json()도 Promise라는 것을 설명할 수 있다.
+  - response.ok와 status로 성공·실패를 구분하고 오류를 처리할 수 있다.
+  - package.json의 scripts와 npm run 명령의 관계를 설명할 수 있다.
+  - Vite 개발 서버와 build·preview의 역할을 구분할 수 있다.
+practice:
+  targetCount: 10

@@ -1,0 +1,33 @@
+id: react-core.data.props-state.check-immutable
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: react.data.state, weight: 1 }
+tags: [state, immutable]
+estimatedSeconds: 45
+prompt: |
+  배열 state에 새 항목을 더하는 방법으로 가장 안전한 것은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`setItems([...items, newItem])`'
+    - id: b
+      text: '`items.push(newItem); setItems(items);`'
+    - id: c
+      text: '`setItems(items.push(newItem));`'
+  correct: a
+hints:
+  - >-
+    React는 이전 값과 새 값의 참조를 비교해요.
+  - >-
+    기존 배열을 바꾸면 참조가 그대로예요.
+  - >-
+    전개 구문으로 새 배열을 만들어요.
+explanation: |
+  `setItems([...items, newItem])`은 새 배열을 만들어 React가 변경을 알아차려요. push는 기존 배열을 바꾸고 같은 참조를 넘겨 갱신되지 않을 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

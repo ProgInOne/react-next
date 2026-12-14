@@ -1,0 +1,4 @@
+id: react-core.lists
+title: 리스트와 key
+summary: 배열을 map으로 렌더링하고, key로 항목을 안정적으로 구분합니다.
+lessons: [render]

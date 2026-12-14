@@ -1,0 +1,121 @@
+<Section kind="objectives">
+- Promise가 pending·fulfilled·rejected 상태를 가진다는 것을 설명할 수 있어요.
+- `then`으로 결과를 이어 받고, `return`으로 다음 단계에 값을 넘길 수 있어요.
+- `async` 함수 안에서 `await`로 Promise가 끝나기를 기다릴 수 있어요.
+- 비동기 코드의 콘솔 출력 순서를 예측할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+네트워크 요청이나 타이머처럼 **시간이 걸리는 일**은 결과가 바로 나오지 않아요. JavaScript는 그런 일을 기다리는 동안 다른 코드를 멈추지 않기 위해 **Promise**를 써요. Promise는 "지금은 결과가 없지만, 나중에 성공 값이나 실패 이유를 알려 줄게"라는 약속이에요.
+
+이 단원에서는 <ConceptLink to="javascript.async.promise">Promise</ConceptLink>의 상태와 <ConceptLink to="javascript.async.await">async/await</ConceptLink>로 기다리는 방법을 배워요.
+</Section>
+
+<Section kind="principle">
+### Promise의 세 상태
+
+Promise는 만들어질 때 **pending**(대기)이고, 나중에 **fulfilled**(성공)하거나 **rejected**(실패)해요. 성공 값은 `then`, 실패 이유는 `catch`로 받아요.
+
+```js
+const promise = Promise.resolve(42);
+promise.then((value) => console.log(value));
+```
+
+`Promise.resolve(42)`는 이미 성공한 Promise예요. `then`의 콜백은 성공 값을 받아요.
+
+### then의 return은 다음 단계로 이어진다
+
+```js
+Promise.resolve(2)
+  .then((value) => value + 1)
+  .then((value) => console.log(value));
+```
+
+첫 `then`이 `3`을 돌려주면 다음 `then`이 `3`을 받아요. 콜백에서 `return`을 빠뜨리면 다음 단계는 `undefined`를 받아요.
+
+### async/await는 Promise를 기다린다
+
+```js
+async function load() {
+  const response = await Promise.resolve(42);
+  return response + 1;
+}
+```
+
+`async` 함수는 항상 Promise를 돌려줘요. `await`는 Promise가 끝날 때까지 그 함수 안에서만 기다리고, 끝난 값을 식의 결과로 돌려줘요. `await`는 `async` 함수 안에서만 쓸 수 있어요.
+
+<Callout kind="note" title="출력 순서">
+동기 코드가 먼저 실행되고, Promise의 콜백(`then`, `await` 뒤 코드)은 현재 실행이 끝난 뒤 마이크로태스크로 실행돼요. 그래서 `console.log('A'); Promise.resolve().then(() => console.log('B')); console.log('C');`는 `A`, `C`, `B` 순서로 출력돼요.
+</Callout>
+</Section>
+
+<Section kind="examples">
+아래 코드는 Promise의 성공 값과 `async` 함수의 반환값을 보여 줘요.
+
+```js
+async function double(value) {
+  return value * 2;
+}
+
+double(5).then((value) => console.log('double:', value));
+console.log('먼저 실행');
+```
+
+`double(5)`는 Promise를 돌려주고, `then`의 콜백은 동기 코드 `먼저 실행`이 끝난 뒤 실행돼요.
+</Section>
+
+<Section kind="walkthrough">
+1. `double(5)`를 부르면 `async` 함수가 실행을 시작하고 Promise를 돌려줘요.
+2. `then`은 그 Promise가 성공하면 `value * 2`의 결과 `10`을 받아요.
+3. `console.log('먼저 실행')`은 `then` 콜백보다 먼저 실행돼요. `then` 콜백은 마이크로태스크로 미뤄지기 때문이에요.
+4. 결과적으로 `먼저 실행` 다음에 `double: 10`이 출력돼요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="javascript.mc.promise-is-value">
+<Wrong>`const value = Promise.resolve(42);`의 `value`는 숫자 42다.</Wrong>
+<Actual>`value`는 Promise 객체예요. 값 42는 `then`이나 `await`로 꺼내야 해요.</Actual>
+<Right>Promise는 값을 감싼 상자예요. `await value` 또는 `value.then(...)`으로 결과를 꺼내요.</Right>
+</Pitfall>
+
+<Pitfall misconception="javascript.mc.then-return">
+<Wrong>`.then((value) => { value + 1; })`처럼 계산만 하고 return하지 않는다.</Wrong>
+<Actual>다음 `then`은 `undefined`를 받아요.</Actual>
+<Right>다음 단계에 값을 넘기려면 `return value + 1;`처럼 return해야 해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="javascript.mc.await-missing">
+<Wrong>`async` 함수 안에서 `const value = load();`처럼 `await` 없이 Promise를 받는다.</Wrong>
+<Actual>`value`는 결과가 아니라 Promise이고, `value + 1` 같은 계산은 의도와 다르게 동작해요.</Actual>
+<Right>결과가 필요하면 `const value = await load();`로 기다려요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+실제 코드에서는 `fetch`나 파일 읽기처럼 시간이 걸리는 작업이 Promise를 돌려줘요. 여러 요청을 순서대로 처리해야 하면 `for` 안에서 `await`를 쓰고, 동시에 보내도 되면 `Promise.all`로 기다려요. 에러는 `try/catch`로 잡아 사용자에게 알려 줘요.
+</Section>
+
+<Section kind="check">
+Promise의 상태를 확인해 보세요.
+
+<InlineExercise ref="modern-js.async.promises.check-state" />
+</Section>
+
+<Section kind="practice">
+Promise를 돌려주는 함수를 직접 작성해 보세요.
+
+<TryIt ref="modern-js.async.promises.try-delay" />
+</Section>
+
+<Section kind="summary">
+- Promise는 pending·fulfilled·rejected 상태를 가지는 "나중의 값"이에요.
+- `then`의 콜백에서 `return`한 값이 다음 단계로 이어져요.
+- `async` 함수는 Promise를 돌려주고, `await`는 Promise가 끝난 값을 꺼내요.
+- 동기 코드가 먼저 실행되고, Promise 콜백은 마이크로태스크로 나중에 실행돼요.
+</Section>
+
+<Section kind="next">
+다음에는 `fetch`로 데이터를 가져오고, 응답을 JSON으로 바꾸며, npm·Vite 같은 개발 도구로 프로젝트를 실행하는 방법을 배워요.
+</Section>

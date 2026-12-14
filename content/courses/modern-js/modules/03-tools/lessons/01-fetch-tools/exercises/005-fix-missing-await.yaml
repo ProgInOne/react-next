@@ -1,0 +1,51 @@
+id: modern-js.tools.fetch-tools.fix-missing-await
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: javascript.network.fetch, weight: 1 }
+tags: [fetch, json, await, fix-bug]
+estimatedSeconds: 120
+prompt: |
+  `nameOf()`가 '코코'를 돌려주지 않고 `undefined`를 돌려줘요. `response.json()`의 결과를 기다리도록 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          async function nameOf() {
+            const response = { json: async () => ({ name: '코코' }) };
+            const data = response.json();
+            return data.name;
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          async function nameOf() {
+            const response = { json: async () => ({ name: '코코' }) };
+            const data = await response.json();
+            return data.name;
+          }
+  entry: nameOf
+  checks:
+    - kind: call
+      id: name
+      description: >-
+        nameOf()는 '코코'를 돌려줍니다.
+      args: []
+      expect: { equals: 코코 }
+  bugDescription: '`response.json()`의 Promise를 await하지 않아 `data`가 객체가 아닙니다.'
+hints:
+  - >-
+    `response.json()`은 객체가 아니라 Promise를 돌려줘요.
+  - >-
+    Promise에서 값을 꺼내려면 await를 써요.
+  - >-
+    `const data = await response.json();`로 고치세요.
+explanation: |
+  `await response.json()`이 `{ name: '코코' }`를 꺼내 `data`에 넣어요. await가 없으면 `data`는 Promise라서 `data.name`이 undefined예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

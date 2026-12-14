@@ -1,0 +1,4 @@
+id: modern-js.tools
+title: fetch와 개발 도구
+summary: fetch로 데이터를 가져오고, npm·Vite로 프로젝트를 실행하는 방법을 익힙니다.
+lessons: [fetch-tools]

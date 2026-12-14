@@ -1,0 +1,46 @@
+id: react-core.events.forms.impl-trim
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: react.forms.controlled, weight: 1 }
+tags: [react, form, validation, implement]
+estimatedSeconds: 150
+prompt: |
+  `cleanName(value)`를 완성하세요. 입력값의 앞뒤 공백을 지운 문자열을 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function cleanName(value) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function cleanName(value) {
+            return value.trim();
+          }
+  entry: cleanName
+  checks:
+    - kind: call
+      id: trims
+      description: >-
+        앞뒤 공백을 지웁니다.
+      args: ['  코코  ']
+      expect: { equals: 코코 }
+hints:
+  - >-
+    문자열의 앞뒤 공백을 지우는 메서드가 있어요.
+  - >-
+    이름이 `trim`이에요.
+  - >-
+    `return value.trim();`
+explanation: |
+  `value.trim()`이 앞뒤 공백을 지운 문자열을 돌려줘요. 폼 제출 전에 입력을 다듬을 때 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

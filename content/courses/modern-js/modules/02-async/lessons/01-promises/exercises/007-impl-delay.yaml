@@ -1,0 +1,48 @@
+id: modern-js.async.promises.impl-delay
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: javascript.async.promise, weight: 1 }
+tags: [promise, timer, implement]
+estimatedSeconds: 180
+prompt: |
+  `delay(ms, value)`를 완성하세요. `ms`밀리초 뒤에 `value`로 성공하는 Promise를 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function delay(ms, value) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function delay(ms, value) {
+            return new Promise((resolve) => {
+              setTimeout(() => resolve(value), ms);
+            });
+          }
+  entry: delay
+  checks:
+    - kind: call
+      id: resolves
+      description: >-
+        delay(10, 'ok')는 'ok'로 성공합니다.
+      args: [10, ok]
+      expect: { equals: ok }
+hints:
+  - >-
+    `new Promise((resolve) => { ... })`로 Promise를 만들어요.
+  - >-
+    `setTimeout` 안에서 `resolve(value)`를 불러요.
+  - >-
+    `return new Promise((resolve) => setTimeout(() => resolve(value), ms));`
+explanation: |
+  `new Promise`의 실행 함수가 `resolve`를 받아요. `setTimeout`이 `ms` 뒤에 `resolve(value)`를 부르면 Promise가 그 값으로 성공해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

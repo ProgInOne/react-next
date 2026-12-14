@@ -1,0 +1,4 @@
+id: react-core.composition
+title: 컴포지션과 context
+summary: children·slot으로 컴포넌트를 조립하고, context로 공유 값을 내려 주며 미니 프로젝트를 완성합니다.
+lessons: [context]

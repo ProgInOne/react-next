@@ -1,0 +1,33 @@
+id: react-core.events.forms.check-controlled
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: react.forms.controlled, weight: 1 }
+tags: [react, form, controlled]
+estimatedSeconds: 45
+prompt: |
+  controlled input을 만들 때 input에 함께 줘야 하는 두 속성은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`value`와 `onChange`'
+    - id: b
+      text: '`name`과 `type`'
+    - id: c
+      text: '`disabled`와 `placeholder`'
+  correct: a
+hints:
+  - >-
+    input에 보여 줄 값과 값이 바뀔 때 할 일이 필요해요.
+  - >-
+    값은 state에서 오고, 변경은 setter로 저장해요.
+  - >-
+    `value`와 `onChange`를 함께 써요.
+explanation: |
+  `value`는 state의 값을 input에 보여 주고, `onChange`는 입력 변경을 state에 저장해요. 두 속성이 함께 있어야 controlled input이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

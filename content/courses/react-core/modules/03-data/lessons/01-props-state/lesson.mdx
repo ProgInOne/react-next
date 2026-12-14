@@ -1,0 +1,121 @@
+<Section kind="objectives">
+- 여러 컴포넌트가 함께 쓰는 state를 공통 부모로 끌어올릴 수 있어요.
+- 자식이 부모 state를 바꾸도록 콜백 props를 넘길 수 있어요.
+- 객체·배열 state를 기존 값 변경 없이 새 값으로 갱신할 수 있어요.
+- 함수형 setter로 이전 상태를 안전하게 사용할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+컴포넌트 사이에서 같은 값을 함께 써야 할 때가 있어요. 이때 각자 state를 두면 값이 따로 놀아요. **state 끌어올리기**는 공통 부모로 state를 옮기고, 자식에게 값과 콜백을 props로 내려 주는 방법이에요.
+
+이 단원에서는 <ConceptLink to="react.data.props">props 데이터 흐름</ConceptLink>과 <ConceptLink to="react.data.state">state 갱신</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### 공통 state는 부모로
+
+```jsx
+function Counter({ count, onAdd }) {
+  return <button onClick={onAdd}>count: {count}</button>;
+}
+
+function App() {
+  const [count, setCount] = useState(0);
+  return <Counter count={count} onAdd={() => setCount(count + 1)} />;
+}
+```
+
+`count`는 부모 `App`의 state예요. 자식은 `count`와 `onAdd`를 props로 받아 화면과 이벤트만 담당해요. 값을 바꾸는 권한은 부모가 가져요.
+
+### state는 새 값으로 바꾼다
+
+```js
+setItems([...items, newItem]);
+setUser({ ...user, name: '루나' });
+```
+
+배열의 `push`나 객체 속성 직접 대입은 기존 state를 바꿔요. React는 새 값과 이전 값을 비교해 다시 렌더링하므로, 새 배열·새 객체를 만들어 setter에 넘겨요.
+
+### 함수형 setter
+
+```js
+setCount((previous) => previous + 1);
+```
+
+이전 상태를 기준으로 계산할 때는 함수형 setter를 써요. 연속된 갱신에서도 최신 값을 안전하게 사용해요.
+</Section>
+
+<Section kind="examples">
+부모 state를 자식에게 값과 콜백으로 나눠 주는 예제예요.
+
+```jsx
+function AddButton({ onAdd }) {
+  return <button onClick={onAdd}>추가</button>;
+}
+
+function App() {
+  const [items, setItems] = useState(['사과']);
+  return (
+    <main>
+      <p>개수: {items.length}</p>
+      <AddButton onAdd={() => setItems([...items, '바나나'])} />
+    </main>
+  );
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. `items`는 `App`의 state예요.
+2. `AddButton`은 `onAdd` 콜백만 props로 받아 버튼 클릭을 부모에 알려요.
+3. 클릭하면 `setItems([...items, '바나나'])`가 새 배열을 만들어요.
+4. React가 `items`가 바뀐 것을 알고 `개수`를 다시 렌더링해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="react.mc.lift-not-needed">
+<Wrong>두 자식이 같은 값을 각자 state로 가진다.</Wrong>
+<Actual>값이 따로 놀아 한쪽을 바꿔도 다른 쪽은 그대로예요.</Actual>
+<Right>공통 부모로 state를 끌어올리고 값과 콜백을 props로 내려 주세요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.state-mutate-object">
+<Wrong>`items.push('바나나'); setItems(items);`처럼 기존 배열을 바꾼 뒤 같은 참조를 넘긴다.</Wrong>
+<Actual>React가 이전 값과 같은 참조라서 변경을 알아차리지 못해요.</Actual>
+<Right>`setItems([...items, '바나나'])`처럼 새 배열을 만들어요.</Right>
+</Pitfall>
+<Pitfall misconception="react.mc.state-stale">
+<Wrong>연속해서 `setCount(count + 1)`을 여러 번 부르면 매번 최신 count로 계산된다.</Wrong>
+<Actual>같은 렌더의 count는 변하지 않아 연속 갱신이 하나로 합쳐질 수 있어요.</Actual>
+<Right>이전 상태를 기준으로 계산할 때는 `setCount((previous) => previous + 1)`처럼 함수형 setter를 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+state를 어디에 둘지는 "이 값을 바꾸는 주체가 누구인가"로 정해요. 입력·버튼 같은 작은 UI 상태는 그 컴포넌트에 두고, 여러 화면이 함께 쓰는 값은 공통 부모나 context로 올려요. 콜백 props 이름은 `onAdd`, `onChange`처럼 "무슨 일이 일어났는지"를 나타내게 지어요.
+</Section>
+
+<Section kind="check">
+state를 새 값으로 바꾸는 방법을 확인해 보세요.
+
+<InlineExercise ref="react-core.data.props-state.check-immutable" />
+</Section>
+
+<Section kind="practice">
+부모 state를 새 배열로 갱신해 보세요.
+
+<TryIt ref="react-core.data.props-state.try-add-item" />
+</Section>
+
+<Section kind="summary">
+- 여러 컴포넌트가 함께 쓰는 state는 공통 부모로 끌어올려요.
+- 자식은 값과 콜백을 props로 받아 부모 state를 바꿔요.
+- 배열·객체 state는 `...`로 새 값을 만들어 setter에 넘겨요.
+- 이전 상태를 기준으로 계산할 때는 함수형 setter를 써요.
+</Section>
+
+<Section kind="next">
+다음에는 목록을 렌더링하고 key로 항목을 안정적으로 구분하는 방법을 더 깊게 배워요.
+</Section>

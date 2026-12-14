@@ -1,0 +1,87 @@
+id: react-core.events.forms.web-input
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.forms.controlled, weight: 1 }
+tags: [react, form, controlled, input]
+estimatedSeconds: 220
+prompt: |
+  이름 입력을 controlled input으로 만드세요. input에 `value={name}`을 주고, `onChange`에서 `setName(event.target.value)`를 불러요. 입력한 값이 그대로 보여야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [name, setName] = useState('');
+            return (
+              <main>
+                <label htmlFor="name">이름</label>
+                <input id="name" value="" />
+                <p>{name}</p>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [name, setName] = useState('');
+            return (
+              <main>
+                <label htmlFor="name">이름</label>
+                <input
+                  id="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+                <p>{name}</p>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: event
+      id: types
+      description: >-
+        입력한 값이 input에 보여야 합니다.
+      steps:
+        - action: type
+          selector: input
+          value: 코코
+      expect:
+        - selector: p
+          text:
+            equals: 코코
+hints:
+  - >-
+    input의 `value`를 state `name`에 연결해요.
+  - >-
+    `onChange`에서 `event.target.value`를 setter에 넘겨요.
+  - >-
+    `value={name}`과 `onChange={(event) => setName(event.target.value)}`를 함께 써요.
+explanation: |
+  `value={name}`이 state를 input에 보여 주고, `onChange`가 입력값을 state에 저장해요. 그래서 입력한 값이 화면과 state에 함께 반영돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

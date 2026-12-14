@@ -1,0 +1,135 @@
+<Section kind="objectives">
+- children과 slot props로 컴포넌트를 조립할 수 있어요.
+- 반복되는 props 전달을 context로 줄일 수 있어요.
+- Provider로 값을 내려 주고 `useContext`로 읽을 수 있어요.
+- 컴포지션·context·state·목록을 함께 쓰는 작은 앱을 만들 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+컴포넌트를 잘 조립하면 같은 레이아웃을 여러 화면에서 재사용할 수 있어요. **children**은 태그 사이의 내용을, **slot props**는 이름 붙인 영역을 받아요. 깊은 자식에게 같은 값을 여러 단계 props로 넘기는 일이 반복되면 **context**로 한 번에 내려 줄 수 있어요.
+
+이 단원에서는 <ConceptLink to="react.composition.children">children과 slot</ConceptLink>과 <ConceptLink to="react.context.provider">context</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### children으로 감싸기
+
+```jsx
+function Card({ title, children }) {
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+<Card title="안내"><p>내용</p></Card>
+```
+
+`<Card>` 사이의 JSX가 `children`으로 들어가요. 레이아웃은 Card가, 내용은 사용하는 쪽이 담당해요.
+
+### slot props
+
+```jsx
+function Layout({ header, children, footer }) {
+  return (
+    <div>
+      <header>{header}</header>
+      <main>{children}</main>
+      <footer>{footer}</footer>
+    </div>
+  );
+}
+```
+
+이름 붙인 props로 영역을 나눠 받을 수 있어요. 여러 영역이 필요한 레이아웃에 유용해요.
+
+### context
+
+```jsx
+const ThemeContext = createContext('light');
+
+function Toolbar() {
+  const theme = useContext(ThemeContext);
+  return <p>테마: {theme}</p>;
+}
+
+<ThemeContext.Provider value="dark">
+  <Toolbar />
+</ThemeContext.Provider>
+```
+
+Provider 아래의 컴포넌트는 `useContext`로 값을 읽어요. 중간 컴포넌트가 값을 props로 넘기지 않아도 돼요. Provider가 없으면 `createContext`의 기본값을 써요.
+</Section>
+
+<Section kind="examples">
+context로 테마를 내려 주는 예제예요.
+
+```jsx
+const ThemeContext = createContext('light');
+
+function Badge() {
+  const theme = useContext(ThemeContext);
+  return <span className={theme}>현재 테마: {theme}</span>;
+}
+
+function App() {
+  return (
+    <ThemeContext.Provider value="dark">
+      <Badge />
+    </ThemeContext.Provider>
+  );
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. `createContext('light')`가 기본값 `light`인 context를 만들어요.
+2. `Provider value="dark"`가 아래 컴포넌트에 `dark`를 제공해요.
+3. `Badge`가 `useContext`로 `dark`를 읽어 글자와 className에 써요.
+4. Provider를 빼면 기본값 `light`가 보여요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="react.mc.context-default">
+<Wrong>Provider를 두지 않아도 context가 자동으로 원하는 값을 준다.</Wrong>
+<Actual>Provider가 없으면 `createContext`의 기본값을 써요.</Actual>
+<Right>값을 내려 줄 범위를 `<ThemeContext.Provider value={...}>`로 감싸요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.children-prop">
+<Wrong>children은 일반 문자열 props라서 JSX를 넣을 수 없다.</Wrong>
+<Actual>children에는 JSX, 여러 요소, 컴포넌트를 넣을 수 있어요.</Actual>
+<Right>`<Card><p>내용</p></Card>`처럼 태그 사이에 JSX를 넣어요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+모든 값을 context에 넣지는 않아요. 한두 단계만 내려 주면 props가 더 읽기 쉬워요. 여러 화면·깊은 트리에서 같은 값을 쓸 때 context를 쓰고, Provider 값은 state로 바꿔 하위 컴포넌트가 함께 갱신되게 해요. 작은 앱을 만들 때는 레이아웃(Card·Layout)을 먼저 만들고, 데이터와 상태를 그 안에 조립해요.
+</Section>
+
+<Section kind="check">
+context의 기본값을 확인해 보세요.
+
+<InlineExercise ref="react-core.composition.context.check-context" />
+</Section>
+
+<Section kind="practice">
+children으로 카드 내용을 조립해 보세요.
+
+<TryIt ref="react-core.composition.context.try-card" />
+</Section>
+
+<Section kind="summary">
+- `children`은 태그 사이의 JSX를 받아 컴포넌트를 조립해요.
+- slot props로 여러 영역을 나눠 받을 수 있어요.
+- context는 Provider로 값을 내려 주고 `useContext`로 읽어요.
+- Provider가 없으면 context의 기본값을 써요.
+</Section>
+
+<Section kind="next">
+React 핵심을 마쳤어요. 다음 과정에서는 Next.js App Router로 서버·클라이언트 컴포넌트와 라우팅, 데이터를 다뤄요.
+</Section>

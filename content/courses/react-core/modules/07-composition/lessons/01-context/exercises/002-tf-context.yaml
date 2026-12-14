@@ -1,0 +1,26 @@
+id: react-core.composition.context.tf-context
+type: true_false
+difficulty: 1
+concepts:
+  - { id: react.context.provider, weight: 1 }
+tags: [react, context, provider]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: 'context의 Provider로 값을 내려 주면, 중간 컴포넌트가 props로 넘기지 않아도 하위 컴포넌트가 useContext로 값을 읽을 수 있다.'
+  answer: true
+hints:
+  - >-
+    context는 깊은 트리에 값을 한 번에 내려 줘요.
+  - >-
+    Provider 아래의 컴포넌트가 값을 읽어요.
+  - >-
+    중간 컴포넌트가 props를 전달하지 않아도 돼요.
+explanation: |
+  맞는 문장이에요. `<ThemeContext.Provider value={...}>` 아래의 컴포넌트는 `useContext(ThemeContext)`로 값을 읽어요. 중간 컴포넌트가 props를 넘길 필요가 없어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

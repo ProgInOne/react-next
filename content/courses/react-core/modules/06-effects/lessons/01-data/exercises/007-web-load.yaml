@@ -1,0 +1,69 @@
+id: react-core.effects.data.web-load
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.effects.async-data, weight: 1 }
+tags: [react, effect, data]
+estimatedSeconds: 240
+prompt: |
+  effect에서 Promise로 사용자 데이터를 불러와 `<p>코코</p>`가 보이도록 완성하세요. 처음에는 `불러오는 중`이 보여도 돼요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useEffect, useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            useEffect(() => {
+              Promise.resolve({ name: '코코' }).then(setUser);
+            }, []);
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: name
+      description: 데이터가 오면 코코가 보여야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: 코코
+hints:
+  - >-
+    `useEffect`에서 Promise를 시작해요.
+  - >-
+    Promise가 끝나면 `setUser`로 저장해요.
+  - >-
+    `useEffect(() => { Promise.resolve({ name: '코코' }).then(setUser); }, []);`
+explanation: |
+  effect에서 Promise를 시작하고 `then(setUser)`로 결과를 state에 저장해요. state가 바뀌면 화면에 `코코`가 나타나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

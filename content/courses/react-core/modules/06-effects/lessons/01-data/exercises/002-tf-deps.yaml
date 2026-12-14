@@ -1,0 +1,26 @@
+id: react-core.effects.data.tf-deps
+type: true_false
+difficulty: 1
+concepts:
+  - { id: react.effects.useeffect, weight: 1 }
+tags: [react, effect, dependencies]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: '`useEffect(() => { ... }, [])`의 빈 의존성 배열은 컴포넌트가 처음 나타날 때 한 번만 effect를 실행한다.'
+  answer: true
+hints:
+  - >-
+    의존성 배열은 effect를 다시 실행할 조건이에요.
+  - >-
+    빈 배열에는 바뀔 값이 없어요.
+  - >-
+    마운트 때 한 번 실행해요.
+explanation: |
+  맞는 문장이에요. 빈 배열은 다시 실행할 값이 없으므로 마운트 때 한 번만 실행돼요. effect가 prop·state를 읽는다면 그 값을 배열에 넣어야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

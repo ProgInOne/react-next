@@ -1,5 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { newLessonSet } from './practice-api.ts';
+import { expect, test, type Page } from '@playwright/test';
+import { newLessonSet, practiceSetItems } from './practice-api.ts';
 
 const LESSON_ID = 'react-core.start.components';
 const LESSON = `/learn/${LESSON_ID}`;
@@ -68,18 +68,26 @@ export default function App() {
   );
 }
 `,
-};
+  'react-core.start.components.buggy-list': `const fruits = [
+  { id: 'apple', name: '사과' },
+  { id: 'banana', name: '바나나' },
+  { id: 'cherry', name: '체리' },
+];
 
-async function setItems(page: Page, request: APIRequestContext, setId: string) {
-  await page.goto('/settings/appearance');
-  const token = (await page.locator('meta[name="proginone-token"]').getAttribute('content')) ?? '';
-  const res = await request.get(new URL(`/api/v1/practice-sets/${setId}`, page.url()).href, {
-    headers: { 'x-proginone-token': token },
-  });
-  expect(res.ok()).toBe(true);
-  const set = (await res.json()) as { items: { exerciseId: string }[] };
-  return set.items;
+export default function App() {
+  return (
+    <main>
+      <h1>과일 목록</h1>
+      <ul>
+        {fruits.map((fruit) => (
+          <li key={fruit.id}>{fruit.name}</li>
+        ))}
+      </ul>
+    </main>
+  );
 }
+`,
+};
 
 async function replaceEditor(page: Page, scope: ReturnType<Page['locator']>, code: string) {
   const editor = scope.locator('.cm-content').first();
@@ -167,28 +175,26 @@ test('reads a React lesson and runs a JSX TryIt in the sandbox', async ({ page }
   await expect(tryIt.getByText(/잘했어요/)).toBeVisible({ timeout: 30_000 });
 });
 
-test('finishes a React practice set through the UI', async ({ page, request }) => {
+test('answers a React practice item through the UI', async ({ page, request }) => {
   const setId = await newLessonSet(page, request, LESSON_ID);
-  const items = await setItems(page, request, setId);
-  expect(items).toHaveLength(4);
+  const items = await practiceSetItems(page, request, setId);
+  expect(items).toHaveLength(10);
 
-  for (let index = 0; index < items.length; index++) {
-    const exerciseId = items[index]?.exerciseId ?? '';
-    const solution = SOLUTIONS[exerciseId];
-    expect(solution, exerciseId).toBeDefined();
+  const index = items.findIndex((item) => SOLUTIONS[item.exerciseId] !== undefined);
+  expect(index).toBeGreaterThanOrEqual(0);
+  const exerciseId = items[index]?.exerciseId ?? '';
+  const solution = SOLUTIONS[exerciseId];
+  expect(solution, exerciseId).toBeDefined();
 
-    await page.goto(`${LESSON}?mode=practice&set=${setId}&i=${index + 1}`);
-    await expect(page.getByRole('heading', { name: `문제 ${index + 1} / 4` })).toBeVisible();
-    await page.getByRole('button', { name: 'src/App.jsx' }).click();
-    await replaceEditor(page, page.locator('.practice-page'), solution ?? '');
-    await page.getByRole('button', { name: /확실해요/ }).click();
-    await expect(page.getByRole('heading', { name: '정답이에요.' })).toBeVisible({
-      timeout: 30_000,
-    });
-    if (index < items.length - 1) {
-      await page.getByRole('button', { name: '다음 문제' }).click();
-    }
-  }
-
-  await expect(page.getByText(/푼 문제\s*4\s*\/\s*4/)).toBeVisible();
+  await page.goto(`${LESSON}?mode=practice&set=${setId}&i=${index + 1}`);
+  await expect(
+    page.getByRole('heading', { name: `문제 ${index + 1} / ${items.length}` }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'src/App.jsx' }).click();
+  await replaceEditor(page, page.locator('.practice-page'), solution ?? '');
+  await page.getByRole('button', { name: /확실해요/ }).click();
+  await expect(page.getByRole('heading', { name: '정답이에요.' })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByText(/푼 문제\s*1\s*\/\s*10/)).toBeVisible();
 });

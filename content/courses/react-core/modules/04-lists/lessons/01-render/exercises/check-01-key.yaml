@@ -1,0 +1,33 @@
+id: react-core.lists.render.check-key
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: react.lists.keys, weight: 1 }
+tags: [react, key]
+estimatedSeconds: 45
+prompt: |
+  목록 항목의 key로 가장 적합한 값은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '데이터의 고유하고 안정적인 id'
+    - id: b
+      text: '배열에서의 index'
+    - id: c
+      text: '화면에 보이는 순서 숫자'
+  correct: a
+hints:
+  - >-
+    key는 항목이 정렬·삭제되어도 같은 항목에 붙어야 해요.
+  - >-
+    index는 순서가 바뀌면 달라져요.
+  - >-
+    데이터의 id를 써요.
+explanation: |
+  key는 데이터의 고유하고 안정적인 id가 가장 좋아요. index는 항목이 추가·삭제·정렬되면 바뀌어 상태를 잘못 연결할 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

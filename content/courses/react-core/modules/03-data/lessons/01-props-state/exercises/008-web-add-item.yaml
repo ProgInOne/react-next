@@ -1,0 +1,90 @@
+id: react-core.data.props-state.web-add-item
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.data.state, weight: 1 }
+tags: [state, array, immutable]
+estimatedSeconds: 240
+prompt: |
+  `추가` 버튼을 누르면 `items`에 `'바나나'`가 더해지고 개수가 늘어나도록 완성하세요. 기존 배열을 직접 바꾸지 마세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [items, setItems] = useState(['사과']);
+            return (
+              <main>
+                <p>개수: {items.length}</p>
+                <button type="button">추가</button>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [items, setItems] = useState(['사과']);
+            return (
+              <main>
+                <p>개수: {items.length}</p>
+                <button type="button" onClick={() => setItems([...items, '바나나'])}>
+                  추가
+                </button>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: initial
+      description: >-
+        처음에는 개수가 1이어야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: '개수: 1'
+    - kind: event
+      id: adds
+      description: >-
+        버튼을 누르면 개수가 2가 되어야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          text:
+            equals: '개수: 2'
+hints:
+  - >-
+    버튼의 `onClick`에서 setter를 불러요.
+  - >-
+    `setItems([...items, '바나나'])`처럼 새 배열을 만들어요.
+  - >-
+    `onClick={() => setItems([...items, '바나나'])}`를 버튼에 연결하세요.
+explanation: |
+  `setItems([...items, '바나나'])`가 새 배열을 만들어 React가 변경을 알아차려요. `items.push(...)`는 기존 배열을 바꿔 갱신되지 않을 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

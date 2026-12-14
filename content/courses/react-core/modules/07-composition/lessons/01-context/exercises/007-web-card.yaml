@@ -1,0 +1,80 @@
+id: react-core.composition.context.web-card
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.composition.children, weight: 1 }
+tags: [react, composition, children]
+estimatedSeconds: 240
+prompt: |
+  `Card`가 `title`과 `children`을 받아 `<section className="card">` 안에 제목과 내용을 보여 주도록 완성하세요. `App`에서 `<Card title="안내"><p>내용</p></Card>`를 렌더링해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Card() {
+            return <section className="card"></section>;
+          }
+
+          export default function App() {
+            return <Card title="안내" />;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Card({ title, children }) {
+            return (
+              <section className="card">
+                <h2>{title}</h2>
+                {children}
+              </section>
+            );
+          }
+
+          export default function App() {
+            return <Card title="안내"><p>내용</p></Card>;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: title
+      description: 카드 제목이 안내여야 합니다.
+      selector: section.card h2
+      expect:
+        text:
+          equals: 안내
+    - kind: dom
+      id: content
+      description: 카드 내용이 내용이어야 합니다.
+      selector: section.card p
+      expect:
+        text:
+          equals: 내용
+hints:
+  - >-
+    `Card({ title, children })`으로 두 props를 받아요.
+  - >-
+    `<h2>{title}</h2>`와 `{children}`을 섹션 안에 넣어요.
+  - >-
+    `App`에서 `<Card title="안내"><p>내용</p></Card>`를 써요.
+explanation: |
+  Card가 레이아웃과 제목을 담당하고, children으로 내용을 받아 조립해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,46 @@
+id: modern-js.async.promises.impl-await-sum
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: javascript.async.await, weight: 1 }
+tags: [async, await, implement]
+estimatedSeconds: 150
+prompt: |
+  `async function sumAsync(a, b)`를 완성하세요. 두 수를 더한 값을 Promise로 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          async function sumAsync(a, b) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          async function sumAsync(a, b) {
+            return a + b;
+          }
+  entry: sumAsync
+  checks:
+    - kind: call
+      id: adds
+      description: >-
+        sumAsync(2, 3)은 5로 성공합니다.
+      args: [2, 3]
+      expect: { equals: 5 }
+hints:
+  - >-
+    async 함수의 return 값은 Promise의 성공 값이 돼요.
+  - >-
+    `return a + b;`만 써도 돼요.
+  - >-
+    async 함수는 자동으로 Promise를 감싸 돌려줘요.
+explanation: |
+  `async function`의 `return a + b;`는 5로 성공하는 Promise를 돌려줘요. 호출하는 쪽은 `await sumAsync(2, 3)`으로 5를 받아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

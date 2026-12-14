@@ -1,0 +1,95 @@
+id: react-core.data.props-state.web-counter
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.data.props, weight: 1 }
+tags: [props, callback, state]
+estimatedSeconds: 240
+prompt: |
+  부모 `App`이 `count` state를 갖고, 자식 `Counter`가 `count`와 `onAdd`를 props로 받도록 완성하세요. `+1` 버튼을 누르면 `count: 1`이 되어야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function Counter() {
+            return <button type="button">+1</button>;
+          }
+
+          export default function App() {
+            const [count, setCount] = useState(0);
+            return (
+              <main>
+                <p>count: {count}</p>
+                <Counter />
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function Counter({ count, onAdd }) {
+            return <button type="button" onClick={onAdd}>count: {count}</button>;
+          }
+
+          export default function App() {
+            const [count, setCount] = useState(0);
+            return (
+              <main>
+                <Counter count={count} onAdd={() => setCount(count + 1)} />
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: initial
+      description: >-
+        처음 버튼에 count: 0이 보여야 합니다.
+      selector: button
+      expect:
+        text:
+          equals: 'count: 0'
+    - kind: event
+      id: increments
+      description: >-
+        버튼을 누르면 count가 1이 되어야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: button
+          text:
+            equals: 'count: 1'
+hints:
+  - >-
+    `Counter({ count, onAdd })`로 props를 받아요.
+  - >-
+    버튼에 `onClick={onAdd}`를 연결해요.
+  - >-
+    `App`에서 `<Counter count={count} onAdd={() => setCount(count + 1)} />`를 넘겨요.
+explanation: |
+  부모가 state와 콜백을 props로 내려 주면 자식은 화면과 이벤트만 담당해요. 클릭이 `onAdd`를 불러 부모 state가 바뀌고 다시 렌더링돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

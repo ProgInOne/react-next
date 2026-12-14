@@ -1,0 +1,53 @@
+id: modern-js.start.es-modules.impl-merge
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: javascript.modules.import-export, weight: 1 }
+tags: [modules, implement, object]
+estimatedSeconds: 180
+prompt: |
+  두 모듈의 공개 값을 합치는 `mergeModules(left, right)`를 완성하세요. 두 객체의 속성을 합친 새 객체를 돌려주고, 같은 이름은 `right` 값이 이겨야 해요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function mergeModules(left, right) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function mergeModules(left, right) {
+            return { ...left, ...right };
+          }
+  entry: mergeModules
+  checks:
+    - kind: call
+      id: merges
+      description: >-
+        서로 다른 속성을 합칩니다.
+      args: [{ a: 1 }, { b: 2 }]
+      expect: { equals: { a: 1, b: 2 } }
+    - kind: call
+      id: right-wins
+      visible: false
+      description: >-
+        같은 이름은 right 값이 이깁니다.
+      args: [{ a: 1 }, { a: 2 }]
+      expect: { equals: { a: 2 } }
+hints:
+  - >-
+    객체의 속성을 펼치려면 전개 구문 `...`을 써요.
+  - >-
+    `{ ...left, ...right }`는 왼쪽을 먼저, 오른쪽을 나중에 펼쳐요.
+  - >-
+    `return { ...left, ...right };`를 함수 안에 쓰세요.
+explanation: |
+  `{ ...left, ...right }`는 두 객체의 속성을 새 객체로 합쳐요. 같은 이름이 있으면 나중에 펼친 `right` 값이 남아요. 모듈의 공개 값을 합칠 때도 같은 규칙을 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

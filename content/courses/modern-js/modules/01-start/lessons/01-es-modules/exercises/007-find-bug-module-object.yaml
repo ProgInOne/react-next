@@ -1,0 +1,56 @@
+id: modern-js.start.es-modules.find-bug-module-object
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: javascript.modules.esm, weight: 1 }
+tags: [modules, named-export, debugging]
+estimatedSeconds: 120
+prompt: |
+  모듈이 공개할 `add` 함수가 2 + 3을 5가 아니라 -1로 계산해요. `add(2, 3)`이 5를 돌려주도록 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function add(a, b) {
+            return a - b;
+          }
+          console.log(add(2, 3));
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function add(a, b) {
+            return a + b;
+          }
+          console.log(add(2, 3));
+  entry: add
+  checks:
+    - kind: call
+      id: adds
+      description: >-
+        add(2, 3)은 5를 돌려줍니다.
+      args: [2, 3]
+      expect: { equals: 5 }
+    - kind: call
+      id: negatives
+      visible: false
+      description: >-
+        음수도 더합니다.
+      args: [-1, 2]
+      expect: { equals: 1 }
+  bugDescription: '`add`가 더하기 대신 빼기를 합니다.'
+hints:
+  - >-
+    함수 이름은 add인데 연산자가 `-`예요.
+  - >-
+    두 수를 더하려면 `+`를 써요.
+  - >-
+    `return a - b;`를 `a + b`로 고치세요.
+explanation: |
+  `return a - b;`가 `a + b`로 바뀌어야 해요. named export로 공개할 함수라면 이름이 약속하는 동작을 정확히 해야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

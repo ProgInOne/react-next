@@ -1,0 +1,94 @@
+id: react-core.events.forms.web-form
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.events.handlers, weight: 1 }
+tags: [react, form, submit, preventDefault]
+estimatedSeconds: 260
+prompt: |
+  이름을 입력하고 `보내기`를 누르면 `<p>제출: 코코</p>`가 보이도록 폼을 완성하세요. 폼 제출의 기본 동작은 `preventDefault()`로 막아야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [name, setName] = useState('');
+            return (
+              <main>
+                <form>
+                  <input value={name} onChange={(event) => setName(event.target.value)} />
+                  <button type="submit">보내기</button>
+                </form>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [name, setName] = useState('');
+            const [submitted, setSubmitted] = useState('');
+            return (
+              <main>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setSubmitted(name);
+                  }}
+                >
+                  <input value={name} onChange={(event) => setName(event.target.value)} />
+                  <button type="submit">보내기</button>
+                </form>
+                {submitted && <p>제출: {submitted}</p>}
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: event
+      id: submits
+      description: >-
+        이름을 입력하고 제출하면 제출 문구가 보여야 합니다.
+      steps:
+        - action: type
+          selector: input
+          value: 코코
+        - action: submit
+          selector: form
+      expect:
+        - selector: p
+          text:
+            equals: '제출: 코코'
+hints:
+  - >-
+    폼의 `onSubmit`에서 `event.preventDefault()`를 불러요.
+  - >-
+    제출된 이름을 저장할 state를 하나 더 만들어요.
+  - >-
+    `setSubmitted(name)`으로 저장하고 `{submitted && <p>제출: {submitted}</p>}`을 그려요.
+explanation: |
+  `preventDefault()`가 페이지 새로 고침을 막고, `setSubmitted(name)`이 제출된 값을 저장해요. state가 바뀌면 React가 제출 문구를 렌더링해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

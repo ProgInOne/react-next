@@ -1,0 +1,33 @@
+id: react-core.start.components.predict-list-map
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: react.core.lists, weight: 1 }
+tags: [react, list, map, predict]
+estimatedSeconds: 60
+prompt: |
+  목록 렌더링에 쓰는 `map`의 결과를 예측해 보세요. 콘솔에 무엇이 출력되나요?
+spec:
+  lang: js
+  code: |
+    const fruits = [
+      { id: 'apple', name: '사과' },
+      { id: 'banana', name: '바나나' },
+    ];
+    const labels = fruits.map((fruit) => `${fruit.id}:${fruit.name}`);
+    console.log(labels.join(', '));
+  answerKind: console
+hints:
+  - >-
+    map은 각 항목을 새 값으로 바꾼 배열을 돌려줘요.
+  - >-
+    각 항목은 `id:name` 모양의 문자열이 돼요.
+  - >-
+    join(', ')이 두 문자열을 쉼표와 공백으로 이어요.
+explanation: |
+  `map`이 `['apple:사과', 'banana:바나나']`를 만들고 `join(', ')`이 `apple:사과, banana:바나나` 한 줄로 이어요. React 목록에서도 map으로 항목을 JSX로 바꾼 뒤 key를 줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

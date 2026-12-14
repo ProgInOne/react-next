@@ -1,0 +1,28 @@
+id: react-core.lists.render.tf-index
+type: true_false
+difficulty: 1
+concepts:
+  - { id: react.lists.keys, weight: 1 }
+tags: [react, key, index]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: '목록 항목이 추가·삭제·정렬되어도 `key={index}`는 항상 안정적인 key다.'
+  answer: false
+  misconceptionIfWrong: react.mc.index-key
+misconceptions: [react.mc.index-key]
+hints:
+  - >-
+    index는 배열에서의 위치예요.
+  - >-
+    항목이 추가되거나 정렬되면 index가 바뀌어요.
+  - >-
+    데이터의 id처럼 항목에 고유한 값을 key로 써요.
+explanation: |
+  틀린 문장이에요. index는 순서가 바뀌면 다른 항목에 붙어 React가 상태를 잘못 연결할 수 있어요. 데이터의 `id`를 key로 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

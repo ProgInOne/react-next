@@ -1,0 +1,15 @@
+id: react-core.composition.context
+title: 컴포지션과 context
+summary: children과 slot으로 레이아웃을 조립하고, context로 여러 컴포넌트가 공유하는 값을 내려 줍니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 14, practice: 24 }
+concepts:
+  primary: [react.composition.children, react.context.provider]
+objectives:
+  - children과 slot props로 컴포넌트를 조립할 수 있다.
+  - 반복되는 props 전달을 context로 줄일 수 있다.
+  - Provider로 값을 내려 주고 useContext로 읽을 수 있다.
+  - 컴포지션·context·state·목록을 함께 쓰는 작은 앱을 만들 수 있다.
+practice:
+  targetCount: 10

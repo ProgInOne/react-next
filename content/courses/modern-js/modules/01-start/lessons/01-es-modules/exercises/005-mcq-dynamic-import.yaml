@@ -1,0 +1,32 @@
+id: modern-js.start.es-modules.mcq-dynamic-import
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: javascript.modules.esm, weight: 1 }
+tags: [modules, dynamic-import]
+estimatedSeconds: 45
+prompt: |
+  `const math = await import('./math.js');`처럼 동적 `import()`를 쓰면 무엇을 돌려받나요?
+spec:
+  options:
+    - id: a
+      text: '모듈의 공개 이름을 담은 Promise'
+    - id: b
+      text: '모듈 파일의 문자열 경로'
+    - id: c
+      text: '모듈의 첫 번째 export 값'
+  correct: a
+hints:
+  - >-
+    import()는 파일을 나중에 불러오는 함수예요.
+  - >-
+    파일을 읽는 일은 시간이 걸리므로 결과가 바로 오지 않아요.
+  - >-
+    결과는 Promise이고, await로 기다리면 모듈 객체를 얻어요.
+explanation: |
+  `import()`는 모듈을 비동기로 불러오고 Promise를 돌려줘요. `await import('./math.js')`의 결과는 named export들을 속성으로 가진 모듈 객체예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

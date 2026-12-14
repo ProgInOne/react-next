@@ -1,0 +1,29 @@
+id: react-core.effects.data.predict-order
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: react.effects.useeffect, weight: 1 }
+tags: [react, effect, order, predict]
+estimatedSeconds: 60
+prompt: |
+  렌더링과 effect의 실행 순서를 흉내 낸 프로그램이에요. 콘솔에 무엇이 출력되나요? 한 줄에 하나씩 적어 주세요.
+spec:
+  code: |
+    console.log('render');
+    setTimeout(() => console.log('effect'), 0);
+    console.log('after');
+  answerKind: console
+hints:
+  - >-
+    동기 코드가 먼저 실행돼요.
+  - >-
+    setTimeout 콜백은 현재 실행이 끝난 뒤에 실행돼요.
+  - >-
+    render, after, effect 순서예요.
+explanation: |
+  `render`와 `after`는 동기 코드라 바로 출력되고, `setTimeout` 콜백 `effect`는 현재 실행이 끝난 뒤 실행돼요. useEffect도 렌더링 뒤에 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

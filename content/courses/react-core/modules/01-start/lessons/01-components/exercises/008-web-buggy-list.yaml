@@ -1,0 +1,95 @@
+id: react-core.start.components.buggy-list
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.core.lists, weight: 1 }
+tags: [react, list, debugging, key]
+estimatedSeconds: 240
+prompt: |
+  과일 목록이 화면에 제대로 나오지 않아요. `<ul>` 안에 사과·바나나·체리 세 항목이 `<li>`로 보이도록 고치세요. 각 항목에는 `key`가 필요해요.
+spec:
+  focus: react
+  debugging: true
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+            { id: 'cherry', name: '체리' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <h1>과일 목록</h1>
+                <ul>{fruits.map((fruit) => fruit.name)}</ul>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+            { id: 'cherry', name: '체리' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <h1>과일 목록</h1>
+                <ul>
+                  {fruits.map((fruit) => (
+                    <li key={fruit.id}>{fruit.name}</li>
+                  ))}
+                </ul>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: item-count
+      description: >-
+        목록 항목이 세 개여야 합니다.
+      selector: ul li
+      expect:
+        count: 3
+    - kind: dom
+      id: first-item
+      description: >-
+        첫 항목은 사과여야 합니다.
+      selector: ul li
+      expect:
+        text:
+          equals: 사과
+hints:
+  - >-
+    `fruits.map(...)`이 만든 값이 `<li>`가 아니라 글자로 들어가고 있어요.
+  - >-
+    map의 반환값을 `<li key={fruit.id}>{fruit.name}</li>`로 바꾸세요.
+  - >-
+    `{fruits.map((fruit) => <li key={fruit.id}>{fruit.name}</li>)}`를 `<ul>` 안에 넣으세요.
+explanation: |
+  `fruits.map((fruit) => fruit.name)`은 글자 배열을 만들어 `<ul>` 안에 그대로 넣어요. 각 항목을 `<li key={fruit.id}>{fruit.name}</li>`로 바꾸면 목록 항목 세 개가 화면에 나오고, key가 항목을 구분해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

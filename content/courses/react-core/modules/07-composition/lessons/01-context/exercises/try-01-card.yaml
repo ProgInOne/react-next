@@ -1,0 +1,69 @@
+id: react-core.composition.context.try-card
+type: web_task
+difficulty: 1
+usage: try
+concepts:
+  - { id: react.composition.children, weight: 1 }
+tags: [react, composition, children, write-code]
+estimatedSeconds: 200
+prompt: |
+  `Card`가 `children`을 받아 `<section className="card">` 안에 보여 주도록 고치세요. `App`에서 `<Card><p>환영합니다</p></Card>`를 렌더링하세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Card() {
+            return <section className="card"></section>;
+          }
+
+          export default function App() {
+            return <Card />;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Card({ children }) {
+            return <section className="card">{children}</section>;
+          }
+
+          export default function App() {
+            return <Card><p>환영합니다</p></Card>;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: content
+      description: 카드 안에 환영합니다가 보여야 합니다.
+      selector: section.card p
+      expect:
+        text:
+          equals: 환영합니다
+hints:
+  - >-
+    `Card({ children })`으로 내용을 받아요.
+  - >-
+    `<section className="card">{children}</section>`으로 렌더링해요.
+  - >-
+    `App`에서 `<Card><p>환영합니다</p></Card>`를 써요.
+explanation: |
+  children으로 태그 사이의 JSX를 받아 카드 안에 렌더링해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

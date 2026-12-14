@@ -1,0 +1,82 @@
+id: react-core.jsx.basics.web-children
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.jsx.attributes, weight: 1 }
+tags: [jsx, children, composition]
+estimatedSeconds: 200
+prompt: |
+  `Card` 컴포넌트가 children을 받아 `<section className="card">` 안에 보여 주도록 완성하세요. `App`에서 `<Card>` 사이에 `<h2>안내</h2>`와 `<p>내용</p>`을 넣으세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Card() {
+            return <section className="card"></section>;
+          }
+
+          export default function App() {
+            return <Card />;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Card({ children }) {
+            return <section className="card">{children}</section>;
+          }
+
+          export default function App() {
+            return (
+              <Card>
+                <h2>안내</h2>
+                <p>내용</p>
+              </Card>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: heading
+      description: >-
+        카드 안에 안내 제목이 있어야 합니다.
+      selector: section.card h2
+      expect:
+        text:
+          equals: 안내
+    - kind: dom
+      id: paragraph
+      description: >-
+        카드 안에 내용 문단이 있어야 합니다.
+      selector: section.card p
+      expect:
+        text:
+          equals: 내용
+hints:
+  - >-
+    태그 사이에 넣은 JSX는 `children` prop으로 와요.
+  - >-
+    `Card({ children })`으로 받아 `<section>` 안에 `{children}`을 넣어요.
+  - >-
+    `App`에서 `<Card>...</Card>` 사이에 h2와 p를 넣으세요.
+explanation: |
+  `<Card>` 사이의 JSX가 `children`으로 전달돼요. `Card`가 `<section className="card">{children}</section>`을 돌려주면 그 내용이 카드 안에 들어가요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

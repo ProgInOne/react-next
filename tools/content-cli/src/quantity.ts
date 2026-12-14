@@ -1,8 +1,7 @@
 /**
- * Phase 0 content quantity settings. The counting and rule code are common
- * (`@proginone/content-kit` quantity.ts); Phase 0 has one small modern-JavaScript unit, so the
- * targets are provisional and every rule is a warning. Phase 2 tightens them to the product
- * targets (D-007).
+ * Phase 2 content quantity settings. The counting and rule code are common
+ * (`@proginone/content-kit` quantity.ts); this file holds the JavaScript and React families and
+ * the product targets (D-007, D-013).
  */
 import type {
   ConceptSource,
@@ -10,6 +9,7 @@ import type {
   ExerciseSource,
   LessonSource,
 } from '@proginone/content-schema';
+import { ASSESSMENT_ITEM_RANGE } from '@proginone/content-kit';
 import type {
   QuantityCategory,
   QuantityLanguageKit,
@@ -17,6 +17,9 @@ import type {
   QuantityRange,
   QuantityRule,
 } from '@proginone/content-kit';
+
+/** JavaScript units and React component units. Next.js joins in Phase 4. */
+export type Family = 'js' | 'react';
 
 /** Base category of each exercise type. */
 const BASE_CATEGORY: Readonly<Record<string, Exclude<QuantityCategory, 'apply'>>> = {
@@ -52,44 +55,81 @@ export function categoryOf(
   return base;
 }
 
-/** Provisional Phase 0 practice items per unit. Phase 2 uses the product targets. */
-export const UNIT_RANGES = {
-  js: { core: { min: 4, max: 8 }, standard: { min: 4, max: 8 }, minor: { min: 4, max: 8 } },
-} as const satisfies Record<'js', Record<LessonSource['importance'], QuantityRange>>;
-
-const CONCEPT_MINIMUMS = {
-  js: { core: 1, standard: 1, minor: 1 },
-} as const satisfies Record<'js', Record<ConceptSource['importance'], number>>;
-
-const ALL_CATEGORIES: QuantityRange = { min: 0, max: 1 };
-const CATEGORY_TARGETS: Record<'js', Record<QuantityCategory, QuantityRange>> = {
+/** Practice items per unit. */
+export const UNIT_RANGES: Record<Family, Record<LessonSource['importance'], QuantityRange>> = {
   js: {
-    concept: ALL_CATEGORIES,
-    code: ALL_CATEGORIES,
-    debug: ALL_CATEGORIES,
-    implement: ALL_CATEGORIES,
-    apply: ALL_CATEGORIES,
+    core: { min: 20, max: 30 },
+    standard: { min: 10, max: 20 },
+    minor: { min: 10, max: 20 },
+  },
+  // React units are production-heavy: each practice item is a multi-file component task.
+  react: {
+    core: { min: 10, max: 16 },
+    standard: { min: 8, max: 12 },
+    minor: { min: 8, max: 12 },
   },
 };
 
-const WARNING: Record<QuantityRule, QuantityLevel> = {
-  'unit-count': 'warning',
-  'unit-count-over': 'warning',
-  'concept-min': 'warning',
-  'type-mix': 'warning',
-  'type-diversity': 'warning',
-  'assessment-coverage': 'warning',
+/** Practice items per primary concept, by the concept's importance. */
+export const CONCEPT_MINIMUMS: Record<Family, Record<ConceptSource['importance'], number>> = {
+  js: { core: 6, standard: 4, minor: 3 },
+  react: { core: 3, standard: 2, minor: 2 },
 };
 
-/** Phase 0 quantity and type-mix settings (`ContentLanguageKit.quantity`). */
+/** Target share of each category (0–1); the common rule allows the product's ±10%p. */
+export const CATEGORY_TARGETS: Record<Family, Record<QuantityCategory, QuantityRange>> = {
+  js: {
+    concept: { min: 0.25, max: 0.25 },
+    code: { min: 0.25, max: 0.25 },
+    debug: { min: 0.2, max: 0.2 },
+    implement: { min: 0.2, max: 0.2 },
+    apply: { min: 0.1, max: 0.1 },
+  },
+  react: {
+    concept: { min: 0.25, max: 0.25 },
+    code: { min: 0.125, max: 0.125 },
+    debug: { min: 0.125, max: 0.125 },
+    implement: { min: 0.5, max: 0.5 },
+    apply: { min: 0, max: 0 },
+  },
+};
+
+/**
+ * Severity of each rule. Shortfalls block; over-count and assessment coverage only warn
+ * (Phase 2 has no assessments yet).
+ */
+export const QUANTITY_LEVELS: Record<Family, Record<QuantityRule, QuantityLevel>> = {
+  js: {
+    'unit-count': 'error',
+    'unit-count-over': 'warning',
+    'concept-min': 'error',
+    'type-mix': 'error',
+    'type-diversity': 'error',
+    'assessment-coverage': 'warning',
+  },
+  react: {
+    'unit-count': 'error',
+    'unit-count-over': 'warning',
+    'concept-min': 'error',
+    'type-mix': 'error',
+    'type-diversity': 'error',
+    'assessment-coverage': 'warning',
+  },
+};
+
+/** The quantity family of a course. */
+export const familyOf = (course: CourseSource): Family =>
+  course.language === 'react' ? 'react' : 'js';
+
+/** This repository's quantity and type-mix settings (`ContentLanguageKit.quantity`). */
 export const reactNextQuantity: QuantityLanguageKit = {
-  familyOf: (_course: CourseSource) => 'js',
+  familyOf,
   categoryOf,
   unitRanges: UNIT_RANGES,
   conceptMinimums: CONCEPT_MINIMUMS,
   categoryTargets: CATEGORY_TARGETS,
-  levels: { js: WARNING },
-  familyLabel: () => 'JavaScript',
-  assessmentRange: () => null,
-  exemptFromDiversity: () => true,
+  levels: QUANTITY_LEVELS,
+  familyLabel: (family) => (family === 'react' ? 'React' : 'JavaScript'),
+  assessmentRange: (course) => (familyOf(course) === 'js' ? ASSESSMENT_ITEM_RANGE : null),
+  exemptFromDiversity: () => false,
 };

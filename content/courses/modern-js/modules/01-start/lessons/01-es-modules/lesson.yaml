@@ -11,4 +11,4 @@ objectives:
   - named export와 default export를 구분해 쓰고, import 문법으로 가져올 수 있다.
   - 브라우저에서 모듈을 불러올 때 script 태그에 type="module"이 필요한 이유를 말할 수 있다.
 practice:
-  targetCount: 4
+  targetCount: 10

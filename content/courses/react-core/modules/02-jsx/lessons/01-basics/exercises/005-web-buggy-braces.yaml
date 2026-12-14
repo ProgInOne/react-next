@@ -1,0 +1,66 @@
+id: react-core.jsx.basics.buggy-braces
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.jsx.expressions, weight: 1 }
+tags: [jsx, debugging, expression]
+estimatedSeconds: 240
+prompt: |
+  화면에 `안녕하세요, name!`이 그대로 나와요. 변수 `name`의 값 `코코`가 들어가도록 고치세요.
+spec:
+  focus: react
+  debugging: true
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const name = '코코';
+
+          export default function App() {
+            return <h1>안녕하세요, name!</h1>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const name = '코코';
+
+          export default function App() {
+            return <h1>안녕하세요, {name}!</h1>;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: greeting
+      description: >-
+        제목이 `안녕하세요, 코코!`여야 합니다.
+      selector: h1
+      expect:
+        text:
+          equals: 안녕하세요, 코코!
+hints:
+  - >-
+    화면에 `name`이라는 글자가 보이면 변수 값이 아니라 이름이 들어간 거예요.
+  - >-
+    JSX에서 변수 값은 중괄호로 감싸요.
+  - >-
+    `{name}`으로 고치세요.
+explanation: |
+  `<h1>안녕하세요, name!</h1>`은 `name`을 글자로 써요. `<h1>안녕하세요, {name}!</h1>`처럼 중괄호로 감싸야 변수 값 `코코`가 들어가요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

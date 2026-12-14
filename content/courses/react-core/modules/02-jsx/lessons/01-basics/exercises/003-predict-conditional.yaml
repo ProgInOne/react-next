@@ -1,0 +1,28 @@
+id: react-core.jsx.basics.predict-conditional
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: react.jsx.expressions, weight: 1 }
+tags: [jsx, conditional, predict]
+estimatedSeconds: 60
+prompt: |
+  조건식이 만드는 값을 예측해 보세요. 콘솔에 무엇이 출력되나요?
+spec:
+  code: |
+    const isLoggedIn = false;
+    console.log(isLoggedIn ? '환영합니다' : '로그인하세요');
+  answerKind: console
+hints:
+  - >-
+    조건식은 `조건 ? 참일 때 : 거짓일 때` 모양이에요.
+  - >-
+    `isLoggedIn`은 `false`예요.
+  - >-
+    거짓일 때의 값 `로그인하세요`가 선택돼요.
+explanation: |
+  `isLoggedIn`이 `false`라서 조건식은 `로그인하세요`를 만들어요. JSX에서도 `{isLoggedIn ? '환영합니다' : '로그인하세요'}`처럼 조건부 렌더링에 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

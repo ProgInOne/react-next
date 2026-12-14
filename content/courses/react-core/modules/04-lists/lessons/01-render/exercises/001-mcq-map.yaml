@@ -1,0 +1,32 @@
+id: react-core.lists.render.mcq-map
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: react.lists.map, weight: 1 }
+tags: [react, list, map]
+estimatedSeconds: 45
+prompt: |
+  배열을 JSX 목록으로 바꿀 때 주로 쓰는 배열 메서드는 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`map`'
+    - id: b
+      text: '`push`'
+    - id: c
+      text: '`sort`'
+  correct: a
+hints:
+  - >-
+    각 항목을 다른 값(JSX)으로 바꾸는 메서드예요.
+  - >-
+    원본 배열을 바꾸지 않고 새 배열을 돌려줘요.
+  - >-
+    `fruits.map((fruit) => <li>{fruit}</li>)`처럼 써요.
+explanation: |
+  `map`은 배열의 각 항목을 새 값으로 바꾼 배열을 돌려줘요. React는 그 배열을 목록으로 렌더링해요. `push`는 원본을 바꾸고, `sort`는 정렬만 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

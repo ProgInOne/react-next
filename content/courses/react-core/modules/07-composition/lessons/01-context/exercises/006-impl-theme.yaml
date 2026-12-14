@@ -1,0 +1,50 @@
+id: react-core.composition.context.impl-theme
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: react.context.provider, weight: 1 }
+tags: [react, context, implement]
+estimatedSeconds: 150
+prompt: |
+  `themeClass(theme)`를 완성하세요. `theme`이 `'dark'`면 `'dark'`, 아니면 `'light'`를 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function themeClass(theme) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function themeClass(theme) {
+            return theme === 'dark' ? 'dark' : 'light';
+          }
+  entry: themeClass
+  checks:
+    - kind: call
+      id: dark
+      description: dark 테마는 dark 클래스입니다.
+      args: [dark]
+      expect: { equals: dark }
+    - kind: call
+      id: light
+      description: 그 밖의 값은 light 클래스입니다.
+      args: [light]
+      expect: { equals: light }
+hints:
+  - >-
+    삼항 연산자로 두 값을 골라요.
+  - >-
+    `theme === 'dark'`일 때 `'dark'`예요.
+  - >-
+    `return theme === 'dark' ? 'dark' : 'light';`
+explanation: |
+  context에서 받은 theme 값을 className 같은 화면 표현으로 바꿀 때 이런 함수를 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

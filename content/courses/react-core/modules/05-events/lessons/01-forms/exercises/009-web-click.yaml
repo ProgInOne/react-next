@@ -1,0 +1,81 @@
+id: react-core.events.forms.web-click
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.events.handlers, weight: 1 }
+tags: [react, event, click]
+estimatedSeconds: 220
+prompt: |
+  `+1` 버튼을 누르면 count가 1씩 늘어나도록 완성하세요. 버튼에는 함수 참조로 처리기를 연결해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [count, setCount] = useState(0);
+            return (
+              <main>
+                <p>count: {count}</p>
+                <button type="button">+1</button>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [count, setCount] = useState(0);
+            const handleAdd = () => setCount(count + 1);
+            return (
+              <main>
+                <p>count: {count}</p>
+                <button type="button" onClick={handleAdd}>+1</button>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: event
+      id: increments
+      description: >-
+        버튼을 누르면 count가 1이 됩니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          text:
+            equals: 'count: 1'
+hints:
+  - >-
+    처리기를 변수에 담아 `onClick`에 넘겨요.
+  - >-
+    `const handleAdd = () => setCount(count + 1);`
+  - >-
+    `<button type="button" onClick={handleAdd}>+1</button>`
+explanation: |
+  `handleAdd`는 함수 참조라서 `onClick={handleAdd}`로 넘기면 클릭할 때 React가 불러요. 처리기 안에서 setter로 state를 바꿔요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
