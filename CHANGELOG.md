@@ -9,3 +9,5 @@
   `exercise-kit-ui`와 테스트 도우미. 공통 패키지는 `@proginone/*` `0.13.0`을 씁니다.
 - 서버 골격: identity(ProgInOne React Next/4320/5175), `LanguageKit`(Phase 0은 client 실행),
   러너 셸 `/sandbox/runner.html`, 서버·보안·웹 테스트.
+- 웹 골격: Vite+React 웹 앱, `WebLanguageKit`(client 실행), web-kit 화면·라우트,
+  브라우저 러너 훅과 레슨 예제·직접 써 보기. JavaScript 전용 프로젝트 화면은 제외.
