@@ -1,0 +1,32 @@
+{
+  "name": "@proginone/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ProgInOne React Next 로컬 서버 (Hono)",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --watch-preserve-output src/main.ts",
+    "start": "NODE_ENV=production node src/main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.8",
+    "@proginone/ai": "^0.13.0",
+    "@proginone/content-schema": "^0.13.0",
+    "@proginone/exercise-kit": "workspace:*",
+    "@proginone/learner-store": "^0.13.0",
+    "@proginone/learning-engine": "^0.13.0",
+    "@proginone/run-contract": "workspace:*",
+    "@proginone/runner": "workspace:*",
+    "@proginone/server-kit": "^0.13.0",
+    "@proginone/shared": "^0.13.0",
+    "better-sqlite3": "^13.2.0",
+    "hono": "^4.13.19",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "pino-pretty": "^13.2.0"
+  }
+}
