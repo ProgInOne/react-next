@@ -4,7 +4,7 @@
 모던 JavaScript → React 핵심 → Next.js 앱 개발 → 통합 프로젝트 순서의
 "웹 개발자 트랙"을 다룹니다.
 
-- 상태: Phase 2(모던 JavaScript·React 핵심 콘텐츠) 완료 — [보고서](docs/reports/phase2.md)
+- 상태: Phase 3(Next.js 서버 실행 스파이크) 완료 — [보고서](docs/reports/phase3.md)
 - 공통 패키지: `@proginone/*`(ProgInOne/core, GitHub Packages)
 - 앱 표시 이름: ProgInOne React Next
 - 서버 포트: 4320, 웹 개발 포트: 5175
