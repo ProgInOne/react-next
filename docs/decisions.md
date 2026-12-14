@@ -174,7 +174,7 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - 대안: 호스팅 미리보기(StackBlitz/WebContainers)는 외부 의존·오프라인 미지원·코드 외부 전송 때문에
   고르지 않았습니다.
 
-## D-016. React(client)와 Next(server) 혼합을 위한 core `RunSource` 제안 — `제안`
+## D-016. React(client)와 Next(server) 혼합을 위한 core `RunSource` — `확정`
 - 2026-12-14, Phase 3 스파이크에서 확인한 core 제약.
 - **문제**: core `LanguageKit.runSource`와 `WebLanguageKit.run`은 앱 단위 하나입니다. 현재 앱은
   React 문제 때문에 `client`인데, Next 문제는 서버 실행 `server`가 필요합니다. 한 앱에서 둘을
@@ -199,3 +199,6 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **대안 C**: Next 앱을 별도 앱으로 분리. 학습 기록·콘텐츠·UI를 나눠야 해서 고르지 않습니다.
 - **다음 절차**: 사용자 승인 뒤 core 저장소 작업 세션이 별도 PR로 구현하고 `next` 사전 배포판으로
   검증합니다. 정식 릴리스는 기존 운영 세션이 합니다. 승인 전에는 Next 콘텐츠를 쓰지 않습니다.
+- **구현(2026-12-14)**: core PR [#68](https://github.com/ProgInOne/core/pull/68)로 제안 A를
+  병합하고 `next` `0.14.0-next.20261214095038`을 배포했습니다. 기존 단일 값은 그대로 동작합니다.
+  이 앱은 그 사전 배포판으로 검증했고, 정식 릴리스 뒤 버전을 바꿉니다.

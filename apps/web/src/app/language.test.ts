@@ -1,9 +1,10 @@
+import { runOf } from '@proginone/web-kit/language';
 import { describe, expect, it } from 'vitest';
 import { codeLanguageKey, fenceKey, REACT_NEXT_WEB_LANGUAGE } from './language.ts';
 
 describe('REACT_NEXT_WEB_LANGUAGE', () => {
   it('runs code in the browser in Phase 0', () => {
-    expect(REACT_NEXT_WEB_LANGUAGE.run.kind).toBe('client');
+    expect(runOf(REACT_NEXT_WEB_LANGUAGE.run, 'web_task', {}).kind).toBe('client');
   });
 
   it('uses the copied JavaScript renderers for code exercise types', () => {
