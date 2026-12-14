@@ -73,3 +73,13 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
   코드 문제는 모듈 문법 없이 검증합니다.
 - React 샌드박스 v2(Phase 1)에서 `esbuild-wasm`으로 JSX·ES 모듈을 번들해 실행하는 경로를
   추가하고, 그때 모듈 실행 문제를 콘텐츠에 넣습니다.
+
+## D-009. E2E는 실제 content.db와 임시 user.db, 시각 기준은 Playwright 이미지 — `확정`
+- 2026-12-14, Phase 0 구현 결정.
+- E2E는 `content:build`로 만든 실제 `content.db`와 임시 데이터 폴더의 새 `user.db`를 씁니다.
+  포트는 4392, AI 제공자는 mock입니다. 학습자 데이터와 4320 서버는 건드리지 않습니다.
+- 시각 회귀 기준 이미지는 Playwright Docker 이미지(`mcr.microsoft.com/playwright:v1.65.1-noble`)에서
+  생성·검증합니다. 운영체제마다 글꼴 렌더링이 달라 호스트 macOS에서 만든 이미지는 CI 기준으로
+  쓰지 않습니다.
+- e2e CI 작업은 같은 이미지에서 `content:check:run:frozen`도 실행해 실행 검증과 시각·접근성을
+  한 번에 확인합니다.

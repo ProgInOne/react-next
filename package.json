@@ -17,6 +17,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r --parallel --if-present typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "pnpm build && pnpm content:build && pnpm --filter @proginone/e2e test",
+    "test:e2e:visual": "PW_VISUAL=1 pnpm test:e2e",
     "build": "pnpm -r --if-present build",
     "check:deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
     "content:check": "node tools/content-cli/src/cli.ts check --dir content",
