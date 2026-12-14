@@ -2,7 +2,13 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import type { RunPlan, RunResult } from '@proginone/run-contract';
-import { runnerHtml, RUNNER_PATH, SHELL_HEADERS } from '@proginone/runner/shell-build';
+import {
+  REACT_ASSET_NAMES,
+  runnerAsset,
+  runnerHtml,
+  RUNNER_PATH,
+  SHELL_HEADERS,
+} from '@proginone/runner/shell-build';
 import { build } from 'esbuild';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import type { PlanRunner } from './cases.ts';
@@ -43,12 +49,34 @@ async function hostBundle(): Promise<string> {
 }
 
 async function startServer(port: number): Promise<{ server: Server; origin: string }> {
-  const [shell, host] = await Promise.all([runnerHtml(), hostBundle()]);
+  const assetNames = ['esbuild.wasm', ...REACT_ASSET_NAMES];
+  const [shell, host, ...assets] = await Promise.all([
+    runnerHtml(),
+    hostBundle(),
+    ...assetNames.map(async (name) => [name, await runnerAsset(name)] as const),
+  ]);
+  const assetsByName = new Map(
+    assets.flatMap(([name, asset]) => (asset === null ? [] : [[name, asset] as const])),
+  );
   const server = createServer((req, res) => {
-    const path = (req.url ?? '/').split('?')[0];
+    const path = (req.url ?? '/').split('?')[0] ?? '/';
     if (path === RUNNER_PATH) {
       res.writeHead(200, { ...SHELL_HEADERS, 'Content-Type': 'text/html; charset=utf-8' });
       res.end(shell);
+    } else if (path.startsWith('/sandbox/')) {
+      const asset = assetsByName.get(path.slice('/sandbox/'.length));
+      if (!asset) {
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': asset.contentType,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Access-Control-Allow-Origin': '*',
+        'Cross-Origin-Resource-Policy': 'cross-origin',
+      });
+      res.end(asset.body);
     } else if (path === '/host.js') {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
       res.end(host);

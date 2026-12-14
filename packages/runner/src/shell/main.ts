@@ -26,6 +26,8 @@ import {
   type ShellToHarness,
 } from '../protocol/messages.ts';
 import type { ConsoleEntry, RunResult } from '@proginone/run-contract';
+import { bundleReact } from '../react/bundle.ts';
+import { reactImportMap } from '../react/import-map.ts';
 
 declare const __HARNESS_SOURCE__: string;
 
@@ -103,7 +105,12 @@ parent.postMessage({ v: PROTOCOL_VERSION, type: 'shell-hello' }, '*');
 function isPreviewWindow(source: MessageEventSource | null): boolean {
   if (source === null) return false;
   if (previewFrame?.contentWindow === source) return true;
-  return current?.request.mode === 'preview' && current.frame?.contentWindow === source;
+  const run = current;
+  if (run === null) return false;
+  const interactiveReact = run.request.mode === 'react' && run.request.purpose === 'interactive';
+  return (
+    (run.request.mode === 'preview' || interactiveReact) && run.frame?.contentWindow === source
+  );
 }
 
 /**
@@ -231,9 +238,15 @@ function startRun(request: RunRequest) {
         at: performance.now() - started,
       });
     }, HEARTBEAT_MS),
-    hardStop: setTimeout(() => {
-      finish(run, { status: 'timeout' });
-    }, request.limits.maxDurationMs + HARD_STOP_GRACE_MS),
+    hardStop: setTimeout(
+      () => {
+        finish(run, { status: 'timeout' });
+      },
+      // React: bundling (esbuild-wasm cold start) happens before the render budget starts.
+      (request.mode === 'react'
+        ? request.limits.maxDurationMs + 30_000
+        : request.limits.maxDurationMs) + HARD_STOP_GRACE_MS,
+    ),
     done: false,
   };
   current = run;
@@ -248,7 +261,10 @@ function startRun(request: RunRequest) {
     stdin: request.stdin,
     scripts: request.mode === 'js-console' ? [] : request.scripts,
     sourceIds: {},
-    ...(request.mode === 'preview' ? { interceptNavigation: true } : {}),
+    ...(request.mode === 'preview' ||
+    (request.mode === 'react' && request.purpose === 'interactive')
+      ? { interceptNavigation: true }
+      : {}),
     // A syntax check keeps the last preview (and its title) on screen.
     ...(request.mode === 'preview' && !request.syntaxOnly ? { reportTitle: true } : {}),
   };
@@ -280,6 +296,11 @@ function startRun(request: RunRequest) {
     return;
   }
 
+  if (request.mode === 'react') {
+    void startReactRun(run, request, config);
+    return;
+  }
+
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts allow-forms');
   frame.setAttribute('title', '학습자 문서');
@@ -298,6 +319,51 @@ function startRun(request: RunRequest) {
   const at = Math.min(request.harnessAt ?? 0, source.length);
   frame.srcdoc = source.slice(0, at) + harnessTag + source.slice(at);
   if (request.mode === 'preview' && !request.syntaxOnly) watchPreviewLoads(frame);
+  run.frame = frame;
+  document.body.appendChild(frame);
+}
+
+/** Bundles the learner's React files, then renders them in the sandboxed document. */
+async function startReactRun(run: ActiveRun, request: RunRequest, config: HarnessConfig) {
+  const files = request.files ?? [];
+  const entry = request.entry ?? files[0]?.path ?? '';
+  const bundled = await bundleReact({
+    files,
+    entry,
+    wasmURL: new URL('/sandbox/esbuild.wasm', location.href).href,
+  });
+  // Aborted, superseded or timed out while esbuild was working.
+  if (current !== run || run.done) return;
+  if (!bundled.ok) {
+    finish(run, { status: 'error', errors: bundled.errors });
+    return;
+  }
+  post({
+    v: PROTOCOL_VERSION,
+    type: 'bundle',
+    runId: request.runId,
+    bytes: bundled.bytes,
+    ms: bundled.ms,
+  });
+  config.react = { code: bundled.code };
+  const css = bundled.css ? `<style>${bundled.css.replace(/<\/style/gi, '<\\/style')}</style>` : '';
+  const documentHtml =
+    '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>React 미리보기</title>' +
+    '<style>html,body,#root{height:100%}body{margin:0}</style>' +
+    css +
+    `<script type="importmap">${reactImportMap(location.origin)}</script>` +
+    '</head><body><div id="root"></div><script>__pg.wm()</script></body></html>';
+  const harnessTag = `${LEARNER_CSP}<script>self.${HARNESS_CONFIG_GLOBAL}=${scriptJson(config)};${__HARNESS_SOURCE__}</script>`;
+  // Insert the harness right after the doctype (same rule as DOM mode).
+  const harnessAt = '<!doctype html>'.length;
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+  frame.setAttribute('title', 'React 미리보기');
+  const vp = request.viewport;
+  frame.style.width = vp ? `${vp.width}px` : '100%';
+  frame.style.height = vp ? `${vp.height}px` : '100%';
+  frame.srcdoc = documentHtml.slice(0, harnessAt) + harnessTag + documentHtml.slice(harnessAt);
+  if (request.purpose === 'interactive') watchPreviewLoads(frame);
   run.frame = frame;
   document.body.appendChild(frame);
 }
@@ -359,7 +425,11 @@ function finish(
   clearTimeout(run.hardStop);
   run.worker?.terminate();
   if (run.frame) {
-    if (run.request.mode === 'preview' && partial.status !== 'timeout') previewFrame = run.frame;
+    const keep =
+      partial.status !== 'timeout' &&
+      (run.request.mode === 'preview' ||
+        (run.request.mode === 'react' && run.request.purpose === 'interactive'));
+    if (keep) previewFrame = run.frame;
     else run.frame.remove();
   }
   for (const url of run.blobUrls) URL.revokeObjectURL(url);

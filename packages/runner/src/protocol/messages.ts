@@ -59,7 +59,13 @@ export const runnablePlanSchema = runPlanSchema.superRefine((plan, ctx) => {
   const entryLanguage = files.get(plan.entry);
   if (entryLanguage === undefined) {
     ctx.addIssue({ code: 'custom', message: `entry 파일이 없습니다: ${plan.entry}` });
-  } else if (plan.mode === 'js-console' ? entryLanguage !== 'js' : entryLanguage !== 'html') {
+  } else if (plan.mode === 'js-console') {
+    if (entryLanguage !== 'js')
+      ctx.addIssue({ code: 'custom', message: `js-console 모드에 맞지 않는 entry: ${plan.entry}` });
+  } else if (plan.mode === 'react') {
+    if (entryLanguage !== 'jsx' && entryLanguage !== 'tsx')
+      ctx.addIssue({ code: 'custom', message: `react 모드에 맞지 않는 entry: ${plan.entry}` });
+  } else if (entryLanguage !== 'html') {
     ctx.addIssue({ code: 'custom', message: `${plan.mode} 모드에 맞지 않는 entry: ${plan.entry}` });
   }
   if (plan.mode === 'js-console') {
@@ -117,6 +123,18 @@ export const runRequestSchema = z.object({
   document: z.string().max(2_000_000).optional(),
   harnessAt: z.number().int().nonnegative().optional(),
   syntaxOnly: z.literal(true).optional(),
+  /** `react` mode: the learner files and entry the shell bundles. */
+  files: z
+    .array(
+      z.object({
+        path: z.string().max(64),
+        language: z.enum(['js', 'jsx', 'tsx', 'css']),
+        content: z.string().max(200_000),
+      }),
+    )
+    .max(20)
+    .optional(),
+  entry: z.string().max(64).optional(),
 });
 export type RunRequest = z.infer<typeof runRequestSchema>;
 
@@ -183,6 +201,14 @@ export type RunnerNotice = (typeof RUNNER_NOTICES)[number];
 export const shellControlSchema = z.union([
   z.object({ v, type: z.literal('ready') }),
   z.object({ v, type: z.literal('heartbeat'), runId: z.uuid(), at: z.number().nonnegative() }),
+  /** `react` mode: the shell's bundle size and time, for Phase 1 measurements. */
+  z.object({
+    v,
+    type: z.literal('bundle'),
+    runId: z.uuid(),
+    bytes: z.number().int().nonnegative(),
+    ms: z.number().nonnegative(),
+  }),
   runEventSchema,
   z.object({ v, type: z.literal('notice'), notice: z.enum(RUNNER_NOTICES) }),
   /**
@@ -233,6 +259,8 @@ export interface HarnessConfig {
   scripts: PreparedScript[];
   /** Learner-visible file id per blob URL, filled in by whoever creates the blob. */
   sourceIds: Record<string, string>;
+  /** `react` mode: the instrumented bundle the harness runs as a module script. */
+  react?: { code: string };
   /**
    * `preview` only: cancel link navigation and form submission in the learner document and tell
    * the shell (`pg-notice`), instead of letting the sandbox swap in an error page.

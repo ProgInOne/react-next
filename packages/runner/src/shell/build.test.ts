@@ -22,11 +22,16 @@ describe('runner shell build', () => {
     expect(harness.length).toBeLessThan(40_000);
   });
 
-  it('uses the shell CSP from the design document', () => {
+  it('uses the shell CSP from the design document (Phase 1 allows only local assets)', () => {
     expect(SHELL_CSP).toContain("default-src 'none'");
-    expect(SHELL_CSP).toContain("connect-src 'none'");
+    expect(SHELL_CSP).toContain('connect-src http://*.localhost:*');
+    expect(SHELL_CSP).toContain("'wasm-unsafe-eval'");
     expect(SHELL_CSP).toContain("frame-src 'none'");
     expect(SHELL_CSP).toContain("form-action 'none'");
-    expect(SHELL_CSP).not.toContain('unsafe-eval');
+    // No string-to-code eval; the wasm permission is a separate, narrower token.
+    expect(SHELL_CSP).not.toMatch(/(^|\s)'unsafe-eval'/);
+    // No external network source.
+    expect(SHELL_CSP).not.toContain('https:');
+    expect(SHELL_CSP).not.toContain('http://*.*');
   });
 });

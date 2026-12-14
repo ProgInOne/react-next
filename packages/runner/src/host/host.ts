@@ -1,4 +1,4 @@
-import { parseRunResult, type RunResult } from '@proginone/run-contract';
+import { parseRunResult, type RunError, type RunResult } from '@proginone/run-contract';
 import { PROTOCOL_VERSION } from '../protocol/constants.ts';
 import {
   type HostToShell,
@@ -81,6 +81,8 @@ export interface RunnerHostOptions {
   perShellSite?: boolean;
   /** How long to wait for `shell-hello` before falling back to the same-site shell. */
   helloTimeoutMs?: number;
+  /** `react` runs: the shell's bundle size and time (Phase 1 measurements). */
+  onBundle?: (info: { bytes: number; ms: number }) => void;
 }
 
 export interface RunnerHost {
@@ -98,7 +100,12 @@ export interface RunnerHost {
   /** Removes the shell and stops listening. Pending runs resolve as `aborted`. */
   dispose(): void;
   /** Diagnostics: shells created so far and whether the same-site fallback is in use. */
-  readonly stats: { shellsCreated: number; usingFallback: boolean };
+  readonly stats: {
+    shellsCreated: number;
+    usingFallback: boolean;
+    reactRuns: number;
+    lastBundle: { bytes: number; ms: number } | null;
+  };
 }
 
 const HEARTBEAT_TIMEOUT_MS = 1_500;
@@ -181,6 +188,8 @@ export function createRunnerHost(options: RunnerHostOptions = {}): RunnerHost {
   let disposed = false;
   let runSeq = 0;
   let onHello: ((e: MessageEvent) => void) | null = null;
+  let reactRuns = 0;
+  let lastBundle: { bytes: number; ms: number } | null = null;
 
   const shellUrl = () => {
     const path = `/sandbox/runner.html?v=${PROTOCOL_VERSION}`;
@@ -302,6 +311,13 @@ export function createRunnerHost(options: RunnerHostOptions = {}): RunnerHost {
       options.onTitle?.(msg.title);
       return;
     }
+    if (msg.type === 'bundle') {
+      if (pending?.runId !== msg.runId) return;
+      lastBundle = { bytes: msg.bytes, ms: msg.ms };
+      reactRuns++;
+      options.onBundle?.(lastBundle);
+      return;
+    }
     const p = pending;
     if (msg.type === 'ready' || !p) return;
     if (msg.runId !== p.runId) return; // stale run
@@ -347,7 +363,11 @@ export function createRunnerHost(options: RunnerHostOptions = {}): RunnerHost {
         resolve,
         started,
         lastHeartbeat: started,
-        maxDurationMs: request.limits.maxDurationMs,
+        // React mode spends up to 30 s bundling (cold esbuild-wasm) before the render budget.
+        maxDurationMs:
+          request.mode === 'react'
+            ? request.limits.maxDurationMs + 30_000
+            : request.limits.maxDurationMs,
         map,
         watchdog: setInterval(() => {
           const t = performance.now();
@@ -372,7 +392,6 @@ export function createRunnerHost(options: RunnerHostOptions = {}): RunnerHost {
     // Connect the shell while the prepare step loads (both are needed on a page's first run).
     if (!disposed) ensureShell().catch(() => undefined);
     const { mapErrors, nativeSyntaxErrors, prepareRun } = await loadPrepare();
-    const prepared = prepareRun(plan);
     const limits = resolveLimits(plan.purpose, plan.limits);
     const base = {
       v: PROTOCOL_VERSION,
@@ -384,6 +403,29 @@ export function createRunnerHost(options: RunnerHostOptions = {}): RunnerHost {
       stdin: plan.stdin ?? [],
     } as const;
 
+    if (plan.mode === 'react') {
+      // The shell bundles JSX with esbuild-wasm itself; nothing here can parse it with acorn.
+      const request = runRequestSchema.parse({
+        ...base,
+        mode: 'react',
+        steps: plan.checks.steps,
+        scripts: [],
+        expose: null,
+        files: plan.files.filter((f) => f.language !== 'html'),
+        entry: plan.entry,
+      });
+      const mapReactError = (e: RunError): RunError =>
+        e.position && (e.position.file === 'src:react' || e.position.file.startsWith('orig:'))
+          ? { ...e, position: { ...e.position, file: plan.entry } }
+          : e;
+      return execute(
+        request,
+        (r) => ({ ...r, errors: r.errors.map(mapReactError) }),
+        plan.viewport,
+      );
+    }
+
+    const prepared = prepareRun(plan);
     if (!prepared.ok) {
       const check = prepared.syntaxCheck;
       if (!check) return hostResult(runId, 'error', { errors: prepared.errors });
@@ -433,7 +475,7 @@ export function createRunnerHost(options: RunnerHostOptions = {}): RunnerHost {
       discardShell();
     },
     get stats() {
-      return { shellsCreated, usingFallback };
+      return { shellsCreated, usingFallback, reactRuns, lastBundle };
     },
   };
 }

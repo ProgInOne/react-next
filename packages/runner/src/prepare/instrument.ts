@@ -94,17 +94,24 @@ function locate(starts: number[], offset: number): { line: number; column: numbe
  */
 export function instrumentJs(
   code: string,
-  options: { sourceId?: number; handler?: boolean; strict?: boolean } = {},
+  options: {
+    sourceId?: number;
+    handler?: boolean;
+    strict?: boolean;
+    /** `module` for an ES module bundle (React mode); modules are already strict. */
+    sourceType?: 'script' | 'module';
+  } = {},
 ): InstrumentResult {
   const sourceId = options.sourceId ?? 0;
-  const prefix = options.strict ? STRICT_PREFIX : '';
+  const sourceType = options.sourceType ?? 'script';
+  const prefix = sourceType === 'script' && options.strict ? STRICT_PREFIX : '';
   /** AST offsets are in `prefix + code`; this many characters precede the learner's code. */
   const shift = prefix.length;
   let ast: unknown;
   try {
     ast = parse(prefix + code, {
       ecmaVersion: 'latest',
-      sourceType: 'script',
+      sourceType,
       locations: true,
       allowReturnOutsideFunction: options.handler ?? false,
     });
