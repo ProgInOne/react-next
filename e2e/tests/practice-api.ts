@@ -7,13 +7,36 @@ export const LESSON_ID = 'modern-js.start.es-modules';
  * resumes an active set by default, so specs that need item 1 create their own set instead of
  * depending on what another spec left behind.
  */
-export async function newLessonSet(page: Page, request: APIRequestContext): Promise<string> {
+/** Resets a lesson's reading progress, so a visual test starts at step 1. */
+export async function resetLessonProgress(
+  page: Page,
+  request: APIRequestContext,
+  lessonId: string,
+): Promise<void> {
+  if (!/^https?:/.test(page.url())) await page.goto('/settings/appearance');
+  const token = (await page.locator('meta[name="proginone-token"]').getAttribute('content')) ?? '';
+  const base = new URL(page.url()).origin;
+  const res = await request.post(
+    `${base}/api/v1/lessons/${encodeURIComponent(lessonId)}/progress`,
+    {
+      headers: { 'x-proginone-token': token },
+      data: { readProgress: 0, lastSectionId: null },
+    },
+  );
+  expect(res.ok(), `${res.url()} → ${String(res.status())} ${await res.text()}`).toBe(true);
+}
+
+export async function newLessonSet(
+  page: Page,
+  request: APIRequestContext,
+  lessonId = LESSON_ID,
+): Promise<string> {
   if (!/^https?:/.test(page.url())) await page.goto('/settings/appearance');
   const token = (await page.locator('meta[name="proginone-token"]').getAttribute('content')) ?? '';
   const base = new URL(page.url()).origin;
   const res = await request.post(`${base}/api/v1/practice-sets`, {
     headers: { 'x-proginone-token': token },
-    data: { kind: 'lesson', lessonId: LESSON_ID },
+    data: { kind: 'lesson', lessonId },
   });
   expect(res.ok(), `${res.url()} → ${String(res.status())} ${await res.text()}`).toBe(true);
   const set = (await res.json()) as { id: string };
