@@ -31,7 +31,8 @@ export function runnerRoutes() {
           ) as ArrayBuffer);
     return c.newResponse(body, 200, {
       'Content-Type': asset.contentType,
-      'Cache-Control': 'no-store',
+      // Versioned query (`?v=…`) and fixed dependency versions: safe to cache across shells.
+      'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
       'Access-Control-Allow-Origin': '*',
       'Cross-Origin-Resource-Policy': 'cross-origin',

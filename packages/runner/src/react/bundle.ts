@@ -18,6 +18,8 @@ export interface ReactBundle {
   ok: true;
   /** Instrumented ES module (loop guards included). */
   code: string;
+  /** Source map from the bundle to the learner files (Phase 2). */
+  map: string | null;
   /** CSS from imported `.css` files, in build order. */
   css: string;
   bytes: number;
@@ -151,6 +153,7 @@ export async function bundleReact(input: {
       format: 'esm',
       platform: 'browser',
       target: 'es2022',
+      sourcemap: 'external',
       jsx: 'automatic',
       jsxImportSource: 'react',
       external: ['react', 'react/*', 'react-dom', 'react-dom/*'],
@@ -174,7 +177,10 @@ export async function bundleReact(input: {
       .filter((f) => f.path.endsWith('.css'))
       .map((f) => f.text)
       .join('\n');
-    const instrumented = instrumentJs(js.text, { sourceType: 'module', sourceId: 0 });
+    const map = result.outputFiles.find((f) => f.path.endsWith('.map'))?.text ?? null;
+    // The blob module has no map file beside it; drop the comment so the browser does not ask.
+    const bundleCode = js.text.replace(/^\/\/# sourceMappingURL=.*$/gm, '');
+    const instrumented = instrumentJs(bundleCode, { sourceType: 'module', sourceId: 0 });
     if (!instrumented.ok) {
       return {
         ok: false,
@@ -192,6 +198,7 @@ export async function bundleReact(input: {
     return {
       ok: true,
       code: instrumented.code,
+      map,
       css,
       bytes: new TextEncoder().encode(instrumented.code).length,
       ms: performance.now() - started,
