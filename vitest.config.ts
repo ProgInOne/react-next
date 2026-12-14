@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 const UI_TESTS = 'packages/exercise-kit-ui/src/**/*.test.{ts,tsx}';
+const WEB_TESTS = 'apps/web/src/**/*.test.{ts,tsx}';
 
 export default defineConfig({
   test: {
@@ -12,8 +13,8 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
-          include: ['{packages,tools}/*/{src,scripts}/**/*.test.{ts,tsx}', 'tools/*.test.ts'],
-          exclude: ['**/node_modules/**', UI_TESTS],
+          include: ['{apps,packages,tools}/*/{src,scripts}/**/*.test.{ts,tsx}', 'tools/*.test.ts'],
+          exclude: ['**/node_modules/**', UI_TESTS, WEB_TESTS],
         },
       },
       {
