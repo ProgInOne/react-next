@@ -1,0 +1,18 @@
+id: next-app.components.components
+title: Server와 Client Components
+summary: 기본은 Server Component, 상호작용이 필요한 곳만 `use client`로 표시합니다.
+kind: lesson
+importance: standard
+estimatedMinutes:
+  read: 15
+  practice: 25
+concepts:
+  primary:
+    - next.components.server
+    - next.components.client
+    - next.components.props
+objectives:
+  - Server와 Client Components의 핵심 개념을 설명할 수 있다.
+  - 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있다.
+practice:
+  targetCount: 8

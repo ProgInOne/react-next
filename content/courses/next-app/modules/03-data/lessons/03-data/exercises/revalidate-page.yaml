@@ -1,0 +1,71 @@
+id: next-app.data.data.revalidate-page
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.data.revalidate
+    weight: 1
+tags:
+  - next
+  - app-router
+  - data
+estimatedSeconds: 300
+prompt: 페이지가 60초마다 다시 생성되도록 `revalidate`를 내보내고, 화면에 `60초마다 갱신`을 보여 주세요.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>캐시 연습</h1>
+            );
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export const revalidate = 60;
+
+          export default function Page() {
+            return <h1>60초마다 갱신</h1>;
+          }
+  checks:
+    - kind: http
+      id: revalidate
+      description: 화면에 갱신 주기가 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 60초마다 갱신
+      requirement: 화면에 갱신 주기가 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

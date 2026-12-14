@@ -21,11 +21,13 @@ import { type RunResult } from '@proginone/run-contract';
 import { Button, Skeleton } from '@proginone/ui';
 import { useQuery } from '@tanstack/react-query';
 import { CircleCheck, PenLine } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ApiRequestError } from '@proginone/web-kit/api/client';
 import { exerciseQuery, openHint, useSettings, viewSolution } from '@proginone/web-kit/api/queries';
+import { runNextApp } from '../../api/next-runs.ts';
 import { fetchRunPlan, submitTryAttempt } from '../../api/queries.ts';
 import { codeFilesOfAnswer } from '../practice/code-files.ts';
+import { isNextWebTask, previewChecks } from '../practice/next-preview.ts';
 import {
   loadLocalDraft,
   pickDraft,
@@ -88,6 +90,8 @@ function TryItWorkspace({
   const runner = useExerciseRunner();
   const settings = useSettings().data ?? SETTINGS_DEFAULTS;
   const isWeb = exercise.typeId === 'web_task';
+  const isNext = isNextWebTask(exercise);
+  const nextAbort = useRef<AbortController | null>(null);
 
   const [running, setRunning] = useState(false);
   const [run, setRun] = useState<RunResult | null>(null);
@@ -118,15 +122,30 @@ function TryItWorkspace({
     setRunning(true);
     setError(null);
     if (isWeb) setPreviewStatus('loading');
+    const controller = isNext ? new AbortController() : null;
+    if (controller) nextAbort.current = controller;
     try {
-      const plan = await fetchRunPlan(view.id, { answer, purpose: 'interactive' });
-      const res = isWeb ? await runner.preview(plan) : await runner.hidden(plan);
-      setRun(res);
-      if (isWeb) setPreviewStatus(res.status === 'crashed' ? 'error' : 'ready');
+      if (isNext) {
+        const res = await runNextApp(
+          codeFilesOfAnswer(answer) ?? [],
+          previewChecks(exercise.spec),
+          controller?.signal,
+        );
+        setRun(res);
+        setPreviewStatus(res.status === 'crashed' ? 'error' : 'ready');
+      } else {
+        const plan = await fetchRunPlan(view.id, { answer, purpose: 'interactive' });
+        const res = isWeb ? await runner.preview(plan) : await runner.hidden(plan);
+        setRun(res);
+        if (isWeb) setPreviewStatus(res.status === 'crashed' ? 'error' : 'ready');
+      }
     } catch (e) {
-      setError(errorText(e));
-      if (isWeb) setPreviewStatus('error');
+      if (!(e instanceof DOMException && e.name === 'AbortError')) {
+        setError(errorText(e));
+        if (isWeb) setPreviewStatus('error');
+      }
     } finally {
+      nextAbort.current = null;
       setRunning(false);
     }
   };
@@ -136,10 +155,15 @@ function TryItWorkspace({
     setChecking(true);
     setError(null);
     try {
-      const plan = await fetchRunPlan(view.id, { answer, purpose: 'grading' });
-      const runResult = await runner.hidden(plan);
-      setRun(runResult);
-      setResult(await submitTryAttempt(view.id, { answer, runResult }));
+      if (isNext) {
+        setRun(await runNextApp(codeFilesOfAnswer(answer) ?? [], previewChecks(exercise.spec)));
+        setResult(await submitTryAttempt(view.id, { answer }));
+      } else {
+        const plan = await fetchRunPlan(view.id, { answer, purpose: 'grading' });
+        const runResult = await runner.hidden(plan);
+        setRun(runResult);
+        setResult(await submitTryAttempt(view.id, { answer, runResult }));
+      }
       setTried(true);
     } catch (e) {
       setError(errorText(e));
@@ -193,7 +217,7 @@ function TryItWorkspace({
         autocomplete={settings['editor.autocomplete']}
         checkResults={feedback?.checkResults ?? null}
         onRun={() => void runInteractive()}
-        onStop={runner.abort}
+        onStop={isNext ? () => nextAbort.current?.abort() : runner.abort}
         running={running || checking}
         run={run}
         {...(drafts.statusText === undefined ? {} : { saveStatus: drafts.statusText })}

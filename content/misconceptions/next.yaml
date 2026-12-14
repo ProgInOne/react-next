@@ -1,0 +1,142 @@
+# 웹 개발자 트랙의 Next.js 오개념
+
+- id: next.mc.app-dir
+  concept: next.routing.app
+  title: App Router에서 `pages` 폴더를 쓴다고 생각함
+  statement: App Router는 `src/app` 아래 폴더로 경로를 만들어요.
+  reality: "`pages` 폴더는 예전 Pages Router 방식이에요."
+  diagnosticHint: App Router는 `src/app` 아래 폴더로 경로를 만들어요.
+  remediation:
+    lessonSection: next-app.routing.routing#pitfalls
+    exercises:
+      - next-app.routing.routing.mcq-folder
+- id: next.mc.link-a
+  concept: next.routing.links
+  title: 이동은 항상 `<a>` 태그로 해야 한다고 생각함
+  statement: 앱 안의 이동은 `next/link`의 Link를 써요.
+  reality: "`<a>`는 새 문서를 요청해 전체 화면을 다시 불러요."
+  diagnosticHint: 앱 안의 이동은 `next/link`의 Link를 써요.
+  remediation:
+    lessonSection: next-app.routing.routing#pitfalls
+    exercises:
+      - next-app.routing.routing.mcq-folder
+- id: next.mc.all-client
+  concept: next.components.client
+  title: 모든 컴포넌트에 `use client`를 붙여야 한다고 생각함
+  statement: 기본은 Server Component예요. 상호작용이 필요한 파일에만 `use client`를 붙여요.
+  reality: 필요 없는 `use client`는 브라우저 JavaScript를 늘려요.
+  diagnosticHint: 기본은 Server Component예요. 상호작용이 필요한 파일에만 `use client`를 붙여요.
+  remediation:
+    lessonSection: next-app.components.components#pitfalls
+    exercises:
+      - next-app.components.components.mcq-client-directive
+- id: next.mc.props-function
+  concept: next.components.props
+  title: 서버 컴포넌트에서 클라이언트 컴포넌트로 함수를 넘길 수 있다고 생각함
+  statement: props는 직렬화 가능한 값이어야 해요. 함수는 넘길 수 없어요.
+  reality: 이벤트 처리 함수는 Client Component 안에서 만들어요.
+  diagnosticHint: props는 직렬화 가능한 값이어야 해요. 함수는 넘길 수 없어요.
+  remediation:
+    lessonSection: next-app.components.components#pitfalls
+    exercises:
+      - next-app.components.components.mcq-client-directive
+- id: next.mc.promise-render
+  concept: next.data.async
+  title: async 함수가 돌려준 Promise를 await 없이 화면에 넣어도 된다고 생각함
+  statement: 데이터를 읽은 뒤 값을 await해야 해요.
+  reality: Promise를 JSX에 넣으면 값이 아니라 Promise가 렌더링돼요.
+  diagnosticHint: 데이터를 읽은 뒤 값을 await해야 해요.
+  remediation:
+    lessonSection: next-app.data.data#pitfalls
+    exercises:
+      - next-app.data.data.mcq-await
+- id: next.mc.cache-all
+  concept: next.data.cache
+  title: 모든 데이터를 항상 캐시해도 된다고 생각함
+  statement: 사용자별·실시간 데이터는 `no-store`나 `revalidate = 0`을 써요.
+  reality: 캐시는 빠르지만 오래된 값을 보여 줄 수 있어요.
+  diagnosticHint: 사용자별·실시간 데이터는 `no-store`나 `revalidate = 0`을 써요.
+  remediation:
+    lessonSection: next-app.data.data#pitfalls
+    exercises:
+      - next-app.data.data.mcq-await
+- id: next.mc.route-default
+  concept: next.actions.route
+  title: Route Handler는 default export 함수로 만든다고 생각함
+  statement: HTTP 메서드 이름(GET, POST)으로 내보내요.
+  reality: default export는 화면 컴포넌트에 쓰고, route.js는 메서드 함수를 내보내요.
+  diagnosticHint: HTTP 메서드 이름(GET, POST)으로 내보내요.
+  remediation:
+    lessonSection: next-app.actions.actions#pitfalls
+    exercises:
+      - next-app.actions.actions.mcq-route-method
+- id: next.mc.action-client
+  concept: next.actions.server-action
+  title: Server Action을 Client Component 안에서만 쓸 수 있다고 생각함
+  statement: Server Component의 form action으로도 쓸 수 있어요.
+  reality: 변경 요청을 서버에 두면 클라이언트 JavaScript가 줄어요.
+  diagnosticHint: Server Component의 form action으로도 쓸 수 있어요.
+  remediation:
+    lessonSection: next-app.actions.actions#pitfalls
+    exercises:
+      - next-app.actions.actions.mcq-route-method
+- id: next.mc.error-server
+  concept: next.ui.error
+  title: error.jsx를 Server Component로 만들어도 된다고 생각함
+  statement: error.jsx는 오류를 잡아 다시 시도하는 상호작용이 필요해 Client Component예요.
+  reality: reset 버튼이 필요하므로 브라우저에서 실행돼야 해요.
+  diagnosticHint: error.jsx는 오류를 잡아 다시 시도하는 상호작용이 필요해 Client Component예요.
+  remediation:
+    lessonSection: next-app.ui.ui#pitfalls
+    exercises:
+      - next-app.ui.ui.mcq-error-client
+- id: next.mc.notfound-redirect
+  concept: next.ui.not-found
+  title: notFound()가 홈으로 리디렉션한다고 생각함
+  statement: notFound()는 404 상태와 not-found 화면을 보여 줘요.
+  reality: 이동이 필요하면 redirect()를 따로 써요.
+  diagnosticHint: notFound()는 404 상태와 not-found 화면을 보여 줘요.
+  remediation:
+    lessonSection: next-app.ui.ui#pitfalls
+    exercises:
+      - next-app.ui.ui.mcq-error-client
+- id: next.mc.env-public
+  concept: next.deploy.env
+  title: 모든 환경 변수가 브라우저에 노출된다고 생각함
+  statement: "`NEXT_PUBLIC_`이 붙은 값만 브라우저로 가요."
+  reality: 비밀 값은 서버에서만 읽고 클라이언트에 넘기지 않아요.
+  diagnosticHint: "`NEXT_PUBLIC_`이 붙은 값만 브라우저로 가요."
+  remediation:
+    lessonSection: next-app.deploy.deploy#pitfalls
+    exercises:
+      - next-app.deploy.deploy.mcq-public-env
+- id: next.mc.metadata-client
+  concept: next.deploy.metadata
+  title: metadata를 Client Component에서 내보내도 된다고 생각함
+  statement: metadata는 Server Component에서 내보내요.
+  reality: 브라우저 컴포넌트는 head를 직접 만들지 않아요.
+  diagnosticHint: metadata는 Server Component에서 내보내요.
+  remediation:
+    lessonSection: next-app.deploy.deploy#pitfalls
+    exercises:
+      - next-app.deploy.deploy.mcq-public-env
+- id: next.mc.project-all-client
+  concept: next.project.structure
+  title: 프로젝트의 모든 파일을 Client Component로 만든다고 생각함
+  statement: 데이터와 화면은 Server Component에 두고 필요한 곳만 클라이언트로 만들어요.
+  reality: 모든 파일을 클라이언트로 만들면 번들이 커지고 서버 데이터 접근이 어려워져요.
+  diagnosticHint: 데이터와 화면은 Server Component에 두고 필요한 곳만 클라이언트로 만들어요.
+  remediation:
+    lessonSection: next-app.project.project#pitfalls
+    exercises:
+      - next-app.project.project.mcq-project-structure
+- id: next.mc.project-no-check
+  concept: next.project.ship
+  title: 실행하지 않고 코드만 보고 완성이라고 생각함
+  statement: HTTP 검사로 화면과 API 응답을 확인해요.
+  reality: 빌드와 실행이 되어야 배포할 수 있어요.
+  diagnosticHint: HTTP 검사로 화면과 API 응답을 확인해요.
+  remediation:
+    lessonSection: next-app.project.project#pitfalls
+    exercises:
+      - next-app.project.project.mcq-project-structure

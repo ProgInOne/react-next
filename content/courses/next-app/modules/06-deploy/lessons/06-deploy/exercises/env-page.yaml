@@ -1,0 +1,71 @@
+id: next-app.deploy.deploy.env-page
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.deploy.env
+    weight: 1
+tags:
+  - next
+  - app-router
+  - deploy
+estimatedSeconds: 300
+prompt: 서버 환경 변수 `NODE_ENV` 값을 화면에 보여 주세요. 배포 환경에서는 `production`이에요.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>환경</h1>
+            );
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export const dynamic = 'force-dynamic';
+
+          export default function Page() {
+            return <h1>환경: {process.env.NODE_ENV}</h1>;
+          }
+  checks:
+    - kind: http
+      id: env
+      description: production 환경 값이 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: production
+      requirement: production 환경 값이 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

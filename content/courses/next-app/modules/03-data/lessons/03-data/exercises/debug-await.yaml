@@ -1,0 +1,55 @@
+id: next-app.data.data.debug-await
+type: fix_bug
+difficulty: 3
+concepts:
+  - id: next.data.async
+    weight: 1
+tags:
+  - next
+  - data
+  - debugging
+estimatedSeconds: 180
+prompt: "`no-store` 요청은 캐시하지 않아야 해요. `shouldCache`를 고치세요."
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function shouldCache(options) {
+            return true;
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function shouldCache(options) {
+            return options?.cache !== 'no-store';
+          }
+  entry: shouldCache
+  checks:
+    - kind: call
+      id: no-store
+      description: no-store는 false여야 합니다.
+      args:
+        - cache: no-store
+      expect:
+        equals: false
+    - kind: call
+      id: default
+      description: 기본 요청은 캐시할 수 있어요.
+      visible: false
+      args:
+        - {}
+      expect:
+        equals: true
+  bugDescription: "`shouldCache`가 no-store 요청도 캐시한다고 답해요."
+hints:
+  - "`options.cache` 값을 보세요."
+  - "`no-store`면 캐시하지 않아요."
+  - "`options?.cache !== 'no-store'`를 돌려주세요."
+explanation: no-store는 항상 새로 읽으므로 캐시하지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,69 @@
+id: next-app.actions.actions.redirect-route
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.actions.form
+    weight: 1
+tags:
+  - next
+  - app-router
+  - actions
+estimatedSeconds: 300
+prompt: "`/go`가 `/`로 리디렉션하도록 Route Handler를 완성하세요."
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/api/go/route.js
+        content: |
+          export function GET() {
+            return new Response("이동");
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/api/go/route.js
+        content: |
+          export function GET(request) {
+            return Response.redirect(new URL('/', request.url));
+          }
+  checks:
+    - kind: http
+      id: redirect
+      description: "`/go`가 `/`로 리디렉션해야 합니다."
+      path: /go
+      method: GET
+      expect:
+        status:
+          min: 300
+          max: 399
+        headers:
+          location: /
+      requirement: "`/go`가 `/`로 리디렉션해야 합니다."
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

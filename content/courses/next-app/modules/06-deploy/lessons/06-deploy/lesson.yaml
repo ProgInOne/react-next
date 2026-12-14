@@ -1,0 +1,18 @@
+id: next-app.deploy.deploy
+title: 환경 변수와 배포
+summary: metadata와 환경 변수, 동적 렌더링 설정으로 배포 가능한 앱을 준비합니다.
+kind: lesson
+importance: standard
+estimatedMinutes:
+  read: 15
+  practice: 25
+concepts:
+  primary:
+    - next.deploy.metadata
+    - next.deploy.env
+    - next.deploy.dynamic
+objectives:
+  - 환경 변수와 배포의 핵심 개념을 설명할 수 있다.
+  - 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있다.
+practice:
+  targetCount: 8

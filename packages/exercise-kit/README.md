@@ -50,13 +50,14 @@ I/O가 없는 순수 패키지이며 내부 패키지 중 `run-contract`에만 �
 | `fill_blank` (`code` 모드) | recall | 답안 + `RunResult` |
 | `implement_function` (`entry` 선택: 없으면 `console`·`program` 체크만 쓰는 프로그램 작성 문제, D-028) | production | 답안 + `RunResult` (+ `serverFindings`) |
 | `fix_bug` | production | 답안 + `RunResult` (+ `serverFindings`) |
-| `web_task` (기본형: `index.html` 하나) | production | 답안 + `RunResult` (+ `serverFindings`) |
+| `web_task` (기본형 `index.html`, `focus: 'react'` JSX, `focus: 'next'` App Router) | production | 답안 + `RunResult` (+ `serverFindings`) |
 
 ## 코드 유형의 채점 흐름 (관측 모델)
 
 1. 서버: `buildRunPlan({ typeId, spec, answer, purpose })` → `RunPlan`(학습자 파일 + 관측 단계 `CheckBundle`, 기대값 없음). `purpose: 'interactive'`는 공개 체크만 담습니다.
 1. 웹: `RunPlan`을 러너 `RunRequest`로 바꿔 실행하고 `RunResult`를 서버에 보냅니다.
 1. 서버: `static`·`html-valid` 체크가 있으면 acorn·html-validate 결과를 `serverFindings`로 만들고 `gradeSubmission({ ..., run, serverFindings })`을 부릅니다.
+1. Next: `http` 체크는 `mode: 'next'` 계획의 `http` 관측(status·headers·body)으로 평가합니다. 서버 컨테이너 러너가 앱을 빌드·시작한 뒤 요청합니다.
 1. 채점기는 관측값을 체크의 기대값과 비교해 체크별 결과, 가중 부분 점수, 실패한 요구사항, 마일스톤을 돌려줍니다.
 
 공개 체크의 빠른 피드백(채점 없이 실행)은 웹이 `gradeChecks({ checks: 공개 체크, run })`를 직접 불러 계산할 수 있습니다.

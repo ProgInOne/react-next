@@ -1,0 +1,5 @@
+id: next-app.deploy
+title: 환경 변수와 배포
+summary: metadata와 환경 변수, 동적 렌더링 설정으로 배포 가능한 앱을 준비합니다.
+lessons:
+  - deploy

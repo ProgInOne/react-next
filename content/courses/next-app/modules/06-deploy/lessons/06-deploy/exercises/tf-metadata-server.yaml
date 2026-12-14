@@ -1,0 +1,24 @@
+id: next-app.deploy.deploy.tf-metadata-server
+type: true_false
+difficulty: 1
+concepts:
+  - id: next.deploy.metadata
+    weight: 1
+tags:
+  - next
+  - deploy
+estimatedSeconds: 45
+prompt: metadata는 Server Component에서 내보낸다.
+spec:
+  statement: metadata는 Server Component에서 내보낸다.
+  answer: true
+hints:
+  - 문장의 주어와 조건을 나눠 읽어 보세요.
+  - Next.js의 기본 동작을 떠올려 보세요.
+  - 맞으면 참, 아니면 거짓이에요.
+explanation: metadata는 서버에서 head 정보를 만들어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

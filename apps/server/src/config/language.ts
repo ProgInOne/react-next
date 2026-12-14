@@ -14,6 +14,7 @@ import {
   formatValue,
   parseRunResult,
   runResultSchema,
+  type RunPlan,
   type RunResult,
 } from '@proginone/run-contract';
 import {
@@ -21,37 +22,69 @@ import {
   RUN_RESULT_MAX_BYTES,
   type RunResultJson,
 } from '@proginone/learner-store/json';
-import { defineLanguageKit } from '@proginone/server-kit/language';
+import {
+  defineLanguageKit,
+  type CodeRunner,
+  type LanguageKit,
+  type RunSource,
+} from '@proginone/server-kit/language';
 import type { SolutionView } from '@proginone/shared';
 
 /** Exercise types whose answer is editor files (`{ files }`) and keep a server-side draft. */
 export const CODE_EXERCISE_TYPES = ['implement_function', 'fix_bug', 'web_task'] as const;
 
+/** `web_task` specs with `focus: 'next'` run on the server; every other type in the browser. */
+export function isNextSpec(spec: unknown): boolean {
+  return (
+    typeof spec === 'object' && spec !== null && (spec as { focus?: unknown }).focus === 'next'
+  );
+}
+
 /**
- * This app's language for the common learning layer (D-003, D-004): the copied JavaScript exercise
- * registry for Phase 0's modern JavaScript content, browser-run results (the client runs the plan
- * in the sandbox and sends the result), "정답 보기" for those exercise types and which exercises
- * and lesson examples keep code drafts. React/Next types join this kit in Phase 1~3.
+ * This app's language for the common learning layer (D-003, D-004, D-016): the JavaScript exercise
+ * registry, a per-type run source (React/browser vs Next/server), "정답 보기" for those exercise
+ * types and which exercises and lesson examples keep code drafts.
+ *
+ * `nextRunner` is absent in tests that do not run Docker; a Next item then answers
+ * `EXERCISE_NOT_RUNNABLE` instead of building a container.
  */
-export const REACT_NEXT_LANGUAGE = defineLanguageKit({
-  registry,
-  runSource: {
+export function createReactNextLanguage(
+  nextRunner?: CodeRunner<RunPlan, RunResult>,
+): LanguageKit<RunResult, RunPlan> {
+  const clientSource: RunSource<RunResult, RunPlan> = {
     kind: 'client',
     // The run result comes from learner code in the browser: untrusted input.
     parse: parseRunResult,
     store: storedRun,
     statusOf: (run: RunResult) => run.status,
-  },
-  solutionView: reactNextSolutionView,
-  answerView: reactNextAnswerView,
-  drafts: {
-    exerciseTypes: CODE_EXERCISE_TYPES,
-    // Runnable `js`/`html`/`web` examples, unless marked `editable={false}`.
-    isEditableExample: (props) =>
-      (props['lang'] === 'js' || props['lang'] === 'html' || props['lang'] === 'web') &&
-      props['editable'] !== false,
-  },
-});
+  };
+  const serverSource: RunSource<RunResult, RunPlan> = {
+    kind: 'server',
+    ...(nextRunner ? { runner: nextRunner } : {}),
+    unavailableMessage: 'Next.js 앱을 실행할 수 없어요. Docker가 실행 중인지 확인해 주세요.',
+    unavailableReason: 'next-unavailable',
+    clientRunMessage: 'Next.js 문제는 서버가 실행해요. 실행 결과를 보내지 마세요.',
+  };
+  return defineLanguageKit({
+    registry,
+    runSource: {
+      resolve: (typeId, spec) =>
+        typeId === 'web_task' && isNextSpec(spec) ? serverSource : clientSource,
+    },
+    solutionView: reactNextSolutionView,
+    answerView: reactNextAnswerView,
+    drafts: {
+      exerciseTypes: CODE_EXERCISE_TYPES,
+      // Runnable `js`/`html`/`web` examples, unless marked `editable={false}`.
+      isEditableExample: (props) =>
+        (props['lang'] === 'js' || props['lang'] === 'html' || props['lang'] === 'web') &&
+        props['editable'] !== false,
+    },
+  });
+}
+
+/** The kit without a Next runner (unit tests, app screens that never grade a Next item). */
+export const REACT_NEXT_LANGUAGE = createReactNextLanguage();
 
 /** Trims a run result for storage: first 200 console entries, at most 64KB. */
 export function storedRun(run: RunResult): RunResultJson {

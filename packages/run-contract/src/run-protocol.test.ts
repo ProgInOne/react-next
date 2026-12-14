@@ -82,5 +82,27 @@ describe('run protocol', () => {
         checks: { v: 1, expose: [], steps: [] },
       }).success,
     ).toBe(false);
+    expect(
+      runPlanSchema.safeParse({
+        v: 1,
+        mode: 'next',
+        purpose: 'grading',
+        files: [
+          {
+            path: 'src/app/posts/[slug]/page.jsx',
+            language: 'jsx',
+            content: 'export default function Page() { return null; }',
+          },
+        ],
+        entry: 'src/app/posts/[slug]/page.jsx',
+        timers: 'real',
+        limits: { maxDurationMs: 180_000 },
+        checks: {
+          v: 1,
+          expose: [],
+          steps: [{ op: 'http', id: 'post#0', path: '/posts/hello', method: 'GET' }],
+        },
+      }).success,
+    ).toBe(true);
   });
 });

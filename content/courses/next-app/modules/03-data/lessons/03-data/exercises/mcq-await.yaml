@@ -1,0 +1,31 @@
+id: next-app.data.data.mcq-await
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.data.async
+    weight: 1
+tags:
+  - next
+  - data
+estimatedSeconds: 45
+prompt: async 함수가 돌려준 데이터를 화면에 쓰려면 어떻게 해야 할까요?
+spec:
+  options:
+    - id: a
+      text: "`await`로 값을 기다린 뒤 쓴다"
+    - id: b
+      text: Promise를 JSX에 그대로 넣는다
+      misconception: next.mc.promise-render
+    - id: c
+      text: "`useEffect`에서만 읽는다"
+  correct: a
+hints:
+  - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
+  - 파일 위치와 기본 내보내기를 확인하세요.
+  - 정답은 하나예요.
+explanation: async 함수는 Promise를 돌려주므로 `await`해 실제 값을 얻어야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

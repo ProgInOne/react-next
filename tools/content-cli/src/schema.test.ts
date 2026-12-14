@@ -22,6 +22,7 @@ describe('React Next language kit schemas', () => {
     expect(reactNextCourseSchema.safeParse(course).success).toBe(true);
     expect(reactNextCourseSchema.safeParse({ ...course, language: 'go' }).success).toBe(false);
     expect(reactNextCourseSchema.safeParse({ ...course, language: 'react' }).success).toBe(true);
+    expect(reactNextCourseSchema.safeParse({ ...course, language: 'next' }).success).toBe(true);
   });
 
   it('adds the MDN path and builds the reference URL from it', () => {

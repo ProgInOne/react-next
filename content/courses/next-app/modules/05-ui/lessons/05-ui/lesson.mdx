@@ -1,0 +1,109 @@
+<Section kind="objectives">
+- 로딩·에러·404 UI의 핵심 개념을 설명할 수 있어요.
+- 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+화면은 항상 바로 준비되지 않고, 때로는 실패해요. Next.js는 loading·error·not-found 파일로 이 상태를 선언적으로 다뤄요.
+
+이 단원에서는 <ConceptLink to="next.ui.loading">loading</ConceptLink>, <ConceptLink to="next.ui.error">error</ConceptLink>, <ConceptLink to="next.ui.not-found">not-found</ConceptLink>를 함께 연습해요.
+</Section>
+
+<Section kind="principle">
+### loading
+
+```jsx
+// src/app/slow/loading.jsx
+export default function Loading() {
+  return <p>불러오는 중…</p>;
+}
+```
+
+### error
+
+```jsx
+'use client';
+
+export default function Error({ error, reset }) {
+  return (
+    <div>
+      <p>문제가 발생했어요.</p>
+      <button onClick={() => reset()}>다시 시도</button>
+    </div>
+  );
+}
+```
+
+### not-found
+
+```jsx
+import { notFound } from 'next/navigation';
+
+export default function Page() {
+  notFound();
+}
+```
+</Section>
+
+<Section kind="examples">
+```jsx
+// src/app/not-found.jsx
+export default function NotFound() {
+  return <h1>찾을 수 없어요</h1>;
+}
+```
+
+없는 경로나 없는 데이터는 `notFound()`로 404를 내고, `error.jsx`는 예상하지 못한 런타임 오류를 잡아요.
+</Section>
+
+<Section kind="walkthrough">
+1. page가 준비되는 동안 같은 폴더의 loading이 먼저 보여요.
+2. page가 오류를 던지면 가까운 error 경계가 그 오류를 잡아요.
+3. error 컴포넌트의 reset을 누르면 다시 렌더링을 시도해요.
+4. notFound()는 404 상태와 not-found 화면을 내보내요.
+</Section>
+
+<Section kind="pitfalls">
+- error.jsx에는 `'use client'`가 필요해요.
+- loading은 같은 폴더의 page에만 적용돼요.
+- 404와 리디렉션은 다릅니다. notFound()는 이동하지 않아요.
+
+<Pitfall misconception="next.mc.error-server">
+<Wrong>error.jsx를 Server Component로 만들어도 된다고 생각함</Wrong>
+<Actual>error.jsx는 오류를 잡아 다시 시도하는 상호작용이 필요해 Client Component예요.</Actual>
+<Right>reset 버튼이 필요하므로 브라우저에서 실행돼야 해요.</Right>
+</Pitfall>
+
+<Pitfall misconception="next.mc.notfound-redirect">
+<Wrong>notFound()가 홈으로 리디렉션한다고 생각함</Wrong>
+<Actual>notFound()는 404 상태와 not-found 화면을 보여 줘요.</Actual>
+<Right>이동이 필요하면 redirect()를 따로 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+경로마다 loading을 두어 체감 대기를 줄이고, error 경계를 기능 단위로 두어 한 부분의 실패가 전체 화면을 지우지 않게 해요.
+</Section>
+
+<Section kind="check">
+개념을 확인해 보세요.
+
+<InlineExercise ref="next-app.ui.ui.check-ui" />
+</Section>
+
+<Section kind="practice">
+직접 만들어 보세요.
+
+<TryIt ref="next-app.ui.ui.try-ui" />
+</Section>
+
+<Section kind="summary">
+- loading, error, not-found의 역할을 구분해요.
+- 작은 화면을 만들고 HTTP 검사로 결과를 확인해요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 환경 변수와 metadata, 배포 설정을 다뤄요.
+</Section>

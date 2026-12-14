@@ -1,0 +1,72 @@
+id: next-app.deploy.deploy.try-deploy
+type: web_task
+difficulty: 1
+usage: try
+concepts:
+  - id: next.deploy.metadata
+    weight: 1
+tags:
+  - next
+  - app-router
+  - deploy
+estimatedSeconds: 180
+prompt: 페이지 제목 metadata가 `배포 연습`이 되도록 완성하세요.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>홈</h1>
+            );
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export const metadata = { title: '배포 연습' };
+
+          export default function Page() {
+            return <h1>홈</h1>;
+          }
+  checks:
+    - kind: http
+      id: title
+      description: 문서 제목에 배포 연습이 들어가야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 배포 연습
+      requirement: 문서 제목에 배포 연습이 들어가야 합니다.
+hints:
+  - 시작 코드와 요구사항을 비교해 보세요.
+  - 화면에 보여야 할 글자를 확인하세요.
+  - 실행해서 HTTP 응답을 확인하세요.
+explanation: 요구사항의 글자가 화면에 보이면 통과예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

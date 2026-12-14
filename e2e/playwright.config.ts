@@ -65,6 +65,8 @@ export default defineConfig({
       PROGINONE_OPEN_BROWSER: 'false',
       PROGINONE_LOG_LEVEL: 'warn',
       PROGINONE_AI_PROVIDER: 'mock',
+      // No Docker in CI (D-015); local Docker checks run the real NextRunner.
+      PROGINONE_NEXT_RUNNER: 'fake',
     },
   },
 });

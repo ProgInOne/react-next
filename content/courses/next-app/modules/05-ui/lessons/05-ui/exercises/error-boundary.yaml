@@ -1,0 +1,100 @@
+id: next-app.ui.ui.error-boundary
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.ui.error
+    weight: 1
+tags:
+  - next
+  - app-router
+  - ui
+estimatedSeconds: 300
+prompt: "`/boom`에서 오류가 나면 `문제가 발생했어요`와 `다시 시도`를 보여 주도록 error.jsx를 완성하세요."
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/boom/page.jsx
+        content: |
+          export const dynamic = 'force-dynamic';
+
+          export default function Page() {
+            throw new Error('boom');
+          }
+      - path: src/app/boom/error.jsx
+        content: |
+          'use client';
+
+          export default function Error() {
+            return <p>오류</p>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/boom/page.jsx
+        content: |
+          export const dynamic = 'force-dynamic';
+
+          export default function Page() {
+            throw new Error('boom');
+          }
+      - path: src/app/boom/error.jsx
+        content: |
+          'use client';
+
+          export default function Error({ reset }) {
+            return (
+              <div>
+                <p>문제가 발생했어요</p>
+                <button onClick={() => reset()}>다시 시도</button>
+              </div>
+            );
+          }
+  checks:
+    - kind: http
+      id: message
+      description: 오류 안내가 보여야 합니다.
+      path: /boom
+      method: GET
+      expect:
+        status: 500
+        body:
+          includes: 문제가 발생했어요
+      requirement: 오류 안내가 보여야 합니다.
+    - kind: http
+      id: retry
+      description: 다시 시도 버튼이 보여야 합니다.
+      path: /boom
+      method: GET
+      expect:
+        status: 500
+        body:
+          includes: 다시 시도
+      requirement: 다시 시도 버튼이 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

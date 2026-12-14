@@ -1,0 +1,33 @@
+id: next-app.routing.routing.fill-link
+type: fill_blank
+difficulty: 2
+concepts:
+  - id: next.routing.links
+    weight: 1
+tags:
+  - next
+  - routing
+estimatedSeconds: 90
+prompt: 앱 안에서 `/about`으로 이동하는 Link를 완성하세요.
+spec:
+  mode: text
+  template: |
+    import Link from 'next/link';
+
+    export default function Page() {
+      return <Link href={{blank:to}}>소개</Link>;
+    }
+  blanks:
+    - id: to
+      accept:
+        - /about
+hints:
+  - 빈칸에는 코드 조각 하나가 들어가요.
+  - 따옴표와 세미콜론까지 맞춰 보세요.
+  - 정답은 한 가지 형태예요.
+explanation: Link의 `href`에 앱 안의 경로 `/about`을 넣어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -45,3 +45,12 @@
 
 - 공통 패키지를 `next` `0.14.0-next.20261214095038`으로 올렸습니다. core PR #68의 유형별
   `RunSource` resolver를 포함하며, 기존 단일 실행 방식 값은 그대로 동작합니다(D-016).
+
+### Phase 4
+
+- Next.js 문제 유형: `web_task` `focus: 'next'`, `http` 체크(status·headers·body), `mode: 'next'` 실행 계획, 동적 세그먼트 경로.
+- 실행 기반: 서버 `RunSource` resolver(React=브라우저, Next=서버), `NextRunner` 주입, 비동기 `/next-runs` 미리보기 UI(`NextRunPanel`), `TryIt` Next 지원.
+- 보안: Next 결과를 stdout 무작위 마커로 전달하고, 학습자 build/start를 uid 1000으로 실행. `/result` 쓰기 위조 차단.
+- 콘텐츠: `next-app` 7단원(라우팅·컴포넌트·데이터·액션·UI·배포·통합 프로젝트), 개념 21, 문제 70.
+- 테스트: Next e2e(가짜 러너), 접근성 1, 시각 2, Next 체크·HTTP 평가 단위 테스트.
+- Phase 4 보고서와 D-017~D-020.

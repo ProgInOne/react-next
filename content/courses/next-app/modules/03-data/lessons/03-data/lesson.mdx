@@ -1,0 +1,113 @@
+<Section kind="objectives">
+- 데이터와 캐싱의 핵심 개념을 설명할 수 있어요.
+- 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+Next.js의 Server Component는 데이터를 읽기에 좋은 곳이에요. async 함수에서 데이터를 await하고, 캐시를 얼마나 오래 쓸지 정해요.
+
+이 단원에서는 <ConceptLink to="next.data.async">async</ConceptLink>, <ConceptLink to="next.data.cache">cache</ConceptLink>, <ConceptLink to="next.data.revalidate">revalidate</ConceptLink>를 함께 연습해요.
+</Section>
+
+<Section kind="principle">
+### async Page
+
+```jsx
+async function getPosts() {
+  return [{ id: '1', title: '첫 글' }];
+}
+
+export default async function Page() {
+  const posts = await getPosts();
+  return <ul>{posts.map((p) => <li key={p.id}>{p.title}</li>)}</ul>;
+}
+```
+
+### 캐시와 재검증
+
+```jsx
+export const revalidate = 60;
+
+export default async function Page() {
+  const res = await fetch('https://example.com/data', { cache: 'no-store' });
+  const data = await res.json();
+  return <p>{data.title}</p>;
+}
+```
+
+`revalidate`는 페이지 캐시를 다시 만들 주기예요. `cache: 'no-store'`는 그 요청만 캐시하지 않아요.
+</Section>
+
+<Section kind="examples">
+```jsx
+// src/data/posts.js
+export async function getPosts() {
+  return [
+    { id: '1', title: '첫 글' },
+    { id: '2', title: '둘째 글' },
+  ];
+}
+```
+
+```jsx
+// src/app/page.jsx
+import { getPosts } from '../data/posts';
+
+export default async function Page() {
+  const posts = await getPosts();
+  return <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. 요청이 오면 Next.js가 async Page를 실행해요.
+2. `getPosts()`가 돌려준 Promise를 `await`해 배열을 얻어요.
+3. 배열을 map으로 목록으로 그려 HTML을 만들어요.
+4. `revalidate`가 있으면 그 주기 동안 캐시된 HTML을 다시 써요.
+</Section>
+
+<Section kind="pitfalls">
+- async 함수의 결과는 `await`한 뒤 써요.
+- 실시간 데이터에는 `no-store`나 `revalidate = 0`을 써요.
+- 캐시는 사용자별 데이터와 섞지 않아요.
+
+<Pitfall misconception="next.mc.promise-render">
+<Wrong>async 함수가 돌려준 Promise를 await 없이 화면에 넣어도 된다고 생각함</Wrong>
+<Actual>데이터를 읽은 뒤 값을 await해야 해요.</Actual>
+<Right>Promise를 JSX에 넣으면 값이 아니라 Promise가 렌더링돼요.</Right>
+</Pitfall>
+
+<Pitfall misconception="next.mc.cache-all">
+<Wrong>모든 데이터를 항상 캐시해도 된다고 생각함</Wrong>
+<Actual>사용자별·실시간 데이터는 `no-store`나 `revalidate = 0`을 써요.</Actual>
+<Right>캐시는 빠르지만 오래된 값을 보여 줄 수 있어요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+데이터 접근은 Server Component에 두고, 화면에 필요한 모양으로 가공해 내려요. 캐시 주기는 데이터가 얼마나 자주 바뀌는지로 정해요.
+</Section>
+
+<Section kind="check">
+개념을 확인해 보세요.
+
+<InlineExercise ref="next-app.data.data.check-data" />
+</Section>
+
+<Section kind="practice">
+직접 만들어 보세요.
+
+<TryIt ref="next-app.data.data.try-data" />
+</Section>
+
+<Section kind="summary">
+- async, cache, revalidate의 역할을 구분해요.
+- 작은 화면을 만들고 HTTP 검사로 결과를 확인해요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 Route Handler와 Server Action으로 변경 요청을 처리해요.
+</Section>

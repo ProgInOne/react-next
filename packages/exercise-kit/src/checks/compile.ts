@@ -54,6 +54,18 @@ export function compileChecks(
   const expose = new Set<string>();
   let stdin: string[] | undefined;
 
+  // Next.js server checks: request the started app (the container runner executes these steps).
+  for (const check of checks) {
+    if (check.kind !== 'http') continue;
+    steps.push({
+      op: 'http',
+      id: stepId(check.id, 0),
+      path: check.path,
+      method: check.method,
+      ...(check.body === undefined ? {} : { body: check.body }),
+    });
+  }
+
   // 2. Program state.
   for (const check of checks) {
     if (check.kind === 'console') {

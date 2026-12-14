@@ -1,0 +1,30 @@
+id: next-app.components.components.mcq-client-directive
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.components.client
+    weight: 1
+tags:
+  - next
+  - components
+estimatedSeconds: 45
+prompt: "`useState`를 쓰는 파일을 Client Component로 만들려면 무엇이 필요할까요?"
+spec:
+  options:
+    - id: a
+      text: 파일 맨 위에 `'use client';`를 둔다
+    - id: b
+      text: "`use server`를 import한다"
+    - id: c
+      text: 컴포넌트 이름을 Client로 시작한다
+  correct: a
+hints:
+  - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
+  - 파일 위치와 기본 내보내기를 확인하세요.
+  - 정답은 하나예요.
+explanation: "`'use client'` 지시문이 그 파일과 아래 컴포넌트를 Client Component 경계로 만들어요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

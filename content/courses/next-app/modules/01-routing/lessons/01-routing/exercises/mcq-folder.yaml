@@ -1,0 +1,34 @@
+id: next-app.routing.routing.mcq-folder
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.routing.app
+    weight: 1
+tags:
+  - next
+  - routing
+estimatedSeconds: 45
+prompt: "`/about` 경로의 화면을 App Router에 두려면 어떤 파일을 만들어야 하나요?"
+spec:
+  options:
+    - id: a
+      text: "`src/app/about/page.jsx`"
+    - id: b
+      text: "`src/pages/about.jsx`"
+      misconception: next.mc.app-dir
+    - id: c
+      text: "`public/about.html`"
+  correct: a
+misconceptions:
+  - next.mc.app-dir
+hints:
+  - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
+  - 파일 위치와 기본 내보내기를 확인하세요.
+  - 정답은 하나예요.
+explanation: App Router에서 `/about`은 `src/app/about/page.jsx`예요. 폴더 이름이 경로,
+  `page.jsx`가 화면이에요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

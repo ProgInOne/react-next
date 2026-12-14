@@ -1,0 +1,23 @@
+id: next-app
+title: Next.js 앱 개발
+summary: App Router로 화면과 데이터를 만들고, 서버 실행과 배포까지 익히는 Next.js 앱 개발 과정입니다.
+language: next
+level: advanced
+depth: full
+status: published
+objectives:
+  - App Router의 폴더·layout·Link로 화면 구조를 만들 수 있다.
+  - Server Component와 Client Component를 구분해 상호작용을 배치할 수 있다.
+  - 데이터를 await하고 캐시·재검증을 조절할 수 있다.
+  - Route Handler와 Server Action으로 변경 요청을 처리할 수 있다.
+  - loading·error·not-found UI로 실패를 다룰 수 있다.
+  - 환경 변수와 metadata를 활용해 배포 가능한 앱을 만들 수 있다.
+  - 통합 프로젝트를 마일스톤으로 완성할 수 있다.
+modules:
+  - routing
+  - components
+  - data
+  - actions
+  - ui
+  - deploy
+  - project

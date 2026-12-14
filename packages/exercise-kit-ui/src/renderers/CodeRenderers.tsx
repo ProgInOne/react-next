@@ -1,9 +1,11 @@
 import type {
   FixBugPublicSpec,
   ImplementFunctionPublicSpec,
+  PublicCheck,
   WebTaskPublicSpec,
 } from '@proginone/exercise-kit';
-import { Bug } from 'lucide-react';
+import type { RunResult } from '@proginone/run-contract';
+import { Bug, Loader2, Server } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PreviewFrame, type PreviewFrameProps } from '../preview/PreviewFrame.tsx';
 import { CodeWorkspace, type CodeRendererProps } from './CodeWorkspace.tsx';
@@ -64,12 +66,97 @@ export interface WebTaskProps extends CodeRendererProps<WebTaskPublicSpec> {
   preview?: Omit<PreviewFrameProps, 'label'>;
 }
 
+/** The async Next.js run's build log and HTTP observations (no sandboxed preview here). */
+function NextRunPanel({
+  run,
+  running,
+  checks,
+}: {
+  run: RunResult | null | undefined;
+  running: boolean;
+  checks: readonly PublicCheck[];
+}) {
+  const httpChecks = checks.filter((check) => check.kind === 'http');
+  const observations = (run?.observations ?? []).filter((obs) => obs.op === 'http');
+  const checkOf = (id: string) =>
+    httpChecks.find((check) => check.id === id) as
+      (PublicCheck & { path?: string; method?: string }) | undefined;
+  return (
+    <section className="pi-ex-preview pi-ex-next-run" aria-label="Next.js 실행 결과">
+      <header className="pi-ex-preview__toolbar">
+        <h3 className="pi-ex-preview__title">
+          <Server size={14} aria-hidden="true" /> Next.js 실행
+        </h3>
+        <span role="status" className="pi-ex-preview__status">
+          {running ? (
+            <>
+              <Loader2 size={14} aria-hidden="true" className="pi-ex-next-run__spin" />
+              빌드하고 있어요…
+            </>
+          ) : run ? (
+            run.status === 'completed' ? (
+              '실행을 마쳤어요.'
+            ) : (
+              '실행에 문제가 있어요.'
+            )
+          ) : (
+            '아직 실행하지 않았어요.'
+          )}
+        </span>
+      </header>
+      <div className="pi-ex-next-run__body">
+        {!running && !run && (
+          <p className="pi-ex-next-run__hint">
+            실행을 누르면 격리된 컨테이너에서 <code>next build</code>와 <code>next start</code>를
+            거쳐 HTTP 응답을 확인해요. 제출하면 서버가 같은 프로젝트를 다시 실행해 채점해요.
+          </p>
+        )}
+        {run !== null && run !== undefined && run.errors.length > 0 && (
+          <ul className="pi-ex-next-run__errors" aria-label="실행 오류">
+            {run.errors.map((error, index) => (
+              <li key={`${error.name}-${String(index)}`}>
+                <strong>{error.name}</strong> {error.message}
+              </li>
+            ))}
+          </ul>
+        )}
+        {observations.length > 0 && (
+          <ul className="pi-ex-next-run__http" aria-label="HTTP 응답">
+            {observations.map((obs) => {
+              const check = checkOf(obs.id);
+              const path = check?.path ?? obs.id;
+              const method = check?.method ?? 'GET';
+              return (
+                <li key={obs.id}>
+                  <span className="pi-ex-next-run__method">{method}</span>
+                  <code>{path}</code>
+                  <span
+                    className="pi-ex-next-run__status"
+                    data-ok={obs.statusCode !== null ? 'true' : 'false'}
+                  >
+                    {obs.statusCode ?? obs.error?.message ?? '응답 없음'}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {run?.status === 'completed' && observations.length === 0 && (
+          <p className="pi-ex-next-run__hint">확인할 HTTP 검사가 없어요.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /**
  * `web_task` basic form (content-and-exercises.md#web_task-웹-실습): editor | preview, with the
  * requirement checklist filled on each run. `focus: dom` opens the console first; milestones group
- * the checklist.
+ * the checklist. `focus: next` replaces the preview with the server run's build log and HTTP
+ * observations.
  */
 export function WebTask({ spec, preview, ...props }: WebTaskProps): ReactNode {
+  const isNext = spec.focus === 'next';
   return (
     <CodeWorkspace
       {...props}
@@ -79,8 +166,14 @@ export function WebTask({ spec, preview, ...props }: WebTaskProps): ReactNode {
       milestones={spec.milestones}
       layout="web"
       checksTitle="요구사항"
-      defaultResultTab={spec.focus === 'dom' ? 'console' : 'tests'}
-      preview={<PreviewFrame {...preview} />}
+      defaultResultTab={spec.focus === 'dom' || isNext ? 'console' : 'tests'}
+      preview={
+        isNext ? (
+          <NextRunPanel run={props.run} running={props.running ?? false} checks={spec.checks} />
+        ) : (
+          <PreviewFrame {...preview} />
+        )
+      }
     />
   );
 }

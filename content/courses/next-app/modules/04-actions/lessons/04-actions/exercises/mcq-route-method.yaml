@@ -1,0 +1,31 @@
+id: next-app.actions.actions.mcq-route-method
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.actions.route
+    weight: 1
+tags:
+  - next
+  - actions
+estimatedSeconds: 45
+prompt: "`/api/hello`에서 GET 요청을 처리하는 Route Handler의 함수 이름은 무엇인가요?"
+spec:
+  options:
+    - id: a
+      text: "`GET`"
+    - id: b
+      text: "`handler`"
+      misconception: next.mc.route-default
+    - id: c
+      text: "`Page`"
+  correct: a
+hints:
+  - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
+  - 파일 위치와 기본 내보내기를 확인하세요.
+  - 정답은 하나예요.
+explanation: Route Handler는 HTTP 메서드 이름으로 함수를 내보내요. GET 요청은 `export function GET()`이 처리해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

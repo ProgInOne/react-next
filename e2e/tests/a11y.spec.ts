@@ -27,3 +27,11 @@ test('the React lesson reading screen has no serious or critical axe violations'
   await expect(page.getByRole('heading', { level: 1, name: '컴포넌트와 상태' })).toBeVisible();
   await expectNoSeriousViolations(page);
 });
+
+test('the Next.js lesson reading screen has no serious or critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/learn/next-app.routing.routing');
+  await expect(page.getByRole('heading', { level: 1, name: 'App Router 라우팅' })).toBeVisible();
+  await expectNoSeriousViolations(page);
+});

@@ -1,0 +1,55 @@
+id: next-app.routing.routing.debug-default-export
+type: fix_bug
+difficulty: 3
+concepts:
+  - id: next.routing.app
+    weight: 1
+tags:
+  - next
+  - routing
+  - debugging
+estimatedSeconds: 180
+prompt: App Router 경로를 정규화하는 `normalizePath`가 `about`을 `/about`으로 만들지 않아요. 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function normalizePath(path) {
+            return path;
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function normalizePath(path) {
+            return path.startsWith('/') ? path : '/' + path;
+          }
+  entry: normalizePath
+  checks:
+    - kind: call
+      id: adds-slash
+      description: "`about`이 `/about`이 되어야 합니다."
+      args:
+        - about
+      expect:
+        equals: /about
+    - kind: call
+      id: keeps-slash
+      description: 이미 `/`가 있으면 그대로 둡니다.
+      visible: false
+      args:
+        - /about
+      expect:
+        equals: /about
+  bugDescription: "`normalizePath`가 경로 앞에 `/`를 붙이지 않아요."
+hints:
+  - 경로는 항상 `/`로 시작해야 해요.
+  - "`startsWith('/')`로 확인할 수 있어요."
+  - 아니면 `'/' + path`를 돌려주세요.
+explanation: 경로 앞에 `/`가 없으면 붙여야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

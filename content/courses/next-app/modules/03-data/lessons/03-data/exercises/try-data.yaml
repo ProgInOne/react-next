@@ -1,0 +1,79 @@
+id: next-app.data.data.try-data
+type: web_task
+difficulty: 1
+usage: try
+concepts:
+  - id: next.data.async
+    weight: 1
+tags:
+  - next
+  - app-router
+  - data
+estimatedSeconds: 180
+prompt: "`getPosts()`를 await해 `첫 글`이 목록에 보이도록 고치세요."
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          async function getPosts() {
+            return [{ id: '1', title: '첫 글' }];
+          }
+
+          export default async function Page() {
+            const posts = getPosts();
+            return <p>목록</p>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: >
+          async function getPosts() {
+            return [{ id: '1', title: '첫 글' }];
+          }
+
+
+          export default async function Page() {
+            const posts = await getPosts();
+            return <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;
+          }
+  checks:
+    - kind: http
+      id: post
+      description: 첫 글이 목록에 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 첫 글
+      requirement: 첫 글이 목록에 보여야 합니다.
+hints:
+  - 시작 코드와 요구사항을 비교해 보세요.
+  - 화면에 보여야 할 글자를 확인하세요.
+  - 실행해서 HTTP 응답을 확인하세요.
+explanation: 요구사항의 글자가 화면에 보이면 통과예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

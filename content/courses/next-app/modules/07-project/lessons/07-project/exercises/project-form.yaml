@@ -1,0 +1,93 @@
+id: next-app.project.project.project-form
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.project.ship
+    weight: 1
+tags:
+  - next
+  - app-router
+  - project
+estimatedSeconds: 300
+prompt: 할 일 추가 폼과 Server Action을 연결해 `추가` 버튼이 보이게 하세요.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/actions.js
+        content: |
+          'use server';
+
+          export async function addTodo(formData) {
+            return String(formData.get('title'));
+          }
+      - path: src/app/page.jsx
+        content: |
+          import { addTodo } from './actions';
+
+          export default function Page() {
+            return <h1>할 일</h1>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/actions.js
+        content: |
+          'use server';
+
+          export async function addTodo(formData) {
+            return String(formData.get('title'));
+          }
+      - path: src/app/page.jsx
+        content: |
+          import { addTodo } from './actions';
+
+          export default function Page() {
+            return (
+              <main>
+                <h1>할 일</h1>
+                <form action={addTodo}>
+                  <input name="title" />
+                  <button>추가</button>
+                </form>
+              </main>
+            );
+          }
+  checks:
+    - kind: http
+      id: form
+      description: 추가 폼이 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 추가
+      requirement: 추가 폼이 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

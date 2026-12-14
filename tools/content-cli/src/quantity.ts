@@ -19,7 +19,7 @@ import type {
 } from '@proginone/content-kit';
 
 /** JavaScript units and React component units. Next.js joins in Phase 4. */
-export type Family = 'js' | 'react';
+export type Family = 'js' | 'react' | 'next';
 
 /** Base category of each exercise type. */
 const BASE_CATEGORY: Readonly<Record<string, Exclude<QuantityCategory, 'apply'>>> = {
@@ -68,12 +68,19 @@ export const UNIT_RANGES: Record<Family, Record<LessonSource['importance'], Quan
     standard: { min: 8, max: 12 },
     minor: { min: 8, max: 12 },
   },
+  // Next units are whole App Router projects; each practice item is a multi-file task.
+  next: {
+    core: { min: 10, max: 16 },
+    standard: { min: 8, max: 12 },
+    minor: { min: 8, max: 12 },
+  },
 };
 
 /** Practice items per primary concept, by the concept's importance. */
 export const CONCEPT_MINIMUMS: Record<Family, Record<ConceptSource['importance'], number>> = {
   js: { core: 6, standard: 4, minor: 3 },
   react: { core: 3, standard: 2, minor: 2 },
+  next: { core: 3, standard: 2, minor: 2 },
 };
 
 /** Target share of each category (0–1); the common rule allows the product's ±10%p. */
@@ -86,6 +93,13 @@ export const CATEGORY_TARGETS: Record<Family, Record<QuantityCategory, QuantityR
     apply: { min: 0.1, max: 0.1 },
   },
   react: {
+    concept: { min: 0.25, max: 0.25 },
+    code: { min: 0.125, max: 0.125 },
+    debug: { min: 0.125, max: 0.125 },
+    implement: { min: 0.5, max: 0.5 },
+    apply: { min: 0, max: 0 },
+  },
+  next: {
     concept: { min: 0.25, max: 0.25 },
     code: { min: 0.125, max: 0.125 },
     debug: { min: 0.125, max: 0.125 },
@@ -115,11 +129,19 @@ export const QUANTITY_LEVELS: Record<Family, Record<QuantityRule, QuantityLevel>
     'type-diversity': 'error',
     'assessment-coverage': 'warning',
   },
+  next: {
+    'unit-count': 'error',
+    'unit-count-over': 'warning',
+    'concept-min': 'error',
+    'type-mix': 'error',
+    'type-diversity': 'error',
+    'assessment-coverage': 'warning',
+  },
 };
 
 /** The quantity family of a course. */
 export const familyOf = (course: CourseSource): Family =>
-  course.language === 'react' ? 'react' : 'js';
+  course.language === 'react' ? 'react' : course.language === 'next' ? 'next' : 'js';
 
 /** This repository's quantity and type-mix settings (`ContentLanguageKit.quantity`). */
 export const reactNextQuantity: QuantityLanguageKit = {
@@ -129,7 +151,8 @@ export const reactNextQuantity: QuantityLanguageKit = {
   conceptMinimums: CONCEPT_MINIMUMS,
   categoryTargets: CATEGORY_TARGETS,
   levels: QUANTITY_LEVELS,
-  familyLabel: (family) => (family === 'react' ? 'React' : 'JavaScript'),
+  familyLabel: (family) =>
+    family === 'react' ? 'React' : family === 'next' ? 'Next.js' : 'JavaScript',
   assessmentRange: (course) => (familyOf(course) === 'js' ? ASSESSMENT_ITEM_RANGE : null),
   exemptFromDiversity: () => false,
 };

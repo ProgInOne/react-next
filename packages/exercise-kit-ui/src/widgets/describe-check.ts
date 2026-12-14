@@ -12,6 +12,7 @@ export const CHECK_KIND_LABELS: Readonly<Record<CheckKind, string>> = {
   a11y: '접근성',
   'html-valid': 'HTML 문법',
   static: '코드 규칙',
+  http: 'HTTP 응답',
 };
 
 /** Title of a check row: its description, or a kind label. */
@@ -37,6 +38,19 @@ export function checkSummary(check: PublicCheck, entry?: string): string | null 
     return lines.map(String).join('\n');
   }
   if (check.kind === 'program') return programSummary(check);
+  if (check.kind === 'http') {
+    const path = typeof check['path'] === 'string' ? check['path'] : '/';
+    const method = typeof check['method'] === 'string' ? check['method'] : 'GET';
+    const status = asRecord(check['expect'])?.['status'];
+    const range = asRecord(status);
+    const expected =
+      typeof status === 'number'
+        ? String(status)
+        : range
+          ? `${typeof range['min'] === 'number' ? range['min'] : 100}~${typeof range['max'] === 'number' ? range['max'] : 599}`
+          : null;
+    return expected === null ? `${method} ${path}` : `${method} ${path} → ${expected}`;
+  }
   return null;
 }
 

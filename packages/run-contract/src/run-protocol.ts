@@ -473,7 +473,8 @@ export const RUN_PURPOSES = ['interactive', 'grading', 'verification'] as const;
  * project in an isolated container and observes HTTP responses. Both keep the v1 result shape.
  */
 export const runFileSchema = z.object({
-  path: z.string().regex(/^[a-z0-9][a-z0-9._/-]{0,63}$/i),
+  // `[`/`]` are Next.js dynamic segment names (`app/posts/[slug]/page.jsx`).
+  path: z.string().regex(/^[a-z0-9][a-z0-9._/[\]-]{0,63}$/i),
   language: z.enum(['html', 'css', 'js', 'jsx', 'tsx', 'json']),
   content: z.string().max(200_000),
 });
@@ -494,7 +495,8 @@ export const runPlanSchema = z.object({
   stdin: z.array(z.string().max(10_000)).max(100).optional(),
   limits: z
     .object({
-      maxDurationMs: z.int().min(100).max(10_000).optional(),
+      // Next builds take seconds; browser plans stay under 10s.
+      maxDurationMs: z.int().min(100).max(600_000).optional(),
       checkTimeoutMs: z.int().min(100).max(10_000).optional(),
     })
     .optional(),

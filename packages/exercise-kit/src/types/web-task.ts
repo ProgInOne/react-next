@@ -26,9 +26,12 @@ export const WEB_TASK_ENTRY = 'index.html';
 const isReactEntry = (path: string | undefined): boolean =>
   path !== undefined && /\.(jsx|tsx)$/i.test(path);
 
+/** A Next.js App Router page or route handler (`src/app/.../page.jsx`). */
+const NEXT_ENTRY = /^src\/app\/(?:.+\/)?(?:page|route)\.(?:jsx|tsx|js)$/i;
+
 export const webTaskSpecSchema = z
   .object({
-    focus: z.enum(['html', 'css', 'dom', 'project', 'react']),
+    focus: z.enum(['html', 'css', 'dom', 'project', 'react', 'next']),
     /**
      * The starter is a buggy page the learner fixes (D-069). Content metadata only: it makes the
      * task count as 디버깅 in the type mix (`content-cli` quantity rules), the same as `fix_bug`,
@@ -76,6 +79,42 @@ export const webTaskSpecSchema = z
             });
         }
       }
+    } else if (spec.focus === 'next') {
+      if (spec.entry !== undefined)
+        ctx.addIssue({
+          code: 'custom',
+          message: 'next web_task derives its entry from src/app',
+          path: ['entry'],
+        });
+      if (spec.timers !== 'real')
+        ctx.addIssue({
+          code: 'custom',
+          message: 'next web_task runs with real timers',
+          path: ['timers'],
+        });
+      for (const [role, set] of [
+        ['starter', spec.starter],
+        ['solution', spec.solution],
+      ] as const) {
+        if (!set.files.every((file) => file.path.startsWith('src/')))
+          ctx.addIssue({
+            code: 'custom',
+            message: `next web_task ${role} files must be under src/`,
+            path: [role, 'files'],
+          });
+        if (!set.files.some((file) => NEXT_ENTRY.test(file.path)))
+          ctx.addIssue({
+            code: 'custom',
+            message: `next web_task ${role} needs a page under src/app`,
+            path: [role, 'files'],
+          });
+      }
+      if (!spec.checks.some((check) => check.kind === 'http'))
+        ctx.addIssue({
+          code: 'custom',
+          message: 'next web_task needs at least one http check',
+          path: ['checks'],
+        });
     } else {
       for (const [role, set] of [
         ['starter', spec.starter],
@@ -126,7 +165,7 @@ export const webTaskSpecSchema = z
 export type WebTaskSpec = z.infer<typeof webTaskSpecSchema>;
 
 export const webTaskPublicSpecSchema = z.object({
-  focus: z.enum(['html', 'css', 'dom', 'project', 'react']),
+  focus: z.enum(['html', 'css', 'dom', 'project', 'react', 'next']),
   starter: z.object({ files: z.array(z.object({ path: z.string(), content: z.string() })) }),
   entry: z.string().optional(),
   viewports: z.array(z.int()),
@@ -181,6 +220,7 @@ export function webTaskStartsEmpty(
         !/<[a-z][^>]*\son[a-z]+\s*=/i.test(markup)
       );
     case 'project':
+    case 'next':
       return false;
     case 'react': {
       const entry = spec.starter.files.find((f) => f.path === spec.entry);
@@ -234,6 +274,24 @@ export const webTask: ExerciseTypeDef<WebTaskSpec, WebTaskPublicSpec, CodeAnswer
         timers: spec.timers,
       });
     }
+    if (spec.focus === 'next') {
+      const files = toRunFiles(answer.files, ['jsx', 'tsx', 'js', 'css', 'json']);
+      const entry = files.find((file) => NEXT_ENTRY.test(file.path));
+      if (!files.every((file) => file.path.startsWith('src/')) || entry === undefined) {
+        throw new ExerciseKitError(
+          'INVALID_ANSWER',
+          'next web_task needs an App Router page or route under src/app',
+        );
+      }
+      return buildCheckRunPlan({
+        mode: 'next',
+        files,
+        entry: entry.path,
+        checks: spec.checks,
+        options,
+        timers: 'real',
+      });
+    }
     if (answer.files.length !== 1 || answer.files[0]?.path !== WEB_TASK_ENTRY) {
       throw new ExerciseKitError(
         'INVALID_ANSWER',
@@ -263,8 +321,13 @@ export const webTask: ExerciseTypeDef<WebTaskSpec, WebTaskPublicSpec, CodeAnswer
   },
 
   verify(spec) {
-    const issues: VerifyIssue[] = verifyChecks(spec.checks, { allowDom: true, hasEntry: false });
-    if (spec.viewports.length > 1) {
+    const isNext = spec.focus === 'next';
+    const issues: VerifyIssue[] = verifyChecks(spec.checks, {
+      allowDom: !isNext,
+      hasEntry: false,
+      allowHttp: isNext,
+    });
+    if (!isNext && spec.viewports.length > 1) {
       issues.push({
         severity: 'warning',
         code: 'WEB_TASK_MULTI_VIEWPORT_P1',

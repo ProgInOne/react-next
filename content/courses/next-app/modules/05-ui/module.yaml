@@ -1,0 +1,5 @@
+id: next-app.ui
+title: 로딩·에러·404 UI
+summary: loading과 error, not-found 파일로 기다림과 실패를 화면으로 다룹니다.
+lessons:
+  - ui

@@ -1,0 +1,94 @@
+id: next-app.data.data.posts-list
+type: web_task
+difficulty: 2
+concepts:
+  - id: next.data.async
+    weight: 1
+tags:
+  - next
+  - app-router
+  - data
+estimatedSeconds: 300
+prompt: "`posts` 배열을 목록으로 그려 `첫 글`과 `둘째 글`이 보이게 하세요."
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          async function getPosts() {
+            return [
+              { id: '1', title: '첫 글' },
+              { id: '2', title: '둘째 글' },
+            ];
+          }
+
+          export default async function Page() {
+            const posts = await getPosts();
+            return <p>목록</p>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: >
+          async function getPosts() {
+            return [
+              { id: '1', title: '첫 글' },
+              { id: '2', title: '둘째 글' },
+            ];
+          }
+
+
+          export default async function Page() {
+            const posts = await getPosts();
+            return <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;
+          }
+  checks:
+    - kind: http
+      id: first
+      description: 첫 글이 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 첫 글
+      requirement: 첫 글이 보여야 합니다.
+    - kind: http
+      id: second
+      description: 둘째 글이 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 둘째 글
+      requirement: 둘째 글이 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -502,6 +502,147 @@ describe('web_task (basic)', () => {
   });
 });
 
+describe('web_task (next)', () => {
+  const page = (greeting: string) => ({
+    files: [
+      {
+        path: 'src/app/page.jsx',
+        content: `export default function Page() { return <h1>${greeting}</h1>; }\n`,
+      },
+      {
+        path: 'src/app/api/health/route.js',
+        content: `export function GET() { return Response.json({ ok: true }); }\n`,
+      },
+      { path: 'src/app/globals.css', content: 'h1 { color: teal; }\n' },
+    ],
+  });
+  const spec = webTaskSpecSchema.parse({
+    focus: 'next',
+    starter: page('여기에 인사'),
+    solution: page('안녕하세요'),
+    checks: [
+      {
+        kind: 'http',
+        id: 'home',
+        path: '/',
+        expect: { status: 200, body: { includes: '안녕하세요' } },
+        requirement: '홈 화면',
+      },
+      {
+        kind: 'http',
+        id: 'health',
+        path: '/api/health',
+        expect: {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+          body: { includes: 'ok' },
+        },
+        requirement: '상태 API',
+      },
+    ],
+  });
+
+  it('builds a next plan under src/app with a long enough limit', () => {
+    const plan = webTask.buildRunPlan?.(spec, page('안녕하세요'), { purpose: 'grading' });
+    expect(plan).toMatchObject({
+      mode: 'next',
+      entry: 'src/app/page.jsx',
+      limits: { maxDurationMs: 180_000 },
+    });
+    expect(plan?.files.map((f) => [f.path, f.language])).toEqual([
+      ['src/app/page.jsx', 'jsx'],
+      ['src/app/api/health/route.js', 'js'],
+      ['src/app/globals.css', 'css'],
+    ]);
+    expect(plan?.checks.steps.filter((s) => s.op === 'http')).toEqual([
+      { op: 'http', id: 'home#0', path: '/', method: 'GET' },
+      { op: 'http', id: 'health#0', path: '/api/health', method: 'GET' },
+    ]);
+  });
+
+  it('rejects files outside src/ and projects without an App Router page', () => {
+    expect(() =>
+      webTask.buildRunPlan?.(
+        spec,
+        { files: [{ path: 'index.html', content: '' }] },
+        {
+          purpose: 'grading',
+        },
+      ),
+    ).toThrow(ExerciseKitError);
+    expect(() =>
+      webTask.buildRunPlan?.(
+        spec,
+        { files: [{ path: 'src/lib/x.js', content: 'export const x = 1;\n' }] },
+        { purpose: 'grading' },
+      ),
+    ).toThrow(/src\/app/);
+  });
+
+  it('grades HTTP status, headers and body observations', () => {
+    const run = makeRun([
+      {
+        op: 'http',
+        id: 'home#0',
+        statusCode: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+        body: '<h1>안녕하세요</h1>',
+      },
+      {
+        op: 'http',
+        id: 'health#0',
+        statusCode: 200,
+        headers: { 'content-type': 'application/json' },
+        body: '{"ok":true}',
+      },
+    ]);
+    expect(webTask.grade({ spec, answer: page('안녕하세요'), run })).toMatchObject({
+      correct: true,
+      score: 1,
+    });
+
+    const wrong = makeRun([
+      {
+        op: 'http',
+        id: 'home#0',
+        statusCode: 500,
+        headers: { 'content-type': 'text/html' },
+        body: 'error',
+      },
+      {
+        op: 'http',
+        id: 'health#0',
+        statusCode: 200,
+        headers: { 'content-type': 'text/plain' },
+        body: '{"ok":true}',
+      },
+    ]);
+    const result = webTask.grade({ spec, answer: page('안녕하세요'), run: wrong });
+    expect(result.correct).toBe(false);
+    expect(result.checkResults?.map((c) => c.passed)).toEqual([false, false]);
+  });
+
+  it('verifies the next spec and rejects http checks on other types', () => {
+    expect(verifySpec('web_task', spec)).toEqual([]);
+    expect(
+      verifySpec('implement_function', {
+        ...implSpec,
+        checks: [...implSpec.checks, spec.checks[0]],
+      }).some((issue) => issue.code === 'CHECK_NEEDS_HTTP'),
+    ).toBe(true);
+    expect(webTaskSpecSchema.safeParse({ ...spec, entry: 'src/app/page.jsx' }).success).toBe(false);
+    expect(webTaskSpecSchema.safeParse({ ...spec, timers: 'virtual' }).success).toBe(false);
+    expect(
+      webTaskSpecSchema.safeParse({
+        ...spec,
+        starter: { files: [{ path: 'src/app/page.jsx', content: '' }] },
+        solution: { files: [{ path: 'src/app/page.jsx', content: '' }] },
+        checks: [{ kind: 'static', id: 's', rule: 'require-call', value: 'fetch' }],
+      }).success,
+    ).toBe(false);
+  });
+});
+
 describe('writing exercises (작성형, D-084)', () => {
   const withStarter = (focus: string, content: string, extra: Record<string, unknown> = {}) =>
     webTaskSpecSchema.parse({

@@ -1,0 +1,18 @@
+id: next-app.project.project
+title: "통합 프로젝트: 할 일 앱"
+summary: 라우팅·컴포넌트·데이터·액션·UI를 모아 작은 할 일 앱을 완성합니다.
+kind: lesson
+importance: standard
+estimatedMinutes:
+  read: 20
+  practice: 40
+concepts:
+  primary:
+    - next.project.structure
+    - next.project.api
+    - next.project.ship
+objectives:
+  - "통합 프로젝트: 할 일 앱의 핵심 개념을 설명할 수 있다."
+  - 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있다.
+practice:
+  targetCount: 8

@@ -1,13 +1,15 @@
 import { spawn } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 
 // Runs inside the isolated Next.js container. The host mounts:
 //   /app/src  (read-only learner project, Next's src/ directory)
-//   /result   (checks.json in, result.json out)
 // Dependencies live at /opt/next-runtime/node_modules; /app/node_modules is a symlink to them.
+// The host passes checks and a random result marker in env; the runner emits one marker-prefixed
+// stdout line. Learner processes never receive either value (see learnerEnv below).
 
 const APP_DIR = '/app';
-const RESULT_DIR = '/result';
+const RESULT_MARKER = process.env.PROGINONE_RESULT_MARKER;
 const PORT = 3100;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const NEXT_BIN = '/opt/next-runtime/node_modules/.bin/next';
@@ -15,6 +17,17 @@ const CHECK_TIMEOUT_MS = 10_000;
 const START_TIMEOUT_MS = 30_000;
 const LOG_MAX = 50_000;
 const BODY_MAX = 500_000;
+// The runner (root) owns `/result`; learner code (build and server) runs as the image's `node`
+// user so it cannot write the result channel. `/tmp` and `/app/.next` are world-writable tmpfs.
+const LEARNER_UID = 1000;
+const LEARNER_GID = 1000;
+const learnerEnv = {
+  PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
+  NODE_ENV: 'production',
+  HOME: '/tmp',
+  XDG_CACHE_HOME: '/tmp/.cache',
+  NEXT_TELEMETRY_DISABLED: '1',
+};
 
 const log = [];
 const logText = (chunk) => {
@@ -29,7 +42,9 @@ const runProcess = (args) =>
   new Promise((resolve) => {
     const child = spawn(NEXT_BIN, args, {
       cwd: APP_DIR,
-      env: { ...process.env, NODE_ENV: 'production' },
+      env: learnerEnv,
+      uid: LEARNER_UID,
+      gid: LEARNER_GID,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     child.stdout.on('data', logText);
@@ -51,8 +66,10 @@ const waitForServer = async () => {
   return false;
 };
 
-const writeResult = async (value) => {
-  await writeFile(`${RESULT_DIR}/result.json`, JSON.stringify(value));
+/** Synchronous so the line reaches the host before `process.exit`. */
+const writeResult = (value) => {
+  if (!RESULT_MARKER) throw new Error('PROGINONE_RESULT_MARKER is missing');
+  writeSync(1, `${RESULT_MARKER}${JSON.stringify(value)}\n`);
 };
 
 /** Peak memory of the cgroup (cgroup v2 first, then v1). */
@@ -72,13 +89,13 @@ const peakMemory = async () => {
 };
 
 const main = async () => {
-  const checks = JSON.parse(await readFile(`${RESULT_DIR}/checks.json`, 'utf8'));
+  const checks = JSON.parse(process.env.PROGINONE_CHECKS ?? '[]');
   const started = performance.now();
   const buildStarted = performance.now();
   const build = await runProcess(['build']);
   const buildMs = Math.round(performance.now() - buildStarted);
   if (build.code !== 0) {
-    await writeResult({
+    writeResult({
       status: 'build_error',
       buildMs,
       peakMemoryBytes: await peakMemory(),
@@ -90,7 +107,9 @@ const main = async () => {
   const startStarted = performance.now();
   const server = spawn(NEXT_BIN, ['start', '-p', String(PORT)], {
     cwd: APP_DIR,
-    env: { ...process.env, NODE_ENV: 'production' },
+    env: learnerEnv,
+    uid: LEARNER_UID,
+    gid: LEARNER_GID,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   server.stdout.on('data', logText);
@@ -99,7 +118,7 @@ const main = async () => {
   const startMs = Math.round(performance.now() - startStarted);
   if (!ready) {
     server.kill('SIGKILL');
-    await writeResult({
+    writeResult({
       status: 'start_error',
       buildMs,
       startMs,
@@ -142,7 +161,7 @@ const main = async () => {
 
   server.kill('SIGTERM');
   setTimeout(() => server.kill('SIGKILL'), 1_000).unref();
-  await writeResult({
+  writeResult({
     status: 'ok',
     buildMs,
     startMs,
@@ -156,7 +175,7 @@ const main = async () => {
 main()
   .catch(async (error) => {
     try {
-      await writeResult({ status: 'runner_error', error: String(error), log: logString() });
+      writeResult({ status: 'runner_error', error: String(error), log: logString() });
     } catch {
       // The host reports a missing result as a crashed run.
     }

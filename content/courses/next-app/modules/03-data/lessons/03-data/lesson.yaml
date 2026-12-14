@@ -1,0 +1,18 @@
+id: next-app.data.data
+title: 데이터와 캐싱
+summary: Server Component에서 비동기로 데이터를 읽고, 캐시와 재검증을 조절합니다.
+kind: lesson
+importance: standard
+estimatedMinutes:
+  read: 15
+  practice: 25
+concepts:
+  primary:
+    - next.data.async
+    - next.data.cache
+    - next.data.revalidate
+objectives:
+  - 데이터와 캐싱의 핵심 개념을 설명할 수 있다.
+  - 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있다.
+practice:
+  targetCount: 8

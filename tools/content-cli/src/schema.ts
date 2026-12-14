@@ -7,8 +7,8 @@ import { z } from 'zod';
  * common schema; never redefine it. Phase 0 serves modern JavaScript only.
  */
 
-/** Course languages this repository serves. Next.js joins in Phase 4. */
-export const COURSE_LANGUAGES = ['javascript', 'react'] as const;
+/** Course languages this repository serves. */
+export const COURSE_LANGUAGES = ['javascript', 'react', 'next'] as const;
 export type CourseLanguage = (typeof COURSE_LANGUAGES)[number];
 
 /** courses/<course>/course.yaml */

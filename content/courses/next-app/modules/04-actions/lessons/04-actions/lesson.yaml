@@ -1,0 +1,18 @@
+id: next-app.actions.actions
+title: Route Handler와 Server Action
+summary: Route Handler로 API를 만들고, Server Action으로 폼 변경을 서버에서 처리합니다.
+kind: lesson
+importance: standard
+estimatedMinutes:
+  read: 15
+  practice: 25
+concepts:
+  primary:
+    - next.actions.route
+    - next.actions.server-action
+    - next.actions.form
+objectives:
+  - Route Handler와 Server Action의 핵심 개념을 설명할 수 있다.
+  - 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있다.
+practice:
+  targetCount: 8

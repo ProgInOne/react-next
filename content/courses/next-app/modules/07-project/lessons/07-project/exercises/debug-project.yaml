@@ -1,0 +1,57 @@
+id: next-app.project.project.debug-project
+type: fix_bug
+difficulty: 3
+concepts:
+  - id: next.project.structure
+    weight: 1
+tags:
+  - next
+  - project
+  - debugging
+estimatedSeconds: 180
+prompt: 할 일 목록에서 제목 배열을 만드는 `todoTitles`가 빈 문자열만 돌려줘요. 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function todoTitles(todos) {
+            return todos.map(() => "");
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function todoTitles(todos) {
+            return todos.map((todo) => todo.title);
+          }
+  entry: todoTitles
+  checks:
+    - kind: call
+      id: titles
+      description: 제목 배열을 돌려줘야 합니다.
+      args:
+        - - id: "1"
+            title: 첫 할 일
+      expect:
+        equals:
+          - 첫 할 일
+    - kind: call
+      id: empty
+      description: 빈 목록은 빈 배열이에요.
+      visible: false
+      args:
+        - []
+      expect:
+        equals: []
+  bugDescription: "`todoTitles`가 할 일 제목을 돌려주지 않아요."
+hints:
+  - "`todo.title`을 꺼내세요."
+  - 배열을 map으로 바꿔요.
+  - "`todos.map((todo) => todo.title)`을 돌려주세요."
+explanation: 할 일 객체에서 title을 꺼내 배열로 만들어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

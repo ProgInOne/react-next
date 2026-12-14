@@ -1,0 +1,158 @@
+# 웹 개발자 트랙의 Next.js 개념
+
+- id: next.routing.app
+  title: App Router
+  importance: standard
+  summary: App Router는 `src/app` 폴더 구조로 화면 경로를 정해요. 폴더 이름이 URL 경로가 되고 `page.jsx`가
+    그 경로의 화면이에요.
+  misconceptions:
+    - next.mc.app-dir
+- id: next.routing.layouts
+  title: layout
+  importance: standard
+  summary: layout은 여러 page를 감싸는 공통 틀입니다. 상위 layout이 children으로 page를 받아 머리글·바닥글을 유지해요.
+  prerequisites:
+    - next.routing.app
+  misconceptions: []
+- id: next.routing.links
+  title: Link
+  importance: standard
+  summary: Link는 클라이언트에서 화면을 이동해요. 새로고침 없이 경로를 바꾸고 이동한 화면만 갱신해요.
+  prerequisites:
+    - next.routing.layouts
+  misconceptions:
+    - next.mc.link-a
+- id: next.components.server
+  title: Server Component
+  importance: standard
+  summary: Server Component는 서버에서 렌더링되고 브라우저로 JavaScript를 보내지 않아요. 데이터 읽기와 화면 구성을
+    서버에서 해요.
+  misconceptions: []
+- id: next.components.client
+  title: Client Component
+  importance: standard
+  summary: Client Component는 `use client`를 파일 맨 위에 두고 브라우저에서 실행돼요. 상태·이벤트·브라우저
+    API가 필요할 때 써요.
+  prerequisites:
+    - next.components.server
+  misconceptions:
+    - next.mc.all-client
+- id: next.components.props
+  title: 서버→클라이언트 props
+  importance: standard
+  summary: Server Component가 Client Component에 props로 값을 넘길 수 있어요. 함수는 넘길 수 없고 직렬화
+    가능한 값만 넘겨요.
+  prerequisites:
+    - next.components.client
+  misconceptions:
+    - next.mc.props-function
+- id: next.data.async
+  title: 비동기 Server Component
+  importance: standard
+  summary: async Page에서 데이터를 await해 화면을 만들 수 있어요. 서버에서만 실행돼 브라우저로 데이터 접근 코드가 가지 않아요.
+  misconceptions:
+    - next.mc.promise-render
+- id: next.data.cache
+  title: 캐시
+  importance: standard
+  summary: "Next.js는 페이지와 데이터를 캐시할 수 있어요. `cache: 'no-store'`는 항상 새로 읽고, 기본은 캐시를 활용해요."
+  prerequisites:
+    - next.data.async
+  misconceptions:
+    - next.mc.cache-all
+- id: next.data.revalidate
+  title: 재검증
+  importance: standard
+  summary: "`revalidate`는 캐시를 다시 만들 주기를 정해요. 자주 바뀌지 않는 목록은 길게, 실시간 값은 0으로 둬요."
+  prerequisites:
+    - next.data.cache
+  misconceptions: []
+- id: next.actions.route
+  title: Route Handler
+  importance: standard
+  summary: Route Handler는 `app/api/.../route.js`의 GET·POST 같은 함수로 HTTP API를 만들어요.
+    Response나 Response.json을 돌려줘요.
+  misconceptions:
+    - next.mc.route-default
+- id: next.actions.server-action
+  title: Server Action
+  importance: standard
+  summary: Server Action은 `use server`가 붙은 async 함수예요. 폼에서 서버 변경을 직접 호출하고, 브라우저로
+    서버 코드를 보내지 않아요.
+  prerequisites:
+    - next.actions.route
+  misconceptions:
+    - next.mc.action-client
+- id: next.actions.form
+  title: 폼과 action
+  importance: standard
+  summary: Server Component의 form은 `action={serverAction}`으로 서버 함수를 호출해요. 입력값은
+    FormData로 받아요.
+  prerequisites:
+    - next.actions.server-action
+  misconceptions: []
+- id: next.ui.loading
+  title: loading
+  importance: standard
+  summary: loading.jsx는 같은 폴더의 page가 준비되는 동안 먼저 보여 줄 UI예요. Suspense 경계로 감싸져 스트리밍돼요.
+  misconceptions: []
+- id: next.ui.error
+  title: error boundary
+  importance: standard
+  summary: error.jsx는 그 아래에서 난 런타임 오류를 잡아 대체 화면을 보여 줘요. reset으로 다시 시도할 수 있고 Client
+    Component여야 해요.
+  prerequisites:
+    - next.ui.loading
+  misconceptions:
+    - next.mc.error-server
+- id: next.ui.not-found
+  title: not-found
+  importance: standard
+  summary: notFound()를 호출하면 not-found.jsx 화면과 404 상태가 나가요. 없는 글·잘못된 경로를 다뤄요.
+  prerequisites:
+    - next.ui.error
+  misconceptions:
+    - next.mc.notfound-redirect
+- id: next.deploy.metadata
+  title: metadata
+  importance: standard
+  summary: metadata는 페이지 제목·설명을 Next.js가 head에 넣게 해요. 정적 metadata와
+    generateMetadata가 있어요.
+  misconceptions:
+    - next.mc.metadata-client
+- id: next.deploy.env
+  title: 환경 변수
+  importance: standard
+  summary: 서버 환경 변수는 process.env로 읽어요. `NEXT_PUBLIC_`이 붙은 값만 브라우저 코드에 포함돼요.
+  prerequisites:
+    - next.deploy.metadata
+  misconceptions:
+    - next.mc.env-public
+- id: next.deploy.dynamic
+  title: 동적 렌더링
+  importance: standard
+  summary: "`export const dynamic = 'force-dynamic'`은 요청마다 새로 렌더링해요. 실시간 값에 써요."
+  prerequisites:
+    - next.deploy.env
+  misconceptions: []
+- id: next.project.structure
+  title: 프로젝트 구조
+  importance: standard
+  summary: 기능을 `app` 경로와 컴포넌트, 데이터 모듈로 나눠요. 화면·API·데이터의 책임을 분리해요.
+  misconceptions:
+    - next.mc.project-all-client
+- id: next.project.api
+  title: 화면과 API 연결
+  importance: standard
+  summary: 서버 화면은 데이터 모듈을 읽고, 변경은 Server Action이나 Route Handler로 처리해요.
+  prerequisites:
+    - next.project.structure
+  misconceptions: []
+- id: next.project.ship
+  title: 마일스톤 완성
+  importance: standard
+  summary: 작은 검사들을 마일스톤으로 묶어 하나씩 통과시키며 프로젝트를 완성해요.
+  prerequisites:
+    - next.project.api
+  misconceptions:
+    - next.mc.project-no-check

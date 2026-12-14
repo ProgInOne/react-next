@@ -1,0 +1,139 @@
+id: next-app.project.project.project-capstone
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.project.ship
+    weight: 1
+tags:
+  - next
+  - app-router
+  - project
+estimatedSeconds: 300
+prompt: 할 일 앱을 완성하세요. 목록·API·metadata가 모두 동작해야 합니다.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>할 일</h1>
+            );
+          }
+      - path: src/app/api/todos/route.js
+        content: |
+          export function GET() {
+            return Response.json({ todos: [] });
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: >
+          export const metadata = { title: '할 일 앱' };
+
+
+          const todos = [
+            { id: '1', title: '첫 할 일' },
+            { id: '2', title: '둘째 할 일' },
+          ];
+
+
+          export default function Page() {
+            return (
+              <main>
+                <h1>할 일 앱</h1>
+                <ul>{todos.map((todo) => <li key={todo.id}>{todo.title}</li>)}</ul>
+              </main>
+            );
+          }
+      - path: src/app/api/todos/route.js
+        content: |
+          export function GET() {
+            return Response.json({ todos: [{ id: '1', title: '첫 할 일' }] });
+          }
+  checks:
+    - kind: http
+      id: home
+      description: 홈에 할 일 앱과 목록이 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 할 일 앱
+      requirement: 홈에 할 일 앱과 목록이 보여야 합니다.
+    - kind: http
+      id: list
+      description: 첫 할 일이 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 첫 할 일
+      requirement: 첫 할 일이 보여야 합니다.
+    - kind: http
+      id: api
+      description: API가 목록을 돌려줘야 합니다.
+      path: /api/todos
+      method: GET
+      expect:
+        status: 200
+        headers:
+          content-type: application/json
+        body:
+          includes: 첫 할 일
+      requirement: API가 목록을 돌려줘야 합니다.
+    - kind: http
+      id: metadata
+      description: 문서 제목이 할 일 앱이어야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 할 일 앱
+      requirement: 문서 제목이 할 일 앱이어야 합니다.
+  milestones:
+    - id: screen
+      title: 화면에 목록 보여 주기
+      checks:
+        - home
+        - list
+    - id: api
+      title: API로 목록 돌려주기
+      checks:
+        - api
+    - id: ship
+      title: metadata와 배포 준비
+      checks:
+        - metadata
+hints:
+  - 화면과 API가 같은 데이터를 보여 줘야 해요.
+  - page에 metadata를 내보내세요.
+  - API는 Response.json으로 응답하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer
