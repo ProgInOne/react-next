@@ -3,7 +3,12 @@
 # 새 slug를 기록하거나, 의도한 삭제라면 pnpm content:build로 이 파일을 갱신해 커밋하세요.
 concept javascript.modules.esm
 concept javascript.modules.import-export
+concept react.core.components
+concept react.core.lists
+concept react.core.props
+concept react.core.state
 course modern-js
+course react-core
 exercise modern-js.start.es-modules.check-export
 exercise modern-js.start.es-modules.check-require
 exercise modern-js.start.es-modules.fill-import
@@ -11,7 +16,19 @@ exercise modern-js.start.es-modules.impl-format-price
 exercise modern-js.start.es-modules.mcq-export
 exercise modern-js.start.es-modules.predict-destructure
 exercise modern-js.start.es-modules.try-named-export
+exercise react-core.start.components.check-jsx
+exercise react-core.start.components.counter
+exercise react-core.start.components.list-key
+exercise react-core.start.components.props-greeting
+exercise react-core.start.components.toggle
+exercise react-core.start.components.try-greeting
 lesson modern-js.start.es-modules
+lesson react-core.start.components
 misconception javascript.mc.default-import-name
 misconception javascript.mc.require-in-browser
+misconception react.mc.component-call
+misconception react.mc.missing-key
+misconception react.mc.props-mutation
+misconception react.mc.state-direct
 module modern-js.start
+module react-core.start

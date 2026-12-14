@@ -1,0 +1,14 @@
+id: react-core
+title: React 핵심
+summary: 컴포넌트·JSX·props·state로 화면을 나누고, 목록과 이벤트를 다루는 React의 핵심을 익힙니다.
+language: react
+level: basic
+depth: full
+status: published
+objectives:
+  - UI를 컴포넌트로 나누고 JSX로 화면 구조를 표현할 수 있다.
+  - props로 부모에서 자식으로 값을 전달하고, props를 읽기 전용으로 다룰 수 있다.
+  - useState로 상태를 만들고 이벤트에 반응해 화면을 다시 그릴 수 있다.
+  - 배열을 map으로 목록으로 그리고 key를 올바르게 줄 수 있다.
+  - 조건에 따라 다른 화면을 그리는 UI를 만들 수 있다.
+modules: [start]

@@ -74,6 +74,7 @@ export function WebTask({ spec, preview, ...props }: WebTaskProps): ReactNode {
     <CodeWorkspace
       {...props}
       starterFiles={spec.starter.files}
+      entry={spec.entry}
       checks={spec.checks}
       milestones={spec.milestones}
       layout="web"

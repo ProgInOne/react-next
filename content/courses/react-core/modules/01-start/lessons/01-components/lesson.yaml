@@ -1,0 +1,15 @@
+id: react-core.start.components
+title: 컴포넌트와 상태
+summary: JSX로 컴포넌트를 만들고 props와 state로 화면을 바꾸는 방법을 배웁니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 15, practice: 25 }
+concepts:
+  primary: [react.core.components, react.core.props, react.core.state, react.core.lists]
+objectives:
+  - 컴포넌트를 함수로 만들고 JSX를 돌려주게 할 수 있다.
+  - props로 값을 전달하고, props를 직접 바꾸지 않고 읽기만 한다는 것을 설명할 수 있다.
+  - useState의 상태와 setter를 구분하고, 이벤트 처리기에서 setter로 상태를 바꿀 수 있다.
+  - 배열을 map으로 렌더링하고 각 항목에 안정적인 key를 줄 수 있다.
+practice:
+  targetCount: 4

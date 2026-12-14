@@ -29,6 +29,8 @@ export function codeLanguageKey(courseLang: string | null, code: string): string
   switch (courseLang) {
     case 'javascript':
       return 'js';
+    case 'react':
+      return 'jsx';
     case 'css':
       return 'css';
     case 'html':
@@ -41,6 +43,8 @@ export function codeLanguageKey(courseLang: string | null, code: string): string
 const FENCE_KEYS: Readonly<Record<string, string>> = {
   js: 'js',
   javascript: 'js',
+  jsx: 'jsx',
+  tsx: 'tsx',
   html: 'html',
   css: 'css',
 };
@@ -88,7 +92,7 @@ export const REACT_NEXT_WEB_LANGUAGE: WebLanguageKit = {
   codeLanguage: {
     keyOf: codeLanguageKey,
     fenceKey,
-    courseLabels: { html: 'HTML', css: 'CSS', javascript: 'JavaScript' },
+    courseLabels: { html: 'HTML', css: 'CSS', javascript: 'JavaScript', react: 'React' },
   },
   texts: {
     // The workbench theme also covers the console (D-024).

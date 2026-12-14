@@ -1,0 +1,77 @@
+id: react-core.start.components.props-greeting
+type: web_task
+difficulty: 1
+concepts:
+  - { id: react.core.components, weight: 0.5 }
+  - { id: react.core.props, weight: 1 }
+tags: [react, props, component]
+estimatedSeconds: 180
+prompt: |
+  `Greeting`이 props `name`을 받아 `<h1>반가워요, 루나!</h1>`을 보여 주도록 완성하세요. `App`에서 `name` prop을 넘기세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Greeting() {
+            return <h1>반가워요</h1>;
+          }
+
+          export default function App() {
+            return <Greeting />;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Greeting({ name }) {
+            return <h1>반가워요, {name}!</h1>;
+          }
+
+          export default function App() {
+            return <Greeting name="루나" />;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: greeting
+      description: >-
+        제목이 `반가워요, 루나!`여야 합니다.
+      selector: h1
+      expect:
+        text:
+          equals: 반가워요, 루나!
+    - kind: dom
+      id: heading-count
+      description: >-
+        제목은 하나여야 합니다.
+      selector: h1
+      expect:
+        count: 1
+hints:
+  - >-
+    `Greeting`의 매개변수에서 props를 구조 분해로 받아 보세요.
+  - >-
+    `{name}`을 제목 글자 사이에 넣어요.
+  - >-
+    `App`에서 `<Greeting name="루나" />`처럼 값을 넘겨요.
+explanation: |
+  `Greeting`은 `{ name }`으로 prop을 받고, `App`은 `name="루나"`를 넘겨요. props는 읽기 전용이라 자식에서 바꾸지 않고 화면에 넣기만 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

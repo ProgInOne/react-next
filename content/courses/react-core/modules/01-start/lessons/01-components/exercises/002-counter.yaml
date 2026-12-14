@@ -1,0 +1,96 @@
+id: react-core.start.components.counter
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.core.state, weight: 1 }
+  - { id: react.core.components, weight: 0.5 }
+tags: [react, state, event, useState]
+estimatedSeconds: 240
+prompt: |
+  `+1` 버튼을 누르면 `count`가 1씩 늘어나도록 완성하세요. 처음에는 `count: 0`이 보이고, 버튼을 누른 뒤에는 `count: 1`이 보여야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [count, setCount] = useState(0);
+            return (
+              <main>
+                <p>count: {count}</p>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [count, setCount] = useState(0);
+            return (
+              <main>
+                <p>count: {count}</p>
+                <button type="button" onClick={() => setCount(count + 1)}>+1</button>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: initial-count
+      description: >-
+        처음에 `count: 0`이 보여야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: 'count: 0'
+    - kind: dom
+      id: plus-button
+      description: >-
+        `+1` 버튼이 있어야 합니다.
+      selector: button
+      expect:
+        text:
+          equals: '+1'
+    - kind: event
+      id: increments
+      description: >-
+        버튼을 누르면 `count: 1`이 되어야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          text:
+            equals: 'count: 1'
+hints:
+  - >-
+    `setCount`가 state를 바꾸는 setter예요.
+  - >-
+    버튼의 `onClick`에서 `setCount(count + 1)`을 불러요.
+  - >-
+    `<button onClick={() => setCount(count + 1)}>+1</button>`을 추가하세요.
+explanation: |
+  버튼의 `onClick`이 `setCount(count + 1)`을 부르면 React가 `count`의 변경을 알고 다시 렌더링해요. `count = count + 1`처럼 직접 바꾸면 React가 알지 못해 화면이 그대로예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

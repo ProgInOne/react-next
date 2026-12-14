@@ -1,0 +1,4 @@
+id: react-core.start
+title: React 시작하기
+summary: 첫 컴포넌트를 만들고 props·state·목록·조건부 렌더링을 직접 연습합니다.
+lessons: [components]

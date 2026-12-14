@@ -52,8 +52,10 @@ export type CodeAnswer = z.infer<typeof codeAnswerSchema>;
 
 export function languageOf(path: string): RunFile['language'] | null {
   if (/\.m?js$/i.test(path)) return 'js';
-  if (/\.html?$/i.test(path)) return 'html';
+  if (/\.jsx$/i.test(path)) return 'jsx';
+  if (/\.tsx$/i.test(path)) return 'tsx';
   if (/\.css$/i.test(path)) return 'css';
+  if (/\.html?$/i.test(path)) return 'html';
   return null;
 }
 
@@ -83,7 +85,7 @@ export function toRunFiles(
 }
 
 export interface PlanInput {
-  mode: 'js-console' | 'dom';
+  mode: 'js-console' | 'dom' | 'react';
   files: RunFile[];
   entry: string;
   checks: readonly Check[];
@@ -122,7 +124,7 @@ export function buildCheckRunPlan(input: PlanInput): RunPlan {
     },
     checks: compiled.bundle,
   };
-  if (input.mode === 'dom' && defaultViewport !== undefined) {
+  if ((input.mode === 'dom' || input.mode === 'react') && defaultViewport !== undefined) {
     plan.viewport = { width: defaultViewport, height: VIEWPORT_HEIGHT };
   }
   if (compiled.stdin !== undefined) plan.stdin = compiled.stdin;
