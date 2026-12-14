@@ -1,0 +1,32 @@
+id: modern-js.start.es-modules.mcq-default
+type: mcq_single
+difficulty: 2
+concepts:
+  - { id: javascript.modules.import-export, weight: 1 }
+tags: [modules, default-export]
+estimatedSeconds: 45
+prompt: |
+  `export default function makePrice() { ... }`에 대한 설명으로 맞는 것을 고르세요.
+spec:
+  options:
+    - id: a
+      text: '모듈마다 하나만 둘 수 있고, 가져올 때 중괄호 없이 이름을 붙인다'
+    - id: b
+      text: '여러 개를 둘 수 있고, 가져올 때 반드시 중괄호를 쓴다'
+    - id: c
+      text: '가져오는 쪽 이름이 export한 이름과 항상 같아야 한다'
+  correct: a
+hints:
+  - >-
+    default export는 모듈의 "대표 값" 하나예요.
+  - >-
+    `import 내이름 from './파일.js'`처럼 중괄호 없이 가져와요.
+  - >-
+    가져오는 이름은 내 파일에서 정하는 지역 이름이에요.
+explanation: |
+  default export는 모듈마다 하나이고, `import 내이름 from './파일.js'`로 가져와요. 내이름은 내 파일에서 정하는 지역 이름이라 export한 이름과 달라도 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

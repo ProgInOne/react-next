@@ -1,0 +1,112 @@
+<Section kind="objectives">
+- 배열을 `map`으로 JSX 목록으로 바꿀 수 있어요.
+- 각 항목에 안정적인 `key`를 줄 수 있어요.
+- 객체 배열을 `name` 같은 표시 값으로 렌더링할 수 있어요.
+- `filter`와 `map`을 조합해 원하는 목록을 만들 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+목록은 데이터 배열을 화면 항목으로 바꾸는 일이에요. React에서는 `map`으로 각 항목을 JSX로 바꾸고, 각 항목에 **key**를 주어 React가 항목을 구분하게 해요. key가 있으면 항목 순서가 바뀌거나 일부가 바뀌어도 React가 올바른 DOM만 갱신해요.
+
+이 단원에서는 <ConceptLink to="react.lists.map">map 렌더링</ConceptLink>과 <ConceptLink to="react.lists.keys">key</ConceptLink>를 배워요.
+</Section>
+
+<Section kind="principle">
+### map으로 목록 만들기
+
+```jsx
+const fruits = ['사과', '바나나'];
+return (
+  <ul>
+    {fruits.map((fruit) => <li key={fruit}>{fruit}</li>)}
+  </ul>
+);
+```
+
+`map`은 각 항목을 JSX로 바꾼 배열을 돌려줘요. JSX는 배열을 받으면 항목을 차례로 렌더링해요.
+
+### 객체 배열은 표시 값을 꺼낸다
+
+```jsx
+const fruits = [{ id: 'apple', name: '사과' }];
+return <li key={fruit.id}>{fruit.name}</li>;
+```
+
+객체를 JSX 자식으로 그대로 넣으면 오류가 나요. `fruit.name`처럼 화면에 보여 줄 값을 꺼내요.
+
+### key는 데이터의 안정적인 id
+
+```jsx
+{fruits.map((fruit) => <li key={fruit.id}>{fruit.name}</li>)}
+```
+
+key는 형제 항목 사이에서 고유하고, 항목이 다시 정렬되어도 같은 항목에 같은 key가 붙어야 해요. 배열 index는 항목이 추가·삭제·정렬되면 바뀌므로 마지막 수단으로만 써요.
+</Section>
+
+<Section kind="examples">
+`filter`로 원하는 항목만 고른 뒤 `map`으로 그려요.
+
+```jsx
+function FruitList({ fruits }) {
+  return (
+    <ul>
+      {fruits
+        .filter((fruit) => fruit.stock > 0)
+        .map((fruit) => (
+          <li key={fruit.id}>{fruit.name}</li>
+        ))}
+    </ul>
+  );
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. `filter`가 재고가 있는 과일만 남겨요.
+2. `map`이 각 과일을 `<li>`로 바꿔요.
+3. `key={fruit.id}`가 항목을 구분해요.
+4. React는 key를 보고 바뀐 항목만 갱신해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="react.mc.object-as-child">
+<Wrong>`<li key={fruit.id}>{fruit}</li>`처럼 객체를 그대로 넣는다.</Wrong>
+<Actual>React는 객체를 화면 자식으로 렌더링할 수 없어 오류가 나요.</Actual>
+<Right>`{fruit.name}`처럼 표시할 값을 꺼내요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.index-key">
+<Wrong>항목이 정렬되거나 삭제되어도 `key={index}`를 안정적인 key로 쓴다.</Wrong>
+<Actual>index가 바뀌면 React가 다른 항목에 상태를 연결할 수 있어요.</Actual>
+<Right>데이터의 `id`처럼 항목에 고유하고 안정적인 값을 key로 써요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+목록이 커지면 `key`가 성능과 상태 보존에 중요해요. 서버 데이터에는 보통 고유 id가 있으니 그것을 써요. 정렬·필터를 해도 key는 데이터에서 나와야 하며, 화면 순서와 무관하게 안정적이어야 해요.
+</Section>
+
+<Section kind="check">
+key의 역할을 확인해 보세요.
+
+<InlineExercise ref="react-core.lists.render.check-key" />
+</Section>
+
+<Section kind="practice">
+목록 항목에 안정적인 key를 주는 연습을 해 보세요.
+
+<TryIt ref="react-core.lists.render.try-list" />
+</Section>
+
+<Section kind="summary">
+- 배열은 `map`으로 JSX 목록으로 바꿔요.
+- 객체 배열은 `item.name`처럼 표시 값을 꺼내요.
+- 각 항목에 데이터의 안정적인 `id`를 key로 줘요.
+- `filter`와 `map`을 조합해 원하는 목록을 만들어요.
+</Section>
+
+<Section kind="next">
+다음에는 클릭·입력 같은 이벤트와 폼 입력을 state로 다루는 방법을 배워요.
+</Section>

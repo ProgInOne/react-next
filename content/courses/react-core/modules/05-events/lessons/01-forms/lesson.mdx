@@ -1,0 +1,118 @@
+<Section kind="objectives">
+- 이벤트 처리기를 함수 참조로 넘기고, 이벤트 객체에서 값을 읽을 수 있어요.
+- input의 `value`와 `onChange`를 state에 연결한 controlled input을 만들 수 있어요.
+- 폼 제출에서 `event.preventDefault()`로 기본 동작을 막을 수 있어요.
+- 입력 검증과 버튼 비활성화를 state로 표현할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+사용자는 버튼을 누르고 글자를 입력해요. React에서는 이벤트 처리기를 JSX 속성으로 연결하고, 입력값은 state에 두어 화면과 데이터를 함께 관리해요. 이렇게 `value`와 `onChange`를 state에 연결한 input을 **controlled input**이라고 해요.
+
+이 단원에서는 <ConceptLink to="react.events.handlers">이벤트 처리기</ConceptLink>와 <ConceptLink to="react.forms.controlled">controlled input</ConceptLink>을 배워요.
+</Section>
+
+<Section kind="principle">
+### 처리기는 함수 참조로 넘긴다
+
+```jsx
+<button onClick={handleClick}>눌러요</button>
+```
+
+`onClick={handleClick}`은 클릭할 때 React가 함수를 불러요. `onClick={handleClick()}`은 렌더링 중에 바로 불러 결과를 넘기므로 의도와 달라요. 이벤트 객체는 첫 인수로 와요.
+
+```jsx
+function handleChange(event) {
+  setName(event.target.value);
+}
+```
+
+### controlled input
+
+```jsx
+<input value={name} onChange={handleChange} />
+```
+
+`value`는 state에서 오고, 입력이 바뀌면 `onChange`가 state를 바꿔요. React가 state를 다시 렌더링해 input 값이 화면과 일치해요. `value`나 `onChange`가 없으면 React가 경고하고 입력을 React 밖에서 관리해요.
+
+### 폼 제출
+
+```jsx
+function handleSubmit(event) {
+  event.preventDefault();
+  console.log(name);
+}
+
+<form onSubmit={handleSubmit}>
+  <input value={name} onChange={handleChange} />
+  <button type="submit">보내기</button>
+</form>
+```
+
+폼 제출은 기본적으로 페이지를 새로 고쳐요. `preventDefault()`로 막고 state나 API로 처리해요.
+</Section>
+
+<Section kind="examples">
+controlled input과 제출을 함께 쓴 예제예요.
+
+```jsx
+function NameForm() {
+  const [name, setName] = useState('');
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); console.log(name); }}>
+      <input value={name} onChange={(event) => setName(event.target.value)} />
+      <button type="submit">보내기</button>
+    </form>
+  );
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. input의 `value`가 `name` state와 연결돼 있어요.
+2. 글자를 입력하면 `onChange`가 `event.target.value`를 setter에 넘겨요.
+3. 폼을 제출하면 `onSubmit`이 실행되고, `preventDefault()`가 페이지 새로 고침을 막아요.
+4. state `name`을 콘솔이나 API로 처리해요.
+</Section>
+
+<Section kind="pitfalls">
+<Pitfall misconception="react.mc.handler-called">
+<Wrong>`<button onClick={handleClick()}>`처럼 처리기를 바로 호출한다.</Wrong>
+<Actual>렌더링 중에 `handleClick()`이 실행되고, 클릭에는 그 결과가 연결돼요.</Actual>
+<Right>`<button onClick={handleClick}>`처럼 함수 참조를 넘겨요.</Right>
+</Pitfall>
+
+<Pitfall misconception="react.mc.input-uncontrolled">
+<Wrong>`<input onChange={handleChange} />`처럼 value 없이 입력을 state와 연결한다고 생각한다.</Wrong>
+<Actual>값이 state에서 오지 않아 화면과 state가 어긋날 수 있어요.</Actual>
+<Right>`<input value={name} onChange={handleChange} />`처럼 value와 onChange를 함께 줘요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+입력 검증은 state에서 파생해요. 예를 들어 `disabled={name.trim() === ''}`처럼 값으로 버튼 상태를 정하고, 제출할 때 한 번 더 확인해요. 여러 입력은 객체 state로 묶고 `{...form, name: value}`처럼 새 객체로 갱신해요.
+</Section>
+
+<Section kind="check">
+controlled input의 조건을 확인해 보세요.
+
+<InlineExercise ref="react-core.events.forms.check-controlled" />
+</Section>
+
+<Section kind="practice">
+이름 입력을 state에 연결해 보세요.
+
+<TryIt ref="react-core.events.forms.try-input" />
+</Section>
+
+<Section kind="summary">
+- 이벤트 처리기는 `onClick={handleClick}`처럼 함수 참조로 넘겨요.
+- input은 `value`와 `onChange`를 state에 연결한 controlled input으로 만들어요.
+- 폼 제출은 `event.preventDefault()`로 기본 동작을 막아요.
+- 입력 검증과 버튼 비활성화는 state에서 파생해요.
+</Section>
+
+<Section kind="next">
+다음에는 `useEffect`로 렌더링 뒤에 할 일과 데이터 불러오기를 다뤄요.
+</Section>

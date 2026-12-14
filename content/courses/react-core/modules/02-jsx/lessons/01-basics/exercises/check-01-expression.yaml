@@ -1,0 +1,33 @@
+id: react-core.jsx.basics.check-expression
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: react.jsx.expressions, weight: 1 }
+tags: [jsx, expression]
+estimatedSeconds: 45
+prompt: |
+  JSX에서 JavaScript 식을 넣는 표기로 맞는 것은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '중괄호 `{ }`로 감싼다'
+    - id: b
+      text: '소괄호 `( )`로 감싼다'
+    - id: c
+      text: '달러 기호 `${ }`를 쓴다'
+  correct: a
+hints:
+  - >-
+    JSX는 JavaScript 식을 중괄호로 감싸요.
+  - >-
+    템플릿 문자열의 `${ }`와는 달라요.
+  - >-
+    `{name}`처럼 중괄호를 써요.
+explanation: |
+  JSX에서는 `{ }` 안에 JavaScript 식을 넣어요. `${ }`는 템플릿 문자열에서 쓰는 표기예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

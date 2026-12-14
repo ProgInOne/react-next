@@ -1,0 +1,77 @@
+id: react-core.events.forms.try-input
+type: web_task
+difficulty: 1
+usage: try
+concepts:
+  - { id: react.forms.controlled, weight: 1 }
+tags: [react, form, controlled, write-code]
+estimatedSeconds: 200
+prompt: |
+  이름 입력을 controlled input으로 만드세요. 입력한 값이 input에 그대로 보여야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [name, setName] = useState('');
+            return <main><input value="" /><p>{name}</p></main>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [name, setName] = useState('');
+            return (
+              <main>
+                <input value={name} onChange={(event) => setName(event.target.value)} />
+                <p>{name}</p>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: event
+      id: types
+      description: >-
+        입력한 값이 input에 보여야 합니다.
+      steps:
+        - action: type
+          selector: input
+          value: 루나
+      expect:
+        - selector: p
+          text:
+            equals: 루나
+hints:
+  - >-
+    input의 `value`를 state에 연결해요.
+  - >-
+    `onChange`에서 `event.target.value`를 setter에 넘겨요.
+  - >-
+    `value={name}`과 `onChange={(event) => setName(event.target.value)}`
+explanation: |
+  `value`와 `onChange`를 state에 연결하면 입력값과 state가 함께 갱신돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,15 @@
+id: react-core.effects.data
+title: useEffect와 데이터 불러오기
+summary: useEffect의 실행 시점과 의존성 배열, 비동기 데이터의 로딩·성공·오류 상태를 익힙니다.
+kind: lesson
+importance: standard
+estimatedMinutes: { read: 12, practice: 20 }
+concepts:
+  primary: [react.effects.useeffect, react.effects.async-data]
+objectives:
+  - useEffect가 렌더링 뒤에 실행된다는 것을 설명할 수 있다.
+  - 의존성 배열로 effect를 다시 실행할 조건을 정할 수 있다.
+  - effect 안에서 데이터를 불러와 state에 저장할 수 있다.
+  - 로딩·성공·오류 상태를 나누어 화면에 보여 줄 수 있다.
+practice:
+  targetCount: 10

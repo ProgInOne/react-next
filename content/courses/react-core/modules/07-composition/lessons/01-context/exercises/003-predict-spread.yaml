@@ -1,0 +1,29 @@
+id: react-core.composition.context.predict-spread
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: react.composition.children, weight: 1 }
+tags: [react, composition, spread, predict]
+estimatedSeconds: 60
+prompt: |
+  객체를 합쳐 새 값을 만드는 프로그램이에요. 콘솔에 무엇이 출력되나요?
+spec:
+  code: |
+    const base = { color: 'light' };
+    const next = { ...base, color: 'dark' };
+    console.log(base.color, next.color);
+  answerKind: console
+hints:
+  - >-
+    전개 구문은 기존 속성을 복사해 새 객체를 만들어요.
+  - >-
+    같은 이름이 뒤에 오면 뒤 값이 이겨요.
+  - >-
+    base는 그대로 light, next는 dark예요.
+explanation: |
+  `{ ...base, color: 'dark' }`는 base의 속성을 복사한 새 객체를 만들고 color를 dark로 덮어써요. base는 바뀌지 않아 `light dark`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

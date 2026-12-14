@@ -1,12 +1,118 @@
 {
   "v": 1,
   "entries": {
+    "modern-js.async.promises.predict-await-order": {
+      "inputHash": "d753851af20e933c4823f7ee5d2e556b4695718af3a32499cbdecd3baee6d697",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    },
+    "modern-js.async.promises.predict-order": {
+      "inputHash": "065aad3fd4621bee2041059413b3921a363aeed9f877319d6ffb7dde8e55d68a",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "A",
+          "C",
+          "B"
+        ]
+      }
+    },
     "modern-js.start.es-modules.predict-destructure": {
       "inputHash": "45795437d2db2f033f210a5efe4967cd0217283907ac4adb6214f5d788287d9f",
       "expected": {
         "kind": "console",
         "lines": [
           "4500원"
+        ]
+      }
+    },
+    "modern-js.tools.fetch-tools.predict-mock": {
+      "inputHash": "ba559d5aab6812b57975d1ef72c21a1e8c4e53273cc35fc2e3b476595cc89d56",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "true 코코"
+        ]
+      }
+    },
+    "modern-js.tools.fetch-tools.predict-vite": {
+      "inputHash": "538107b2b20f65b4cd072f5c5b08fdeffdaed8c9d24a8044108d5bf117600d49",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "dev server development"
+        ]
+      }
+    },
+    "react-core.composition.context.predict-spread": {
+      "inputHash": "8cfc2e9864594b289c6f6ca9c17fdde0bbc839bd0ddaeb5881668b2648852884",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "light dark"
+        ]
+      }
+    },
+    "react-core.data.props-state.predict-props": {
+      "inputHash": "6cf37ee2b2553c3251224eb2f476762323df5de0b083fcd9b9e99f2e55ab6b6c",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "제목 없음 안내"
+        ]
+      }
+    },
+    "react-core.effects.data.predict-order": {
+      "inputHash": "d5f4428935fa3952d07ed45c1fd56789e48479c1c82ff7dbe7cfac729f47c499",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "render",
+          "after",
+          "effect"
+        ]
+      }
+    },
+    "react-core.events.forms.predict-input": {
+      "inputHash": "d3f4f2d9c1b1ce3b22bdfd04fb16dd8b5294da684ed7897894de28c05e327b46",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "코 코코"
+        ]
+      }
+    },
+    "react-core.jsx.basics.predict-conditional": {
+      "inputHash": "a73df9afbdbe811a8cdfcc36d6ac77403e5e2a5cbc6668335e5a6e28a02d996d",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "로그인하세요"
+        ]
+      }
+    },
+    "react-core.lists.render.predict-map": {
+      "inputHash": "fdecf03325509e6c6c1b5397203706f926a0e4d859c74de96e122168c892a801",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "사과 / 바나나"
+        ]
+      }
+    },
+    "react-core.start.components.predict-list-map": {
+      "inputHash": "1d61e791265860ba181f19d101d908d5b57446141d23f7f3dd4eb9a89a97fb53",
+      "expected": {
+        "kind": "console",
+        "lines": [
+          "apple:사과, banana:바나나"
         ]
       }
     }

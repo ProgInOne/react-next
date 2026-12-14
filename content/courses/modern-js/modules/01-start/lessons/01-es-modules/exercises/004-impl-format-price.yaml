@@ -26,13 +26,15 @@ spec:
   checks:
     - kind: call
       id: thousands
-      description: 2500을 넣으면 2,500원을 돌려줍니다.
+      description: >-
+        2500을 넣으면 2,500원을 돌려줍니다.
       args: [2500]
       expect: { equals: "2,500원" }
     - kind: call
       id: zero
       visible: false
-      description: 0을 넣으면 0원을 돌려줍니다.
+      description: >-
+        0을 넣으면 0원을 돌려줍니다.
       args: [0]
       expect: { equals: "0원" }
 hints:

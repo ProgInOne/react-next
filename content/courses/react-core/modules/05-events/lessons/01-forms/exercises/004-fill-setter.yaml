@@ -1,0 +1,29 @@
+id: react-core.events.forms.fill-setter
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: react.forms.controlled, weight: 1 }
+tags: [react, form, setter]
+estimatedSeconds: 60
+prompt: |
+  input의 입력값을 `name` state에 저장하는 코드의 빈칸을 채우세요.
+spec:
+  mode: text
+  template: 'onChange={(event) => {{blank:b1}}(event.target.value)}'
+  blanks:
+    - id: b1
+      accept: [setName]
+hints:
+  - >-
+    `useState`가 돌려준 두 번째 값이 setter예요.
+  - >-
+    `name` state의 setter 이름은 `setName`이에요.
+  - >-
+    `setName(event.target.value)`로 저장해요.
+explanation: |
+  `setName(event.target.value)`가 input의 현재 값을 state에 저장해요. React가 state 변경을 보고 input의 value를 다시 맞춰요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

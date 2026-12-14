@@ -1,0 +1,4 @@
+id: react-core.jsx
+title: JSX
+summary: JSX 식과 속성으로 화면 구조를 표현하고, 조건에 따라 다른 내용을 그립니다.
+lessons: [basics]

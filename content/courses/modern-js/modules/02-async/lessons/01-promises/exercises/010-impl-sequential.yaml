@@ -1,0 +1,57 @@
+id: modern-js.async.promises.impl-sequential
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: javascript.async.promise, weight: 1 }
+tags: [promise, async, apply]
+estimatedSeconds: 240
+prompt: |
+  `sumAfterDelays(values)`를 완성하세요. 배열의 각 값을 `await Promise.resolve(value)`로 하나씩 기다리며 더한 합계를 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          async function sumAfterDelays(values) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          async function sumAfterDelays(values) {
+            let total = 0;
+            for (const value of values) {
+              total += await Promise.resolve(value);
+            }
+            return total;
+          }
+  entry: sumAfterDelays
+  checks:
+    - kind: call
+      id: sums
+      description: >-
+        sumAfterDelays([1, 2, 3])은 6을 돌려줍니다.
+      args: [[1, 2, 3]]
+      expect: { equals: 6 }
+    - kind: call
+      id: empty
+      visible: false
+      description: >-
+        빈 배열은 0입니다.
+      args: [[]]
+      expect: { equals: 0 }
+hints:
+  - >-
+    for...of로 값을 하나씩 꺼내요.
+  - >-
+    각 값을 await로 기다린 뒤 total에 더해요.
+  - >-
+    `total += await Promise.resolve(value);`를 반복하세요.
+explanation: |
+  `for...of`로 값을 순서대로 꺼내고 `await Promise.resolve(value)`로 기다린 뒤 더해요. async 함수는 마지막 `return total`을 Promise의 성공 값으로 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

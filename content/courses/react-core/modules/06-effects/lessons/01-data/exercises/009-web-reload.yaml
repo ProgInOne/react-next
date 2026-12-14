@@ -1,0 +1,102 @@
+id: react-core.effects.data.web-reload
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.effects.useeffect, weight: 1 }
+tags: [react, effect, dependencies]
+estimatedSeconds: 280
+prompt: |
+  `id` prop이 바뀔 때마다 effect가 다시 실행되어 이름이 바뀌도록 완성하세요. 처음에는 `코코`, `바꾸기`를 누르면 `루나`가 보여야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useEffect, useState } from 'react';
+
+          function Profile({ id }) {
+            const [name, setName] = useState('불러오는 중');
+            useEffect(() => {
+              setName(id === 'a' ? '코코' : '루나');
+            }, []);
+            return <p>{name}</p>;
+          }
+
+          export default function App() {
+            const [id, setId] = useState('a');
+            return (
+              <main>
+                <Profile id={id} />
+                <button type="button" onClick={() => setId('b')}>바꾸기</button>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useEffect, useState } from 'react';
+
+          function Profile({ id }) {
+            const [name, setName] = useState('불러오는 중');
+            useEffect(() => {
+              setName(id === 'a' ? '코코' : '루나');
+            }, [id]);
+            return <p>{name}</p>;
+          }
+
+          export default function App() {
+            const [id, setId] = useState('a');
+            return (
+              <main>
+                <Profile id={id} />
+                <button type="button" onClick={() => setId('b')}>바꾸기</button>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: initial
+      description: 처음에는 코코가 보여야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: 코코
+    - kind: event
+      id: reloads
+      description: id가 바뀌면 루나가 보여야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          text:
+            equals: 루나
+hints:
+  - >-
+    effect가 읽는 `id`를 의존성 배열에 넣어요.
+  - >-
+    `[id]`로 바꾸면 id가 바뀔 때 effect가 다시 실행돼요.
+  - >-
+    `useEffect(..., [id])`로 고치세요.
+explanation: |
+  effect가 `id`를 읽으므로 의존성 배열에 `id`를 넣어야 해요. id가 바뀌면 effect가 다시 실행되어 새 이름을 state에 저장해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { LESSON_ID, newLessonSet, resetLessonProgress } from './practice-api.ts';
+import { LESSON_ID, newExtraSet, resetLessonProgress } from './practice-api.ts';
 
 test('@visual lesson reading screen', async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -13,9 +13,8 @@ test('@visual lesson reading screen', async ({ page, request }) => {
 
 test('@visual practice item screen', async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const setId = await newLessonSet(page, request);
-  await page.goto(`/learn/${LESSON_ID}?mode=practice&set=${setId}&i=1`);
-  await expect(page.getByRole('heading', { name: '문제 1 / 4' })).toBeVisible();
+  const setId = await newExtraSet(page, request, ['modern-js.start.es-modules.mcq-export']);
+  await page.goto(`/review/session/${setId}`);
   await expect(page.getByText("import makePrice from './price.js';")).toBeVisible();
   await expect(page).toHaveScreenshot('practice-item.png', { animations: 'disabled' });
 });
@@ -30,9 +29,8 @@ test('@visual React lesson reading screen', async ({ page, request }) => {
 
 test('@visual React practice item screen', async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const setId = await newLessonSet(page, request, 'react-core.start.components');
-  await page.goto(`/learn/react-core.start.components?mode=practice&set=${setId}&i=1`);
-  await expect(page.getByRole('heading', { name: '문제 1 / 4' })).toBeVisible();
+  const setId = await newExtraSet(page, request, ['react-core.start.components.props-greeting']);
+  await page.goto(`/review/session/${setId}`);
   await expect(page.getByRole('button', { name: 'src/App.jsx' })).toBeVisible();
   await expect(page).toHaveScreenshot('react-practice-item.png', { animations: 'disabled' });
 });

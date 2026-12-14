@@ -1,0 +1,95 @@
+id: react-core.lists.render.buggy-object
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.lists.map, weight: 1 }
+tags: [react, list, debugging, object]
+estimatedSeconds: 240
+prompt: |
+  목록을 그리려는데 화면이 비어 있고 오류가 나요. 객체 배열에서 이름을 꺼내 `<li>`로 보여 주도록 고치세요.
+spec:
+  focus: react
+  debugging: true
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <ul>
+                  {fruits.map((fruit) => (
+                    <li key={fruit.id}>{fruit}</li>
+                  ))}
+                </ul>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <ul>
+                  {fruits.map((fruit) => (
+                    <li key={fruit.id}>{fruit.name}</li>
+                  ))}
+                </ul>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: item-count
+      description: >-
+        목록 항목이 두 개여야 합니다.
+      selector: ul li
+      expect:
+        count: 2
+    - kind: dom
+      id: first-item
+      description: >-
+        첫 항목은 사과여야 합니다.
+      selector: ul li
+      expect:
+        text:
+          equals: 사과
+hints:
+  - >-
+    React는 객체를 화면 자식으로 렌더링할 수 없어요.
+  - >-
+    화면에 보여 줄 값은 `fruit.name`이에요.
+  - >-
+    `{fruit}`을 `{fruit.name}`으로 고치세요.
+explanation: |
+  객체를 그대로 넣으면 "Objects are not valid as a React child" 오류가 나요. `fruit.name`처럼 표시할 값을 꺼내야 목록이 렌더링돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

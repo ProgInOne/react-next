@@ -1,0 +1,32 @@
+id: modern-js.async.promises.mcq-state
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: javascript.async.promise, weight: 1 }
+tags: [promise, state]
+estimatedSeconds: 45
+prompt: |
+  `Promise.resolve(42)`가 나타내는 상태로 맞는 것은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '이미 성공(fulfilled)했고 값은 42다'
+    - id: b
+      text: '영원히 대기(pending)한다'
+    - id: c
+      text: '실패(rejected)했고 이유는 42다'
+  correct: a
+hints:
+  - >-
+    Promise.resolve는 어떤 Promise를 만드나요?
+  - >-
+    resolve는 성공 값을 정해요.
+  - >-
+    Promise.resolve(42)는 42로 fulfilled된 Promise예요.
+explanation: |
+  `Promise.resolve(42)`는 성공 값이 42인 fulfilled Promise를 만들어요. 값은 `then` 콜백이나 `await`로 꺼내요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

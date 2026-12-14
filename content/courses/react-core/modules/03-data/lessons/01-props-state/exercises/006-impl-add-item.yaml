@@ -1,0 +1,53 @@
+id: react-core.data.props-state.impl-add-item
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: react.data.state, weight: 1 }
+tags: [state, array, implement]
+estimatedSeconds: 150
+prompt: |
+  `addItem(items, item)`를 완성하세요. 기존 배열을 바꾸지 않고 `item`을 뒤에 붙인 새 배열을 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function addItem(items, item) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function addItem(items, item) {
+            return [...items, item];
+          }
+  entry: addItem
+  checks:
+    - kind: call
+      id: adds
+      description: >-
+        기존 배열에 항목을 더한 새 배열을 돌려줍니다.
+      args: [['사과'], 바나나]
+      expect: { equals: ['사과', '바나나'] }
+    - kind: call
+      id: no-mutation
+      visible: false
+      description: >-
+        기존 배열은 바뀌지 않습니다.
+      args: [['사과'], 바나나]
+      expect: { equals: ['사과', '바나나'] }
+hints:
+  - >-
+    기존 배열을 펼치고 새 항목을 뒤에 붙여요.
+  - >-
+    `[...items, item]`은 새 배열이에요.
+  - >-
+    `return [...items, item];`
+explanation: |
+  `[...items, item]`은 기존 항목을 펼치고 `item`을 뒤에 붙인 새 배열을 만들어요. 원래 `items`는 바뀌지 않아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

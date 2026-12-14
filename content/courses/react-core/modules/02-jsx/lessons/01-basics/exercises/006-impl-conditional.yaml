@@ -1,0 +1,52 @@
+id: react-core.jsx.basics.impl-conditional
+type: implement_function
+difficulty: 2
+concepts:
+  - { id: react.jsx.attributes, weight: 1 }
+tags: [jsx, conditional, implement]
+estimatedSeconds: 150
+prompt: |
+  `statusText(isLoggedIn, name)`를 완성하세요. 로그인했으면 `반가워요, {name}!`, 아니면 `로그인하세요`를 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function statusText(isLoggedIn, name) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function statusText(isLoggedIn, name) {
+            return isLoggedIn ? `반가워요, ${name}!` : '로그인하세요';
+          }
+  entry: statusText
+  checks:
+    - kind: call
+      id: logged-in
+      description: >-
+        로그인했으면 이름이 들어간 인사말입니다.
+      args: [true, 코코]
+      expect: { equals: '반가워요, 코코!' }
+    - kind: call
+      id: logged-out
+      description: >-
+        로그인하지 않았으면 로그인 안내입니다.
+      args: [false, 코코]
+      expect: { equals: 로그인하세요 }
+hints:
+  - >-
+    조건에 따라 다른 문자열을 돌려주려면 삼항 연산자를 써요.
+  - >-
+    참일 때는 템플릿 문자열로 이름을 넣어요.
+  - >-
+    `return isLoggedIn ? \`반가워요, ${name}!\` : '로그인하세요';`
+explanation: |
+  삼항 연산자가 `isLoggedIn`에 따라 인사말이나 로그인 안내를 골라요. JSX에서도 같은 식을 `{ }` 안에 넣어 조건부 렌더링을 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

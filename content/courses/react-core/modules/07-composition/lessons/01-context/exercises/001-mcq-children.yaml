@@ -1,0 +1,32 @@
+id: react-core.composition.context.mcq-children
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: react.composition.children, weight: 1 }
+tags: [react, composition, children]
+estimatedSeconds: 45
+prompt: |
+  `<Card><p>내용</p></Card>`에서 `Card`가 받는 `children`은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '태그 사이의 JSX `<p>내용</p>`'
+    - id: b
+      text: '문자열 "Card"'
+    - id: c
+      text: '빈 값'
+  correct: a
+hints:
+  - >-
+    children은 태그 사이에 넣은 내용이에요.
+  - >-
+    JSX도 children이 될 수 있어요.
+  - >-
+    `<Card>` 사이의 `<p>내용</p>`이 children이에요.
+explanation: |
+  태그 사이에 넣은 JSX가 `children` prop으로 전달돼요. Card가 `{children}`을 렌더링하면 `<p>내용</p>`이 카드 안에 나타나요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

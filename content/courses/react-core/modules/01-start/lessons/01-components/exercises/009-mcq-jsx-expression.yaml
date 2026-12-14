@@ -1,0 +1,32 @@
+id: react-core.start.components.mcq-jsx-expression
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: react.core.components, weight: 1 }
+tags: [react, jsx, expression]
+estimatedSeconds: 45
+prompt: |
+  `const name = '코코';`일 때, JSX에서 `name` 값을 글자로 넣는 올바른 방법은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`<h1>안녕하세요, {name}!</h1>`'
+    - id: b
+      text: '`<h1>안녕하세요, name!</h1>`'
+    - id: c
+      text: '`<h1>안녕하세요, ${name}!</h1>`'
+  correct: a
+hints:
+  - >-
+    JSX에서 JavaScript 식은 중괄호로 감싸요.
+  - >-
+    `name`은 변수이므로 그대로 쓰면 글자 "name"이 돼요.
+  - >-
+    `{name}`처럼 중괄호 안에 변수를 넣어요.
+explanation: |
+  JSX에서 JavaScript 식은 `{ }` 안에 넣어요. `<h1>안녕하세요, {name}!</h1>`은 변수 `name`의 값 `코코`를 글자 사이에 넣어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

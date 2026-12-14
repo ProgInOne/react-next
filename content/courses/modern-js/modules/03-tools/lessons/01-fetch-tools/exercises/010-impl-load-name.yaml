@@ -1,0 +1,51 @@
+id: modern-js.tools.fetch-tools.impl-load-name
+type: implement_function
+difficulty: 4
+concepts:
+  - { id: javascript.network.fetch, weight: 1 }
+tags: [fetch, json, error-handling, apply]
+estimatedSeconds: 240
+prompt: |
+  `loadName()`을 완성하세요. 가짜 `fetch`가 돌려준 응답에서 `ok`를 확인하고, `json()`을 await해 `name`을 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          async function loadName() {
+            const fetch = async () => ({ ok: true, json: async () => ({ name: '코코' }) });
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          async function loadName() {
+            const fetch = async () => ({ ok: true, json: async () => ({ name: '코코' }) });
+            const response = await fetch('/api/me');
+            if (!response.ok) throw new Error('failed');
+            const data = await response.json();
+            return data.name;
+          }
+  entry: loadName
+  checks:
+    - kind: call
+      id: name
+      description: >-
+        loadName()은 '코코'를 돌려줍니다.
+      args: []
+      expect: { equals: 코코 }
+hints:
+  - >-
+    `const response = await fetch('/api/me');`로 응답을 받아요.
+  - >-
+    `response.ok`가 false면 오류를 던져요.
+  - >-
+    `const data = await response.json(); return data.name;`
+explanation: |
+  fetch를 await해 Response를 받고, `ok`를 확인한 뒤 `response.json()`을 한 번 더 await해 데이터를 얻어요. 마지막으로 `name`을 돌려줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,32 @@
+id: react-core.data.props-state.mcq-lift
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: react.data.props, weight: 1 }
+tags: [state, lifting, props]
+estimatedSeconds: 45
+prompt: |
+  두 자식 컴포넌트가 같은 `count` 값을 함께 보여 주고 바꿔야 해요. state를 어디에 두는 것이 좋을까요?
+spec:
+  options:
+    - id: a
+      text: '두 자식의 공통 부모에 두고 값과 콜백을 props로 내려 준다'
+    - id: b
+      text: '각 자식에 따로 두고 서로 복사한다'
+    - id: c
+      text: '전역 변수에 두고 직접 바꾼다'
+  correct: a
+hints:
+  - >-
+    같은 값을 함께 쓰려면 값의 주인이 하나여야 해요.
+  - >-
+    공통 부모로 state를 끌어올려요.
+  - >-
+    부모가 값과 콜백을 props로 내려 줘요.
+explanation: |
+  공통 부모가 state를 갖고, 값과 콜백을 props로 내려 주면 두 자식이 같은 값을 함께 써요. 자식마다 따로 두면 값이 따로 놀아요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

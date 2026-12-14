@@ -1,0 +1,29 @@
+id: react-core.lists.render.fill-key
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: react.lists.keys, weight: 1 }
+tags: [react, key]
+estimatedSeconds: 60
+prompt: |
+  목록 항목에 데이터의 id를 key로 주는 코드의 빈칸을 채우세요.
+spec:
+  mode: text
+  template: '<li {{blank:b1}}={fruit.id}>{fruit.name}</li>'
+  blanks:
+    - id: b1
+      accept: [key]
+hints:
+  - >-
+    목록 항목을 구분하는 특별한 prop이에요.
+  - >-
+    이름이 세 글자예요.
+  - >-
+    `key={fruit.id}`로 써요.
+explanation: |
+  `<li key={fruit.id}>`처럼 key prop에 안정적인 id를 줘요. React는 key로 목록 항목을 구분해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

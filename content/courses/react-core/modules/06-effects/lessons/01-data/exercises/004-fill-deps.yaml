@@ -1,0 +1,29 @@
+id: react-core.effects.data.fill-deps
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: react.effects.useeffect, weight: 1 }
+tags: [react, effect, dependencies]
+estimatedSeconds: 60
+prompt: |
+  마운트 때 한 번만 데이터를 불러오는 effect의 빈칸을 채우세요.
+spec:
+  mode: text
+  template: 'useEffect(() => { load(); }, {{blank:b1}});'
+  blanks:
+    - id: b1
+      accept: ['[]']
+hints:
+  - >-
+    다시 실행할 값이 없으면 빈 배열을 줘요.
+  - >-
+    `[]`는 마운트 때 한 번만 실행해요.
+  - >-
+    `useEffect(() => { load(); }, []);`
+explanation: |
+  빈 의존성 배열 `[]`은 effect를 마운트 때 한 번만 실행해요. effect가 prop·state를 읽는다면 그 값을 배열에 넣어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

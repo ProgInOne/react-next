@@ -1,0 +1,32 @@
+id: react-core.events.forms.predict-input
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: react.forms.controlled, weight: 1 }
+tags: [react, form, state, predict]
+estimatedSeconds: 60
+prompt: |
+  입력값을 state처럼 저장하는 함수의 출력을 예측해 보세요. 콘솔에 무엇이 출력되나요?
+spec:
+  code: |
+    let value = '';
+    function change(next) {
+      value = next;
+      return value;
+    }
+    console.log(change('코'), change('코코'));
+  answerKind: console
+hints:
+  - >-
+    change는 value를 새 값으로 바꾸고 그 값을 돌려줘요.
+  - >-
+    첫 호출은 '코', 둘째 호출은 '코코'를 저장해요.
+  - >-
+    두 값이 한 줄에 출력돼요.
+explanation: |
+  `change('코')`가 `코`를, `change('코코')`가 `코코`를 저장하고 돌려줘요. controlled input도 이렇게 event.target.value를 state에 저장해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

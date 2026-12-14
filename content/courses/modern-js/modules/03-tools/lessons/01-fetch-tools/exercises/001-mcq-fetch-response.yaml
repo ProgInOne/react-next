@@ -1,0 +1,32 @@
+id: modern-js.tools.fetch-tools.mcq-response
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: javascript.network.fetch, weight: 1 }
+tags: [fetch, response]
+estimatedSeconds: 45
+prompt: |
+  `await fetch('/api/me')`의 결과는 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: 'Response 객체'
+    - id: b
+      text: '응답 본문의 JSON 객체'
+    - id: c
+      text: 'HTTP 상태 코드 숫자'
+  correct: a
+hints:
+  - >-
+    fetch는 응답 전체를 나타내는 객체를 돌려줘요.
+  - >-
+    본문은 response.json()으로 따로 읽어요.
+  - >-
+    await fetch(...)의 결과는 Response예요.
+explanation: |
+  `await fetch(url)`은 Response 객체를 돌려줘요. 본문을 JSON으로 읽으려면 `await response.json()`을 한 번 더 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

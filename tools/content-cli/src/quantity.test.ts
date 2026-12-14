@@ -1,4 +1,5 @@
 import type { CourseSource } from '@proginone/content-schema';
+import { ASSESSMENT_ITEM_RANGE } from '@proginone/content-kit';
 import { describe, expect, it } from 'vitest';
 import { categoryOf, reactNextQuantity } from './quantity.ts';
 
@@ -21,37 +22,58 @@ describe('categoryOf', () => {
       difficulty,
       spec,
     });
-    expect(categoryOf(web({ focus: 'dom', debugging: true }))).toBe('debug');
-    expect(categoryOf(web({ focus: 'dom', debugging: true }, 4))).toBe('apply');
-    expect(categoryOf(web({ focus: 'dom', debugging: false }))).toBe('implement');
-    expect(categoryOf(web({ focus: 'dom' }))).toBe('implement');
+    expect(categoryOf(web({ focus: 'react', debugging: true }))).toBe('debug');
+    expect(categoryOf(web({ focus: 'react', debugging: true }, 4))).toBe('apply');
+    expect(categoryOf(web({ focus: 'react', debugging: false }))).toBe('implement');
+    expect(categoryOf(web({ focus: 'react' }))).toBe('implement');
     expect(
       categoryOf({ type: 'implement_function', difficulty: 2, spec: { debugging: true } }),
     ).toBe('implement');
   });
 });
 
-describe('reactNextQuantity (Phase 0)', () => {
-  it('keeps every quantity rule a warning until Phase 2', () => {
-    expect(new Set(Object.values(reactNextQuantity.levels['js'] ?? {}))).toEqual(
-      new Set(['warning']),
-    );
+describe('reactNextQuantity (Phase 2 targets)', () => {
+  it('blocks JavaScript and React shortfalls, keeps over-count and assessment coverage warnings', () => {
+    for (const family of ['js', 'react'] as const) {
+      expect(reactNextQuantity.levels[family]).toMatchObject({
+        'unit-count': 'error',
+        'unit-count-over': 'warning',
+        'concept-min': 'error',
+        'type-mix': 'error',
+        'type-diversity': 'error',
+        'assessment-coverage': 'warning',
+      });
+    }
   });
 
-  it('treats every course as the JavaScript family', () => {
+  it('groups JavaScript and React courses apart', () => {
     expect(reactNextQuantity.familyOf(course('javascript'))).toBe('js');
-    expect(reactNextQuantity.familyOf(course('react'))).toBe('js');
+    expect(reactNextQuantity.familyOf(course('react'))).toBe('react');
     expect(reactNextQuantity.familyLabel('js')).toBe('JavaScript');
+    expect(reactNextQuantity.familyLabel('react')).toBe('React');
   });
 
-  it('uses the provisional Phase 0 unit and concept numbers', () => {
-    expect(reactNextQuantity.unitRanges['js']?.core).toEqual({ min: 4, max: 8 });
-    expect(reactNextQuantity.conceptMinimums['js']?.standard).toBe(1);
-    expect(reactNextQuantity.categoryTargets['js']?.apply).toEqual({ min: 0, max: 1 });
+  it('uses the product unit and concept targets', () => {
+    expect(reactNextQuantity.unitRanges['js']?.core).toEqual({ min: 20, max: 30 });
+    expect(reactNextQuantity.unitRanges['js']?.standard).toEqual({ min: 10, max: 20 });
+    expect(reactNextQuantity.unitRanges['react']?.standard).toEqual({ min: 8, max: 12 });
+    expect(reactNextQuantity.conceptMinimums['js']?.standard).toBe(4);
+    expect(reactNextQuantity.conceptMinimums['react']?.standard).toBe(2);
   });
 
-  it('does not require an assessment item range or type diversity in Phase 0', () => {
-    expect(reactNextQuantity.assessmentRange?.(course('javascript'))).toBeNull();
-    expect(reactNextQuantity.exemptFromDiversity?.(course('javascript'))).toBe(true);
+  it('uses the JavaScript and React category targets', () => {
+    expect(reactNextQuantity.categoryTargets['js']?.apply).toEqual({ min: 0.1, max: 0.1 });
+    expect(reactNextQuantity.categoryTargets['react']?.implement).toEqual({
+      min: 0.5,
+      max: 0.5,
+    });
+  });
+
+  it('advises an assessment range for JavaScript only and does not exempt diversity', () => {
+    expect(reactNextQuantity.assessmentRange?.(course('javascript'))).toEqual(
+      ASSESSMENT_ITEM_RANGE,
+    );
+    expect(reactNextQuantity.assessmentRange?.(course('react'))).toBeNull();
+    expect(reactNextQuantity.exemptFromDiversity?.(course('react'))).toBe(false);
   });
 });

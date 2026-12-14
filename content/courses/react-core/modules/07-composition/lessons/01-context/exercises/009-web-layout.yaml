@@ -1,0 +1,92 @@
+id: react-core.composition.context.web-layout
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.composition.children, weight: 1 }
+tags: [react, composition, slots, layout]
+estimatedSeconds: 280
+prompt: |
+  `Layout`이 `header`·`children`·`footer` slot을 받아 각각 `<header>`, `<main>`, `<footer>`에 보여 주도록 완성하세요. `App`에서 제목·본문·끝 문구를 넘기세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Layout() {
+            return <div></div>;
+          }
+
+          export default function App() {
+            return <Layout />;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Layout({ header, children, footer }) {
+            return (
+              <div>
+                <header>{header}</header>
+                <main>{children}</main>
+                <footer>{footer}</footer>
+              </div>
+            );
+          }
+
+          export default function App() {
+            return (
+              <Layout header={<h1>제목</h1>} footer={<p>끝</p>}>
+                <p>본문</p>
+              </Layout>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: header
+      description: 헤더 제목이 제목이어야 합니다.
+      selector: header h1
+      expect:
+        text:
+          equals: 제목
+    - kind: dom
+      id: main
+      description: 본문이 본문이어야 합니다.
+      selector: main p
+      expect:
+        text:
+          equals: 본문
+    - kind: dom
+      id: footer
+      description: 푸터가 끝이어야 합니다.
+      selector: footer p
+      expect:
+        text:
+          equals: 끝
+hints:
+  - >-
+    Layout의 매개변수에서 `header`, `children`, `footer`를 받아요.
+  - >-
+    각 slot을 해당 태그 안에 넣어요.
+  - >-
+    `App`에서 `header={<h1>제목</h1>}`처럼 JSX를 넘겨요.
+explanation: |
+  slot props로 레이아웃의 각 영역을 채워요. Layout은 배치를 담당하고, 사용하는 쪽은 내용만 넘겨요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

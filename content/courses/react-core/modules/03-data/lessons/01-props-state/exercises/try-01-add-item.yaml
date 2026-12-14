@@ -1,0 +1,83 @@
+id: react-core.data.props-state.try-add-item
+type: web_task
+difficulty: 1
+usage: try
+concepts:
+  - { id: react.data.state, weight: 1 }
+tags: [state, array, write-code]
+estimatedSeconds: 200
+prompt: |
+  `추가` 버튼을 누르면 `items`에 `'체리'`가 더해지도록 완성하세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [items, setItems] = useState(['사과']);
+            return (
+              <main>
+                <p>개수: {items.length}</p>
+                <button type="button">추가</button>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [items, setItems] = useState(['사과']);
+            return (
+              <main>
+                <p>개수: {items.length}</p>
+                <button type="button" onClick={() => setItems([...items, '체리'])}>
+                  추가
+                </button>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: event
+      id: adds
+      description: >-
+        버튼을 누르면 개수가 2가 되어야 합니다.
+      steps:
+        - action: click
+          selector: button
+      expect:
+        - selector: p
+          text:
+            equals: '개수: 2'
+hints:
+  - >-
+    버튼의 `onClick`에서 setter를 불러요.
+  - >-
+    `setItems([...items, '체리'])`처럼 새 배열을 만들어요.
+  - >-
+    `onClick={() => setItems([...items, '체리'])}`를 연결하세요.
+explanation: |
+  `setItems([...items, '체리'])`가 새 배열을 만들어 React가 개수를 다시 렌더링해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

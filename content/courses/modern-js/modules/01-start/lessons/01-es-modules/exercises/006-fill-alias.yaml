@@ -1,0 +1,29 @@
+id: modern-js.start.es-modules.fill-alias
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: javascript.modules.esm, weight: 1 }
+tags: [modules, export, alias]
+estimatedSeconds: 60
+prompt: |
+  `math.js`의 `add` 함수를 `sum`이라는 이름으로 다시 공개하는 문장이에요. 빈칸을 채우세요.
+spec:
+  mode: text
+  template: 'export { add as {{blank:b1}} };'
+  blanks:
+    - id: b1
+      accept: [sum]
+hints:
+  - >-
+    export 목록에서 `as` 뒤에는 새로 공개할 이름이 와요.
+  - >-
+    원래 이름 `add`는 그대로 두고 공개 이름만 바꿔요.
+  - >-
+    `export { add as sum };`이에요.
+explanation: |
+  `export { add as sum };`은 `add`를 `sum`이라는 named export로 공개해요. 가져오는 쪽은 `import { sum } from './math.js'`로 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

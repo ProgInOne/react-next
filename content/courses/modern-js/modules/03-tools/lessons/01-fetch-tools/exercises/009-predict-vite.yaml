@@ -1,0 +1,29 @@
+id: modern-js.tools.fetch-tools.predict-vite
+type: predict_output
+difficulty: 2
+concepts:
+  - { id: javascript.tools.vite, weight: 1 }
+tags: [vite, predict]
+estimatedSeconds: 60
+prompt: |
+  Vite 설정을 흉내 낸 객체를 읽는 프로그램이에요. 콘솔에 무엇이 출력되나요? 한 줄에 하나씩 적어 주세요.
+spec:
+  code: |
+    const config = { command: 'serve', mode: 'development' };
+    const label = config.command === 'serve' ? 'dev server' : 'build';
+    console.log(label, config.mode);
+  answerKind: console
+hints:
+  - >-
+    `config.command`는 `'serve'`예요.
+  - >-
+    삼항 연산자는 `command === 'serve'`일 때 `'dev server'`를 골라요.
+  - >-
+    console.log가 두 값을 한 줄에 출력해요.
+explanation: |
+  `command`가 `'serve'`라서 label은 `dev server`이고, mode는 `development`예요. 한 줄 `dev server development`가 출력돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

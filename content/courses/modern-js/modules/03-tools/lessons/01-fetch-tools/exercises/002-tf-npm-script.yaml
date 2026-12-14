@@ -1,0 +1,26 @@
+id: modern-js.tools.fetch-tools.tf-npm-script
+type: true_false
+difficulty: 1
+concepts:
+  - { id: javascript.tools.vite, weight: 1 }
+tags: [npm, scripts, vite]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: '`npm run dev`는 `package.json`의 `scripts.dev`에 적힌 명령을 실행한다.'
+  answer: true
+hints:
+  - >-
+    package.json의 scripts는 이름과 명령을 연결해요.
+  - >-
+    npm run 뒤의 이름이 scripts의 키예요.
+  - >-
+    scripts.dev가 있으면 npm run dev로 실행해요.
+explanation: |
+  맞는 문장이에요. `npm run dev`는 `scripts.dev`의 명령(예: `vite`)을 실행해요. script 이름과 실제 명령은 package.json에서 확인해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

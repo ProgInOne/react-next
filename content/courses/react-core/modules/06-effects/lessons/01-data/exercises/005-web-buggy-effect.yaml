@@ -1,0 +1,70 @@
+id: react-core.effects.data.buggy-effect
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.effects.async-data, weight: 1 }
+tags: [react, effect, debugging, data]
+estimatedSeconds: 260
+prompt: |
+  화면이 계속 `불러오는 중`에 머물러 있어요. effect에서 데이터를 불러와 state에 저장하도록 고치세요.
+spec:
+  focus: react
+  debugging: true
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useEffect, useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            useEffect(() => {
+              Promise.resolve({ name: '코코' }).then(setUser);
+            }, []);
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: name
+      description: 데이터가 오면 코코가 보여야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: 코코
+hints:
+  - >-
+    effect가 없어서 데이터를 불러오지 않아요.
+  - >-
+    `useEffect` 안에서 Promise를 시작해요.
+  - >-
+    `useEffect(() => { Promise.resolve({ name: '코코' }).then(setUser); }, []);`
+explanation: |
+  effect에서 Promise를 시작하고 끝난 값을 `setUser`로 저장해요. state가 바뀌면 React가 다시 렌더링해 `코코`를 보여 줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

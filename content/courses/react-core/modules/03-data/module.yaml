@@ -1,0 +1,4 @@
+id: react-core.data
+title: props와 state
+summary: 데이터를 어디에 두고 어떻게 내려 줄지, 상태를 어떻게 안전하게 바꿀지 익힙니다.
+lessons: [props-state]

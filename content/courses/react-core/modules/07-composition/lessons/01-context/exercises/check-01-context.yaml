@@ -1,0 +1,33 @@
+id: react-core.composition.context.check-context
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: react.context.provider, weight: 1 }
+tags: [react, context]
+estimatedSeconds: 45
+prompt: |
+  `createContext('light')`로 만든 context를 Provider 없이 `useContext`로 읽으면 무엇이 나오나요?
+spec:
+  options:
+    - id: a
+      text: 'createContext에 준 기본값 `light`'
+    - id: b
+      text: 'undefined'
+    - id: c
+      text: '오류가 나서 앱이 멈춘다'
+  correct: a
+hints:
+  - >-
+    createContext의 인수는 기본값이에요.
+  - >-
+    Provider가 없으면 기본값을 써요.
+  - >-
+    `light`가 나와요.
+explanation: |
+  Provider가 없으면 context는 `createContext`의 기본값을 써요. 그래서 `light`가 나오고, 원하는 값을 내려 주려면 Provider가 필요해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

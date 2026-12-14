@@ -1,0 +1,32 @@
+id: react-core.events.forms.mcq-handler
+type: mcq_single
+difficulty: 1
+concepts:
+  - { id: react.events.handlers, weight: 1 }
+tags: [react, event, handler]
+estimatedSeconds: 45
+prompt: |
+  버튼 클릭에 `handleClick` 함수를 연결하는 올바른 JSX는 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: '`<button onClick={handleClick}>`'
+    - id: b
+      text: '`<button onClick={handleClick()}>`'
+    - id: c
+      text: '`<button onClick="handleClick()">`'
+  correct: a
+hints:
+  - >-
+    이벤트 속성에는 함수 참조를 넘겨요.
+  - >-
+    `handleClick()`은 렌더링 중에 바로 실행돼요.
+  - >-
+    `onClick={handleClick}`처럼 괄호 없이 넘겨요.
+explanation: |
+  `<button onClick={handleClick}>`처럼 함수 참조를 넘기면 React가 클릭할 때 함수를 불러요. `handleClick()`은 렌더링 중에 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

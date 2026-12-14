@@ -1,0 +1,29 @@
+id: react-core.jsx.basics.fill-attribute
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: react.jsx.attributes, weight: 1 }
+tags: [jsx, attributes, img]
+estimatedSeconds: 60
+prompt: |
+  이미지 주소를 지정하는 JSX 속성 이름을 빈칸에 채우세요.
+spec:
+  mode: text
+  template: '<img {{blank:b1}}="/coco.png" alt="코코" />'
+  blanks:
+    - id: b1
+      accept: [src]
+hints:
+  - >-
+    이미지 파일의 주소를 지정하는 속성이에요.
+  - >-
+    HTML에서도 같은 이름을 써요.
+  - >-
+    `src="/coco.png"`처럼 써요.
+explanation: |
+  이미지 주소는 `src` 속성에 넣어요. `alt`는 이미지를 볼 수 없을 때 읽히는 대체 텍스트예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

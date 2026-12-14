@@ -1,0 +1,70 @@
+id: react-core.effects.data.web-loading
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.effects.async-data, weight: 1 }
+tags: [react, effect, loading, data]
+estimatedSeconds: 280
+prompt: |
+  effect에서 30ms 뒤에 사용자 데이터를 불러오고, 화면에 이름을 보여 주세요. 로딩 문구는 `불러오는 중`, 성공 후에는 `코코`예요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useEffect, useState } from 'react';
+
+          export default function App() {
+            const [user, setUser] = useState(null);
+            useEffect(() => {
+              const timer = setTimeout(() => setUser({ name: '코코' }), 30);
+              return () => clearTimeout(timer);
+            }, []);
+            return <p>{user ? user.name : '불러오는 중'}</p>;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: name
+      description: 데이터가 오면 코코가 보여야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: 코코
+hints:
+  - >-
+    effect에서 setTimeout으로 데이터 도착을 흉내 내요.
+  - >-
+    `setUser({ name: '코코' })`를 타이머 콜백에서 불러요.
+  - >-
+    정리 함수에서 `clearTimeout(timer)`를 해요.
+explanation: |
+  effect가 타이머를 시작하고, 30ms 뒤 `setUser`로 데이터를 저장해요. 정리 함수는 effect가 다시 실행되거나 사라질 때 타이머를 지워요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

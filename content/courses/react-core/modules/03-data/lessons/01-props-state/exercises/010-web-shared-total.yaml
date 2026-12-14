@@ -1,0 +1,92 @@
+id: react-core.data.props-state.web-shared-total
+type: web_task
+difficulty: 4
+concepts:
+  - { id: react.data.props, weight: 1 }
+tags: [state, lifting, callback, apply]
+estimatedSeconds: 320
+prompt: |
+  두 `AddButton`이 같은 `total` state를 바꾸도록 완성하세요. `+2`와 `+3` 버튼을 차례로 누르면 `total: 5`가 되어야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function AddButton({ amount }) {
+            return <button type="button">+{amount}</button>;
+          }
+
+          export default function App() {
+            const [total, setTotal] = useState(0);
+            return (
+              <main>
+                <p>total: {total}</p>
+                <AddButton amount={2} />
+                <AddButton amount={3} />
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { useState } from 'react';
+
+          function AddButton({ amount, onAdd }) {
+            return <button type="button" onClick={() => onAdd(amount)}>+{amount}</button>;
+          }
+
+          export default function App() {
+            const [total, setTotal] = useState(0);
+            return (
+              <main>
+                <p>total: {total}</p>
+                <AddButton amount={2} onAdd={() => setTotal(total + 2)} />
+                <AddButton amount={3} onAdd={() => setTotal(total + 3)} />
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: event
+      id: shared
+      description: >-
+        +2와 +3을 누르면 total이 5가 되어야 합니다.
+      steps:
+        - action: click
+          selector: button:nth-of-type(1)
+        - action: click
+          selector: button:nth-of-type(2)
+      expect:
+        - selector: p
+          text:
+            equals: 'total: 5'
+hints:
+  - >-
+    `total` state는 이미 부모 `App`에 있어요.
+  - >-
+    두 버튼이 같은 `setTotal`을 사용하는지 확인해요.
+  - >-
+    각 버튼의 `onAdd`가 `total + amount`로 갱신하게 해요.
+explanation: |
+  두 자식 `AddButton`이 같은 부모 state `total`을 콜백으로 바꿔요. 값이 부모에 하나만 있어서 두 버튼의 변경이 합쳐져 `total: 5`가 돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

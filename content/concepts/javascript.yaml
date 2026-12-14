@@ -14,3 +14,33 @@
   prerequisites: [javascript.modules.esm]
   misconceptions: [javascript.mc.default-import-name]
   mdn: Web/JavaScript/Reference/Statements/import
+
+- id: javascript.async.promise
+  title: Promise
+  importance: standard
+  summary: Promise는 나중에 성공 값이나 실패 이유를 알려 주는 객체예요. pending에서 fulfilled 또는 rejected 상태로 바뀌고, then·catch로 결과를 받아요.
+  misconceptions: [javascript.mc.promise-is-value, javascript.mc.then-return]
+  mdn: Web/JavaScript/Reference/Global_Objects/Promise
+
+- id: javascript.async.await
+  title: async/await
+  importance: standard
+  summary: async 함수는 Promise를 돌려주고, await는 Promise가 끝난 값을 꺼내요. await는 async 함수 안에서만 쓸 수 있어요.
+  prerequisites: [javascript.async.promise]
+  misconceptions: [javascript.mc.await-missing]
+  mdn: Web/JavaScript/Reference/Statements/async_function
+
+- id: javascript.network.fetch
+  title: fetch
+  importance: standard
+  summary: fetch는 네트워크 요청을 보내고 Response로 성공하는 Promise를 돌려줘요. response.json()도 Promise라서 한 번 더 await해야 본문을 얻어요.
+  prerequisites: [javascript.async.await]
+  misconceptions: [javascript.mc.fetch-is-sync, javascript.mc.json-not-promise]
+  mdn: Web/API/Fetch_API/Using_Fetch
+
+- id: javascript.tools.vite
+  title: npm 스크립트와 Vite
+  importance: standard
+  summary: package.json의 scripts를 npm run으로 실행해요. Vite의 dev는 개발 서버, build는 배포 파일, preview는 빌드 결과 확인이에요.
+  misconceptions: [javascript.mc.vite-script]
+  mdn: Web/JavaScript/Guide/Modules

@@ -29,13 +29,15 @@ spec:
   checks:
     - kind: call
       id: basic
-      description: 12000을 넣으면 12,000원을 돌려줍니다.
+      description: >-
+        12000을 넣으면 12,000원을 돌려줍니다.
       args: [12000]
       expect: { equals: "12,000원" }
     - kind: call
       id: zero
       visible: false
-      description: 0을 넣으면 0원을 돌려줍니다.
+      description: >-
+        0을 넣으면 0원을 돌려줍니다.
       args: [0]
       expect: { equals: "0원" }
 hints:

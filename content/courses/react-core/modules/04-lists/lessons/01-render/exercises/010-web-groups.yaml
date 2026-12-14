@@ -1,0 +1,97 @@
+id: react-core.lists.render.web-groups
+type: web_task
+difficulty: 4
+concepts:
+  - { id: react.lists.keys, weight: 1 }
+tags: [react, list, nested, key, apply]
+estimatedSeconds: 340
+prompt: |
+  그룹 배열을 중첩 목록으로 그리세요. 각 그룹은 `<section key={group.id}>`와 `<h2>{group.title}</h2>`, 그룹 항목은 `<li key={item.id}>{item.name}</li>`로 렌더링해야 해요. 그룹은 두 개, 전체 항목은 네 개예요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const groups = [
+            { id: 'fruit', title: '과일', items: [{ id: 'apple', name: '사과' }, { id: 'banana', name: '바나나' }] },
+            { id: 'veg', title: '채소', items: [{ id: 'carrot', name: '당근' }, { id: 'pea', name: '완두콩' }] },
+          ];
+
+          export default function App() {
+            return <main></main>;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const groups = [
+            { id: 'fruit', title: '과일', items: [{ id: 'apple', name: '사과' }, { id: 'banana', name: '바나나' }] },
+            { id: 'veg', title: '채소', items: [{ id: 'carrot', name: '당근' }, { id: 'pea', name: '완두콩' }] },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                {groups.map((group) => (
+                  <section key={group.id}>
+                    <h2>{group.title}</h2>
+                    <ul>
+                      {group.items.map((item) => (
+                        <li key={item.id}>{item.name}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: sections
+      description: >-
+        그룹 섹션이 두 개여야 합니다.
+      selector: section
+      expect:
+        count: 2
+    - kind: dom
+      id: headings
+      description: >-
+        그룹 제목이 과일과 채소여야 합니다.
+      selector: h2
+      expect:
+        count: 2
+    - kind: dom
+      id: items
+      description: >-
+        전체 항목이 네 개여야 합니다.
+      selector: li
+      expect:
+        count: 4
+hints:
+  - >-
+    바깥 `groups.map`에서 각 그룹을 `<section>`으로 그려요.
+  - >-
+    그룹마다 `group.items.map`으로 항목을 그려요.
+  - >-
+    바깥 key는 `group.id`, 안쪽 key는 `item.id`를 써요.
+explanation: |
+  바깥 map이 그룹을 섹션으로, 안쪽 map이 그룹 항목을 목록으로 그려요. 각 단계의 key는 그 데이터의 id를 써서 중첩 목록에서도 항목을 정확히 구분해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

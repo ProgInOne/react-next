@@ -1,0 +1,26 @@
+id: react-core.jsx.basics.tf-classname
+type: true_false
+difficulty: 1
+concepts:
+  - { id: react.jsx.attributes, weight: 1 }
+tags: [jsx, attributes, classname]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: 'JSX에서는 HTML의 `class` 속성 대신 `className`을 쓴다.'
+  answer: true
+hints:
+  - >-
+    JSX 속성은 JavaScript 이름 규칙을 따라요.
+  - >-
+    `class`는 JavaScript 예약어라 그대로 쓰지 않아요.
+  - >-
+    CSS 클래스는 `className`으로 지정해요.
+explanation: |
+  맞는 문장이에요. JSX에서는 `className`을 쓰고, `for`는 `htmlFor`, `style`은 객체로 써요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -19,3 +19,63 @@
   remediation:
     lessonSection: modern-js.start.es-modules#pitfalls
     exercises: [modern-js.start.es-modules.mcq-export]
+
+- id: javascript.mc.promise-is-value
+  concept: javascript.async.promise
+  title: Promise를 값 자체로 생각함
+  statement: '`const value = Promise.resolve(42);`의 `value`가 숫자 42라고 생각한다.'
+  reality: Promise는 값을 감싼 객체다. 값은 then 콜백이나 await로 꺼내야 한다.
+  diagnosticHint: Promise를 숫자처럼 더하면 문자열이 되거나 `[object Promise]`가 보인다.
+  remediation:
+    lessonSection: modern-js.async.promises#pitfalls
+    exercises: [modern-js.async.promises.mcq-state]
+
+- id: javascript.mc.then-return
+  concept: javascript.async.promise
+  title: then 콜백에서 return을 빠뜨림
+  statement: then 콜백에서 계산만 하고 return하지 않아도 다음 then이 그 값을 받는다고 생각한다.
+  reality: then 콜백의 반환값이 다음 단계로 이어진다. return이 없으면 undefined가 된다.
+  diagnosticHint: 다음 then에서 undefined가 나오면 앞 콜백의 return을 확인한다.
+  remediation:
+    lessonSection: modern-js.async.promises#pitfalls
+    exercises: [modern-js.async.promises.fix-return]
+
+- id: javascript.mc.await-missing
+  concept: javascript.async.await
+  title: await 없이 Promise를 값으로 씀
+  statement: async 함수 안에서 Promise를 await 없이 받아 값처럼 계산한다.
+  reality: await 없이 받은 값은 Promise 객체다. 결과가 필요하면 await로 기다려야 한다.
+  diagnosticHint: 계산 결과가 `[object Promise]`로 시작하면 await가 빠졌는지 본다.
+  remediation:
+    lessonSection: modern-js.async.promises#pitfalls
+    exercises: [modern-js.async.promises.fix-await]
+
+- id: javascript.mc.fetch-is-sync
+  concept: javascript.network.fetch
+  title: fetch가 응답 데이터를 바로 준다고 생각함
+  statement: '`const data = fetch(url);`의 `data`가 바로 응답 데이터라고 생각한다.'
+  reality: fetch는 Response 객체로 성공하는 Promise를 돌려준다. await로 응답 객체를 꺼내야 한다.
+  diagnosticHint: data.ok나 data.json이 없으면 Response가 아니라 Promise인지 확인한다.
+  remediation:
+    lessonSection: modern-js.tools.fetch-tools#pitfalls
+    exercises: [modern-js.tools.fetch-tools.fix-missing-await]
+
+- id: javascript.mc.json-not-promise
+  concept: javascript.network.fetch
+  title: response.json()이 동기라고 생각함
+  statement: '`const data = response.json();`의 `data`가 바로 객체라고 생각한다.'
+  reality: response.json()은 본문을 읽어 객체로 바꾸는 Promise를 돌려준다. await가 필요하다.
+  diagnosticHint: data가 Promise로 보이면 await response.json()으로 고친다.
+  remediation:
+    lessonSection: modern-js.tools.fetch-tools#pitfalls
+    exercises: [modern-js.tools.fetch-tools.fix-missing-await]
+
+- id: javascript.mc.vite-script
+  concept: javascript.tools.vite
+  title: npm 스크립트의 이름과 동작을 혼동함
+  statement: '`npm run build`가 개발 서버를 열거나, `npm run dev`가 배포 파일을 만든다고 생각한다.'
+  reality: package.json의 scripts가 이름과 명령을 연결한다. 보통 dev는 개발 서버, build는 배포 빌드다.
+  diagnosticHint: 실행한 script 이름과 package.json의 scripts 항목을 대조한다.
+  remediation:
+    lessonSection: modern-js.tools.fetch-tools#pitfalls
+    exercises: [modern-js.tools.fetch-tools.fix-vite-script]

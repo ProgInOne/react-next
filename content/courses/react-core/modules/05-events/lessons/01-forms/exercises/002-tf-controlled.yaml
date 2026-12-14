@@ -1,0 +1,26 @@
+id: react-core.events.forms.tf-controlled
+type: true_false
+difficulty: 1
+concepts:
+  - { id: react.forms.controlled, weight: 1 }
+tags: [react, form, controlled]
+estimatedSeconds: 40
+prompt: |
+  다음 문장이 맞는지 판단하세요.
+spec:
+  statement: 'controlled input은 input의 `value`를 state에 연결하고, `onChange`로 state를 갱신한다.'
+  answer: true
+hints:
+  - >-
+    입력값과 state가 같은 값을 보여 줘야 해요.
+  - >-
+    value는 state에서 오고 onChange가 state를 바꿔요.
+  - >-
+    React가 input 화면과 state를 일치시켜요.
+explanation: |
+  맞는 문장이에요. `value={name}`과 `onChange={(event) => setName(event.target.value)}`를 함께 쓰면 입력값과 state가 일치해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

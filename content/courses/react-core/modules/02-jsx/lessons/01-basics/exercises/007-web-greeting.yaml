@@ -1,0 +1,69 @@
+id: react-core.jsx.basics.web-greeting
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.jsx.expressions, weight: 1 }
+tags: [jsx, props, implement]
+estimatedSeconds: 180
+prompt: |
+  `Greeting`이 props `name`을 받아 `<h1>안녕하세요, 코코!</h1>`을 보여 주도록 완성하세요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Greeting() {
+            return <h1>안녕하세요</h1>;
+          }
+
+          export default function App() {
+            return <Greeting />;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          function Greeting({ name }) {
+            return <h1>안녕하세요, {name}!</h1>;
+          }
+
+          export default function App() {
+            return <Greeting name="코코" />;
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: greeting
+      description: >-
+        제목이 `안녕하세요, 코코!`여야 합니다.
+      selector: h1
+      expect:
+        text:
+          equals: 안녕하세요, 코코!
+hints:
+  - >-
+    `Greeting({ name })`으로 prop을 받아요.
+  - >-
+    JSX에서 `{name}`을 제목에 넣어요.
+  - >-
+    `App`에서 `<Greeting name="코코" />`를 넘겨요.
+explanation: |
+  `Greeting`이 `{ name }`으로 prop을 받고, `{name}`을 JSX 식으로 제목에 넣어요. `App`은 `name="코코"`를 넘겨요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

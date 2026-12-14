@@ -1,0 +1,101 @@
+id: react-core.jsx.basics.web-attributes
+type: web_task
+difficulty: 2
+concepts:
+  - { id: react.jsx.attributes, weight: 1 }
+tags: [jsx, attributes, className, htmlFor]
+estimatedSeconds: 200
+prompt: |
+  이미지와 이름 입력 칸을 JSX 속성으로 완성하세요. 이미지는 `src="/coco.png"`, `alt="코코"`, `className="avatar"`이고, 입력 칸의 라벨은 `htmlFor="name"`이어야 해요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          export default function App() {
+            return (
+              <main>
+                <img />
+                <label>이름</label>
+                <input id="name" />
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          export default function App() {
+            return (
+              <main>
+                <img src="/coco.png" alt="코코" className="avatar" />
+                <label htmlFor="name">이름</label>
+                <input id="name" />
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: image
+      description: >-
+        이미지에 src·alt·className이 있어야 합니다.
+      selector: img
+      expect:
+        attr:
+          name: src
+          equals: /coco.png
+    - kind: dom
+      id: image-alt
+      description: >-
+        이미지 alt가 코코여야 합니다.
+      selector: img
+      expect:
+        attr:
+          name: alt
+          equals: 코코
+    - kind: dom
+      id: image-class
+      description: >-
+        이미지 className이 avatar여야 합니다.
+      selector: img
+      expect:
+        attr:
+          name: class
+          equals: avatar
+    - kind: dom
+      id: label-for
+      description: >-
+        라벨의 for가 name이어야 합니다.
+      selector: label
+      expect:
+        attr:
+          name: for
+          equals: name
+hints:
+  - >-
+    이미지 주소는 `src`, 대체 텍스트는 `alt`예요.
+  - >-
+    CSS 클래스는 `className`으로 써요.
+  - >-
+    라벨의 대상은 `htmlFor="name"`으로 지정해요.
+explanation: |
+  JSX에서는 `className`, `htmlFor`를 쓰고, `src`·`alt`는 HTML과 같은 이름이에요. React가 이 속성을 실제 DOM의 `class`, `for`로 만들어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

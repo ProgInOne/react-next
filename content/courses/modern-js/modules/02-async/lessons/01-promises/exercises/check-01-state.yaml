@@ -1,0 +1,33 @@
+id: modern-js.async.promises.check-state
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: javascript.async.promise, weight: 1 }
+tags: [promise, state]
+estimatedSeconds: 45
+prompt: |
+  Promise가 성공 값을 가지고 있는 상태를 무엇이라고 하나요?
+spec:
+  options:
+    - id: a
+      text: 'fulfilled'
+    - id: b
+      text: 'pending'
+    - id: c
+      text: 'rejected'
+  correct: a
+hints:
+  - >-
+    pending은 아직 결과가 없는 상태예요.
+  - >-
+    rejected는 실패한 상태예요.
+  - >-
+    성공한 상태는 fulfilled예요.
+explanation: |
+  성공 값으로 끝난 Promise는 fulfilled 상태예요. pending은 대기, rejected는 실패 상태예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

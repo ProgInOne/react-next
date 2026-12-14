@@ -1,0 +1,54 @@
+id: modern-js.start.es-modules.fix-sum
+type: fix_bug
+difficulty: 3
+concepts:
+  - { id: javascript.modules.import-export, weight: 1 }
+tags: [modules, fix-bug, function]
+estimatedSeconds: 120
+prompt: |
+  모듈이 공개할 `sum` 함수가 두 수를 더하지 않고 빼고 있어요. `sum(2, 3)`이 5를 돌려주도록 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function sum(a, b) {
+            return a - b;
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function sum(a, b) {
+            return a + b;
+          }
+  entry: sum
+  checks:
+    - kind: call
+      id: adds
+      description: >-
+        sum(2, 3)은 5를 돌려줍니다.
+      args: [2, 3]
+      expect: { equals: 5 }
+    - kind: call
+      id: negative
+      visible: false
+      description: >-
+        음수도 더합니다.
+      args: [-1, 2]
+      expect: { equals: 1 }
+  bugDescription: '`sum`이 더하기 대신 빼기를 합니다.'
+hints:
+  - >-
+    함수 이름은 sum(합계)인데 연산자가 `-`예요.
+  - >-
+    두 수를 더하려면 `+`를 써요.
+  - >-
+    `return a + b;`로 고치세요.
+explanation: |
+  `return a - b;`가 `a + b`로 바뀌어야 해요. 이 함수를 `export function sum(...)`으로 공개하면 다른 모듈에서 `import { sum }`으로 가져와 쓸 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

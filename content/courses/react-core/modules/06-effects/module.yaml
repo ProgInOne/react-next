@@ -1,0 +1,4 @@
+id: react-core.effects
+title: useEffect와 데이터
+summary: 렌더링 뒤에 할 일, 데이터 불러오기, 로딩과 오류 상태를 다룹니다.
+lessons: [data]

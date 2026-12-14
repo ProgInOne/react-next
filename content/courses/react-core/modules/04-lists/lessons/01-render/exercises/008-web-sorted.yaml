@@ -1,0 +1,106 @@
+id: react-core.lists.render.web-sorted
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.lists.keys, weight: 1 }
+tags: [react, list, key, sort]
+estimatedSeconds: 260
+prompt: |
+  과일을 이름순으로 정렬해 목록으로 그리세요. 정렬해도 각 항목의 key는 `fruit.id`여야 해요. 순서는 바나나·사과·체리예요.
+spec:
+  focus: react
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+            { id: 'cherry', name: '체리' },
+          ];
+
+          export default function App() {
+            return (
+              <main>
+                <ul>
+                  {fruits.map((fruit) => (
+                    <li key={fruit.id}>{fruit.name}</li>
+                  ))}
+                </ul>
+              </main>
+            );
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          const fruits = [
+            { id: 'apple', name: '사과' },
+            { id: 'banana', name: '바나나' },
+            { id: 'cherry', name: '체리' },
+          ];
+
+          export default function App() {
+            const sorted = [...fruits].sort((a, b) => a.name.localeCompare(b.name));
+            return (
+              <main>
+                <ul>
+                  {sorted.map((fruit) => (
+                    <li key={fruit.id}>{fruit.name}</li>
+                  ))}
+                </ul>
+              </main>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: first
+      description: >-
+        첫 항목은 바나나여야 합니다.
+      selector: 'ul li:nth-child(1)'
+      expect:
+        text:
+          equals: 바나나
+    - kind: dom
+      id: second
+      description: >-
+        둘째 항목은 사과여야 합니다.
+      selector: 'ul li:nth-child(2)'
+      expect:
+        text:
+          equals: 사과
+    - kind: dom
+      id: third
+      description: >-
+        셋째 항목은 체리여야 합니다.
+      selector: 'ul li:nth-child(3)'
+      expect:
+        text:
+          equals: 체리
+hints:
+  - >-
+    정렬은 원본을 바꾸지 않도록 복사본에 해요.
+  - >-
+    `[...fruits].sort((a, b) => a.name.localeCompare(b.name))`
+  - >-
+    key는 정렬 후에도 `fruit.id`를 써요.
+explanation: |
+  `[...fruits]`로 복사한 뒤 이름순으로 정렬해요. 화면 순서는 바뀌어도 key는 데이터의 id라서 React가 항목을 정확히 구분해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -26,6 +26,44 @@ export async function resetLessonProgress(
   expect(res.ok(), `${res.url()} → ${String(res.status())} ${await res.text()}`).toBe(true);
 }
 
+export interface PracticeSetItem {
+  exerciseId: string;
+}
+
+/** Items of a practice set, in serving order. */
+export async function practiceSetItems(
+  page: Page,
+  request: APIRequestContext,
+  setId: string,
+): Promise<PracticeSetItem[]> {
+  if (!/^https?:/.test(page.url())) await page.goto('/settings/appearance');
+  const token = (await page.locator('meta[name="proginone-token"]').getAttribute('content')) ?? '';
+  const base = new URL(page.url()).origin;
+  const res = await request.get(`${base}/api/v1/practice-sets/${setId}`, {
+    headers: { 'x-proginone-token': token },
+  });
+  expect(res.ok(), `${res.url()} → ${String(res.status())} ${await res.text()}`).toBe(true);
+  const set = (await res.json()) as { items: PracticeSetItem[] };
+  return set.items;
+}
+
+/** A one-item extra set, for deterministic visual screenshots. */
+export async function newExtraSet(
+  page: Page,
+  request: APIRequestContext,
+  exerciseIds: string[],
+): Promise<string> {
+  if (!/^https?:/.test(page.url())) await page.goto('/settings/appearance');
+  const token = (await page.locator('meta[name="proginone-token"]').getAttribute('content')) ?? '';
+  const base = new URL(page.url()).origin;
+  const res = await request.post(`${base}/api/v1/practice-sets`, {
+    headers: { 'x-proginone-token': token },
+    data: { kind: 'extra', exerciseIds },
+  });
+  expect(res.ok(), `${res.url()} → ${String(res.status())} ${await res.text()}`).toBe(true);
+  return ((await res.json()) as { id: string }).id;
+}
+
 export async function newLessonSet(
   page: Page,
   request: APIRequestContext,

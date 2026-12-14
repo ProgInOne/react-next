@@ -1,0 +1,33 @@
+id: react-core.effects.data.check-effect
+type: mcq_single
+difficulty: 1
+usage: check
+concepts:
+  - { id: react.effects.useeffect, weight: 1 }
+tags: [react, effect]
+estimatedSeconds: 45
+prompt: |
+  `useEffect`의 의존성 배열에 값을 넣는 기준으로 맞는 것은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: 'effect 함수가 읽는 prop과 state를 넣는다'
+    - id: b
+      text: '항상 빈 배열만 쓴다'
+    - id: c
+      text: '화면에 보이는 모든 글자를 넣는다'
+  correct: a
+hints:
+  - >-
+    effect가 어떤 값을 읽는지 생각해요.
+  - >-
+    읽는 값이 바뀌면 effect를 다시 실행해야 해요.
+  - >-
+    effect가 쓰는 prop·state를 배열에 넣어요.
+explanation: |
+  effect가 읽는 prop과 state를 의존성 배열에 넣어요. 그래야 그 값이 바뀔 때 effect가 최신 값으로 다시 실행돼요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -40,3 +40,134 @@
   remediation:
     lessonSection: react-core.start.components#pitfalls
     exercises: [react-core.start.components.list-key]
+
+- id: react.mc.jsx-no-braces
+  concept: react.jsx.expressions
+  title: JSX에서 중괄호를 빼고 변수 이름을 씀
+  statement: '<h1>안녕하세요, name!</h1>처럼 중괄호 없이 변수 이름을 쓰면 변수 값이 나온다고 생각한다.'
+  reality: 중괄호가 없으면 화면에는 변수 이름이 글자로 나온다. 값은 {name}으로 넣는다.
+  diagnosticHint: 변수 이름이 그대로 보이면 JSX 중괄호가 빠졌는지 확인한다.
+  remediation:
+    lessonSection: react-core.jsx.basics#pitfalls
+    exercises: [react-core.jsx.basics.buggy-braces]
+
+- id: react.mc.jsx-class-attr
+  concept: react.jsx.attributes
+  title: JSX에서 HTML 속성 이름을 그대로 씀
+  statement: '<div class="card">처럼 HTML의 class 속성을 JSX에서도 쓴다고 생각한다.'
+  reality: JSX에서는 className을 쓴다. for는 htmlFor, style은 문자열이 아니라 객체다.
+  diagnosticHint: class 속성이 적용되지 않거나 React 경고가 나오면 className인지 확인한다.
+  remediation:
+    lessonSection: react-core.jsx.basics#pitfalls
+    exercises: [react-core.jsx.basics.web-attributes]
+
+- id: react.mc.lift-not-needed
+  concept: react.data.props
+  title: 같은 값을 자식마다 따로 state로 둠
+  statement: 두 자식이 같은 값을 함께 써야 하는데 각자 state로 복사해 둔다.
+  reality: 값이 따로 놀아 한쪽을 바꿔도 다른 쪽은 갱신되지 않는다. 공통 부모로 state를 올려 props로 내려 준다.
+  diagnosticHint: 한쪽만 바뀌고 다른 쪽이 그대로면 state가 중복됐는지 확인한다.
+  remediation:
+    lessonSection: react-core.data.props-state#pitfalls
+    exercises: [react-core.data.props-state.buggy-callback]
+
+- id: react.mc.state-mutate-object
+  concept: react.data.state
+  title: 배열·객체 state를 직접 바꿈
+  statement: '`items.push(...)`나 `user.name = ...`처럼 기존 state를 바꾼 뒤 같은 참조를 setter에 넘긴다.'
+  reality: React는 이전 값과 새 값을 비교한다. 같은 참조를 바꾸면 변경을 알아차리지 못한다.
+  diagnosticHint: 화면이 갱신되지 않으면 기존 state를 직접 바꿨는지 확인한다.
+  remediation:
+    lessonSection: react-core.data.props-state#pitfalls
+    exercises: [react-core.data.props-state.web-add-item]
+
+- id: react.mc.state-stale
+  concept: react.data.state
+  title: 이전 상태를 직접 참조해 갱신함
+  statement: 연속해서 `setCount(count + 1)`을 여러 번 불러 최신 값을 기준으로 계산된다고 생각한다.
+  reality: 같은 렌더의 count는 변하지 않아 연속 갱신이 하나로 합쳐질 수 있다. 함수형 setter를 쓴다.
+  diagnosticHint: 버튼을 여러 번 눌렀는데 한 번만 늘면 함수형 setter가 필요한지 확인한다.
+  remediation:
+    lessonSection: react-core.data.props-state#pitfalls
+    exercises: [react-core.data.props-state.impl-add-item]
+
+- id: react.mc.object-as-child
+  concept: react.lists.map
+  title: 객체를 JSX 자식으로 넣음
+  statement: '<li key={item.id}>{item}</li>처럼 객체를 그대로 화면 자식으로 넣는다.'
+  reality: React는 객체를 화면 자식으로 렌더링할 수 없다. item.name처럼 표시할 값을 꺼낸다.
+  diagnosticHint: >-
+    "Objects are not valid as a React child" 오류가 나면 객체를 그대로 넣었는지 본다.
+  remediation:
+    lessonSection: react-core.lists.render#pitfalls
+    exercises: [react-core.lists.render.buggy-object]
+
+- id: react.mc.index-key
+  concept: react.lists.keys
+  title: 배열 index를 key로 씀
+  statement: 항목이 추가·삭제·정렬되어도 key={index}가 안정적이라고 생각한다.
+  reality: index는 순서가 바뀌면 다른 항목에 붙어 React가 상태를 잘못 연결할 수 있다. 데이터의 id를 쓴다.
+  diagnosticHint: 목록을 정렬하거나 삭제한 뒤 입력 상태가 엉뚱한 항목에 남으면 key를 확인한다.
+  remediation:
+    lessonSection: react-core.lists.render#pitfalls
+    exercises: [react-core.lists.render.web-list]
+
+- id: react.mc.handler-called
+  concept: react.events.handlers
+  title: 렌더링 중에 이벤트 처리기를 호출함
+  statement: '<button onClick={handleClick()}>처럼 처리기를 바로 호출해 결과를 넘긴다.'
+  reality: 이벤트 속성에는 함수 참조를 넘긴다. handleClick()은 렌더링 중에 실행된다.
+  diagnosticHint: 클릭하지 않았는데 동작하거나 클릭해도 반응이 없으면 처리기 호출을 확인한다.
+  remediation:
+    lessonSection: react-core.events.forms#pitfalls
+    exercises: [react-core.events.forms.buggy-handler]
+
+- id: react.mc.input-uncontrolled
+  concept: react.forms.controlled
+  title: input을 value 없이 state와 연결함
+  statement: '<input onChange={handleChange} />처럼 value 없이 입력값을 state로 관리한다고 생각한다.'
+  reality: value가 state에서 오지 않으면 화면과 state가 어긋난다. value와 onChange를 함께 준다.
+  diagnosticHint: React가 value/onChange 경고를 내면 controlled input인지 확인한다.
+  remediation:
+    lessonSection: react-core.events.forms#pitfalls
+    exercises: [react-core.events.forms.web-input]
+
+- id: react.mc.effect-deps
+  concept: react.effects.useeffect
+  title: effect가 쓰는 값을 의존성 배열에서 뺌
+  statement: useEffect가 id를 읽는데 의존성 배열을 []로 둔다.
+  reality: id가 바뀌어도 effect가 다시 실행되지 않아 오래된 데이터가 남는다.
+  diagnosticHint: prop이나 state가 바뀌었는데 effect가 다시 실행되지 않으면 의존성 배열을 확인한다.
+  remediation:
+    lessonSection: react-core.effects.data#pitfalls
+    exercises: [react-core.effects.data.web-reload]
+
+- id: react.mc.async-state
+  concept: react.effects.async-data
+  title: Promise를 기다리지 않고 state에 저장함
+  statement: effect 안에서 Promise를 await하거나 then하지 않고 바로 setState에 넣는다.
+  reality: state에 Promise가 들어가 화면에 데이터가 보이지 않는다. Promise가 끝난 뒤 저장한다.
+  diagnosticHint: 화면에 [object Promise]나 빈 값이 보이면 Promise를 기다렸는지 확인한다.
+  remediation:
+    lessonSection: react-core.effects.data#pitfalls
+    exercises: [react-core.effects.data.buggy-effect]
+
+- id: react.mc.context-default
+  concept: react.context.provider
+  title: Provider 없이도 context 값이 내려간다고 생각함
+  statement: createContext의 기본값과 Provider의 값을 구분하지 않고, Provider를 두지 않아도 원하는 값이 내려간다고 생각한다.
+  reality: Provider가 없으면 createContext의 기본값을 쓴다. 값을 내려 줄 범위를 Provider로 감싼다.
+  diagnosticHint: 하위 컴포넌트가 기본값을 보여 주면 Provider가 빠졌는지 확인한다.
+  remediation:
+    lessonSection: react-core.composition.context#pitfalls
+    exercises: [react-core.composition.context.buggy-provider]
+
+- id: react.mc.children-prop
+  concept: react.composition.children
+  title: children에 JSX를 넣을 수 없다고 생각함
+  statement: children은 글자만 받는 일반 props라고 생각한다.
+  reality: children에는 JSX, 여러 요소, 다른 컴포넌트를 넣을 수 있다.
+  diagnosticHint: 태그 사이에 내용을 넣었는데 비어 보이면 children을 렌더링했는지 확인한다.
+  remediation:
+    lessonSection: react-core.composition.context#pitfalls
+    exercises: [react-core.composition.context.web-card]

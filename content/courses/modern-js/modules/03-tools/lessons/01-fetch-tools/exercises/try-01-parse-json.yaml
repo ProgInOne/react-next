@@ -1,0 +1,47 @@
+id: modern-js.tools.fetch-tools.try-parse-json
+type: implement_function
+difficulty: 1
+usage: try
+concepts:
+  - { id: javascript.network.fetch, weight: 1 }
+tags: [json, fetch, write-code]
+estimatedSeconds: 150
+prompt: |
+  `parseJson(text)`를 완성하세요. JSON 문자열을 객체로 바꿔 돌려주면 돼요.
+spec:
+  starter:
+    files:
+      - path: main.js
+        content: |
+          function parseJson(text) {
+            // 여기에 구현하세요.
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function parseJson(text) {
+            return JSON.parse(text);
+          }
+  entry: parseJson
+  checks:
+    - kind: call
+      id: parses
+      description: >-
+        JSON 문자열을 객체로 바꿉니다.
+      args: ['{"ok":true}']
+      expect: { equals: { ok: true } }
+hints:
+  - >-
+    JSON 문자열을 객체로 바꾸는 내장 객체가 있어요.
+  - >-
+    `JSON.parse(text)`를 써요.
+  - >-
+    `return JSON.parse(text);`
+explanation: |
+  `JSON.parse(text)`가 JSON 문자열을 객체로 바꿔요. response.json()도 본문을 읽은 뒤 같은 변환을 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

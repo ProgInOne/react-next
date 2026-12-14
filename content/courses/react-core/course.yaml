@@ -11,4 +11,4 @@ objectives:
   - useState로 상태를 만들고 이벤트에 반응해 화면을 다시 그릴 수 있다.
   - 배열을 map으로 목록으로 그리고 key를 올바르게 줄 수 있다.
   - 조건에 따라 다른 화면을 그리는 UI를 만들 수 있다.
-modules: [start]
+modules: [start, jsx, data, lists, events, effects, composition]

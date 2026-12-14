@@ -1,0 +1,83 @@
+id: react-core.composition.context.buggy-provider
+type: web_task
+difficulty: 3
+concepts:
+  - { id: react.context.provider, weight: 1 }
+tags: [react, context, debugging, provider]
+estimatedSeconds: 260
+prompt: |
+  화면에 `테마: light`가 보이는데 `테마: dark`가 보여야 해요. `ThemeContext.Provider`로 값을 내려 주도록 고치세요.
+spec:
+  focus: react
+  debugging: true
+  entry: src/main.jsx
+  starter:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { createContext, useContext } from 'react';
+
+          const ThemeContext = createContext('light');
+
+          function Toolbar() {
+            const theme = useContext(ThemeContext);
+            return <p>테마: {theme}</p>;
+          }
+
+          export default function App() {
+            return <Toolbar />;
+          }
+  solution:
+    files:
+      - path: src/main.jsx
+        content: |
+          import { createRoot } from 'react-dom/client';
+          import App from './App.jsx';
+          createRoot(document.getElementById('root')).render(<App />);
+      - path: src/App.jsx
+        content: |
+          import { createContext, useContext } from 'react';
+
+          const ThemeContext = createContext('light');
+
+          function Toolbar() {
+            const theme = useContext(ThemeContext);
+            return <p>테마: {theme}</p>;
+          }
+
+          export default function App() {
+            return (
+              <ThemeContext.Provider value="dark">
+                <Toolbar />
+              </ThemeContext.Provider>
+            );
+          }
+  viewports: [960]
+  timers: real
+  checks:
+    - kind: dom
+      id: theme
+      description: 테마가 dark로 보여야 합니다.
+      selector: p
+      expect:
+        text:
+          equals: '테마: dark'
+hints:
+  - >-
+    Provider가 없으면 createContext의 기본값 light를 써요.
+  - >-
+    `ThemeContext.Provider`로 Toolbar를 감싸요.
+  - >-
+    `<ThemeContext.Provider value="dark"><Toolbar /></ThemeContext.Provider>`
+explanation: |
+  Provider가 없으면 context는 `createContext('light')`의 기본값을 써요. `value="dark"`인 Provider로 감싸야 Toolbar가 dark를 읽어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

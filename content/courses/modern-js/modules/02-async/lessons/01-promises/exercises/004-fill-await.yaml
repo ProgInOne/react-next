@@ -1,0 +1,29 @@
+id: modern-js.async.promises.fill-await
+type: fill_blank
+difficulty: 2
+concepts:
+  - { id: javascript.async.await, weight: 1 }
+tags: [await, async]
+estimatedSeconds: 60
+prompt: |
+  `load()`가 Promise를 돌려줄 때, `async` 함수 안에서 결과 값을 받는 문장의 빈칸을 채우세요.
+spec:
+  mode: text
+  template: 'const value = {{blank:b1}} load();'
+  blanks:
+    - id: b1
+      accept: [await]
+hints:
+  - >-
+    Promise가 끝난 값을 꺼내는 키워드예요.
+  - >-
+    `async` 함수 안에서만 쓸 수 있어요.
+  - >-
+    `await load();`로 기다려요.
+explanation: |
+  `await load()`는 `load()`가 돌려준 Promise가 성공할 때까지 기다렸다가 그 값을 `value`에 넣어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -12,4 +12,4 @@ objectives:
   - useState의 상태와 setter를 구분하고, 이벤트 처리기에서 setter로 상태를 바꿀 수 있다.
   - 배열을 map으로 렌더링하고 각 항목에 안정적인 key를 줄 수 있다.
 practice:
-  targetCount: 4
+  targetCount: 10
