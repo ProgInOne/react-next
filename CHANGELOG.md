@@ -16,3 +16,12 @@
 - Playwright e2e: 레슨 읽기·본문 확인·직접 써 보기·연습 세트 4문제 흐름, 접근성 검사,
   Docker 이미지 기준 시각 회귀 2장. CI에 e2e·시각·접근성 작업과 `content:check:run:frozen`.
 - Phase 0 완료 보고서(`docs/reports/phase0.md`), 필수 체크 2개와 브랜치 보호.
+
+### Phase 1
+
+- React 샌드박스 v2: `react` 실행 모드, 러너 셸 안 esbuild-wasm 번들, 고정 React import map,
+  모듈 루프 가드, `/sandbox` React·wasm 자산, 로컬 전용 CSP.
+- `web_task` `focus: react`(여러 JSX 파일·entry·DOM/이벤트 체크), JSX/TSX 편집기·포맷.
+- React 핵심 첫 단원: 직접 써 보기 1, 연습 4, 확인 1, 개념 4, 오개념 4.
+- React e2e·접근성·Docker 기준 시각 회귀 2장, 콜드/웜 번들 측정.
+- Phase 1 완료 보고서(`docs/reports/phase1.md`)와 결정 D-010~D-012.

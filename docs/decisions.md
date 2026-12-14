@@ -83,3 +83,44 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
   쓰지 않습니다.
 - e2e CI 작업은 같은 이미지에서 `content:check:run:frozen`도 실행해 실행 검증과 시각·접근성을
   한 번에 확인합니다.
+
+## D-010. React 샌드박스 v2: 셸 안 esbuild-wasm 번들 + 고정 React import map — `확정`
+- 2026-12-14, Phase 1 구현 결정.
+- **`RunPlan.mode: 'react'`를 앱 소유 러너에 더하고 `RunResult`는 v1 모양을 유지합니다.**
+  React 파일은 `RunFile.language: 'jsx' | 'tsx'`로 보내고, entry는 `.jsx`/`.tsx`입니다.
+  `content:check:run`, 러너 테스트, 웹 실행 훅은 같은 `RunPlan`/`RunResult` 계약을 씁니다.
+- **번들링은 러너 셸 안에서 합니다.** JSX/TSX 파일을 `esbuild-wasm`으로 번들하고, React/ReactDOM은
+  external로 두어 문서의 import map이 고정 버전(React 19.3.1) ES 모듈을 공급합니다.
+  esbuild-wasm은 자체 Web Worker에서 실행되고, 가상 파일 시스템 밖의 npm 패키지는 거부합니다.
+- **고정 React 자산은 앱 서버가 로컬에서 제공합니다.** `/sandbox/react.js`,
+  `/sandbox/react-dom-client.js`, `/sandbox/react-jsx-runtime.js`, `/sandbox/react-dom.js`와
+  `/sandbox/esbuild.wasm`을 CORS로 제공합니다. CDN과 외부 네트워크는 쓰지 않습니다.
+- **하네스는 계측된 ES 모듈을 blob 모듈 스크립트로 실행하고 첫 렌더를 기다립니다.** acorn의
+  module 모드 계측으로 기존 루프 가드를 유지합니다. 번들 오류 위치는 entry 파일 기준으로
+  매핑하고, 원본 JSX 줄 번호 매핑은 Phase 2 이후 과제로 둡니다.
+- **CSP는 로컬 자산과 wasm만 허용합니다.** 셸 CSP에 `'wasm-unsafe-eval'`과
+  `http://*.localhost:*`·`http://127.0.0.1:*`·`http://localhost:*`를 더했습니다.
+  `'unsafe-eval'`은 없고, 외부 호스트는 허용하지 않습니다. E2E에서 외부 요청 0, CSP 위반 0을
+  확인했습니다.
+- **측정 훅**: 셸이 `bundle` 제어 메시지로 번들 크기·시간을 보내고, `RunnerHost.stats.lastBundle`과
+  `onBundle`으로 노출합니다. E2E는 `window.__proginoneRunnerBundles`에서 읽습니다.
+
+## D-011. React 문제는 `web_task`의 `focus: react`로, JSX/TSX 편집기 추가 — `확정`
+- 2026-12-14, Phase 1 구현 결정.
+- 기존 `web_task`를 재사용합니다. `focus: 'react'`이면 starter/solution이 여러 파일을 가질 수
+  있고 `entry`가 필수입니다. 체크는 기존 `dom`·`event` 체크를 그대로 씁니다.
+- 답안은 기존 `{ files }`, 초안 저장, 튜터 `currentCode`, 실행 결과 저장 규약을 유지합니다.
+- 에디터 언어에 `jsx`(JavaScript + JSX)와 `tsx`(TypeScript + JSX)를 더하고 Prettier `babel`·
+  `typescript` 파서로 포맷합니다. `web_task` 공개 사양에 `entry`를 더합니다.
+- 임의 npm 패키지 import는 러너가 거부합니다. React와 상대 경로 파일만 쓸 수 있습니다.
+
+## D-012. Phase 1 완료 기준과 측정 예산 — `확정`
+- 2026-12-14, Phase 1 구현 결정.
+- 완료 기준: React 레슨에서 JSX 편집→실행/미리보기→채점, React 연습 세트 완주, 접근성·시각
+  회귀 통과, 외부 요청·CSP 위반 0.
+- 측정 예산(로컬 Docker 기준, 여유 포함): 콜드 번들 ≤ 1,500ms, 웜 번들 ≤ 100ms, 데모 번들
+  ≤ 100KB, 콜드 실행 ≤ 3,000ms. Phase 1 측정은 콜드 번들 593ms, 웜 9ms, 번들 529B,
+  콜드 실행 1,263ms, 웜 142ms로 예산 안입니다.
+- React 런타임 자산(react-dom-client 215,748B, react 10,228B, jsx-runtime 1,060B,
+  esbuild.wasm 13,978,850B)은 로컬 서버가 제공합니다. 매 셸 `no-store`라 콜드 시작 비용이
+  있고, Phase 2에서 캐시·자산 최적화를 검토합니다.
