@@ -1,0 +1,10 @@
+{
+  "name": "proginone-next-runtime",
+  "private": true,
+  "description": "Fixed Next.js runtime baked into the Phase 3 runner image",
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

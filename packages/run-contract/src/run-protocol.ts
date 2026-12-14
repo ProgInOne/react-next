@@ -311,6 +311,14 @@ export const observationStepSchema = z.discriminatedUnion('op', [
     id: stepIdSchema,
     rules: z.array(str(100)).max(100).optional(),
   }),
+  /** Next.js server runs (Phase 3): an HTTP request to the started app. */
+  z.object({
+    op: z.literal('http'),
+    id: stepIdSchema,
+    path: z.string().max(1_000).startsWith('/'),
+    method: z.enum(['GET', 'POST']).default('GET'),
+    body: z.string().max(100_000).optional(),
+  }),
 ]);
 export type ObservationStep = z.infer<typeof observationStepSchema>;
 export type ObservationOp = ObservationStep['op'];
@@ -427,6 +435,14 @@ export const observationSchema = z.discriminatedUnion('op', [
       )
       .max(500),
   }),
+  z.object({
+    op: z.literal('http'),
+    ...obsBase,
+    statusCode: z.int().min(0).max(599).nullable(),
+    headers: z.record(str(200), str(10_000)).default({}),
+    body: str(500_000).default(''),
+    truncated: z.boolean().default(false),
+  }),
 ]);
 export type Observation = z.infer<typeof observationSchema>;
 export type ObservationOf<Op extends ObservationOp> = Extract<Observation, { op: Op }>;
@@ -448,16 +464,17 @@ export type RunResult = z.infer<typeof runResultSchema>;
 
 // ── Run plan (server → web app → runner) ─────────────────────────────────────
 
-export const RUN_MODES = ['js-console', 'dom', 'preview', 'react'] as const;
+export const RUN_MODES = ['js-console', 'dom', 'preview', 'react', 'next'] as const;
 export const RUN_PURPOSES = ['interactive', 'grading', 'verification'] as const;
 
 /**
- * `react` is this app's extension (Phase 1): the shell bundles JSX/TSX files with esbuild-wasm
- * and renders them in the sandboxed DOM. Its result has the same v1 shape as `dom`.
+ * `react` is this app's Phase 1 extension: the shell bundles JSX/TSX files with esbuild-wasm and
+ * renders them in the sandboxed DOM. `next` is the Phase 3 extension: the server runs a Next.js
+ * project in an isolated container and observes HTTP responses. Both keep the v1 result shape.
  */
 export const runFileSchema = z.object({
   path: z.string().regex(/^[a-z0-9][a-z0-9._/-]{0,63}$/i),
-  language: z.enum(['html', 'css', 'js', 'jsx', 'tsx']),
+  language: z.enum(['html', 'css', 'js', 'jsx', 'tsx', 'json']),
   content: z.string().max(200_000),
 });
 export type RunFile = z.infer<typeof runFileSchema>;

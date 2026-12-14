@@ -88,6 +88,7 @@ export const EMPTY_PAYLOAD: { [Op in ObservationOp]: Payload<Op> } = {
   advance: {},
   waitSettled: { settled: false },
   a11y: { violations: [] },
+  http: { statusCode: null, headers: {}, body: '', truncated: false },
 };
 
 /** Thrown by steps the v0.1 runner does not implement; reported as `status: 'skipped'`. */
@@ -402,6 +403,10 @@ const a11y: StepFn<'a11y'> = () => {
   throw new UnsupportedStep('접근성 검사(a11y)는 아직 지원하지 않습니다.');
 };
 
+const http: StepFn<'http'> = () => {
+  throw new UnsupportedStep('HTTP 검사는 Next.js 서버 러너에서만 실행합니다.');
+};
+
 const STEPS: { [Op in ObservationOp]: StepFn<Op> } = {
   callFunction,
   readGlobal,
@@ -414,6 +419,7 @@ const STEPS: { [Op in ObservationOp]: StepFn<Op> } = {
   advance,
   waitSettled,
   a11y,
+  http,
 };
 
 /** Runs one step. Rejects with whatever the step throws; the caller sets the status. */

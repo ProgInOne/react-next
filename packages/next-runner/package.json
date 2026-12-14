@@ -1,0 +1,20 @@
+{
+  "name": "@proginone/next-runner",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js 학습 프로젝트를 격리 컨테이너에서 빌드·실행하고 HTTP를 검사하는 서버 러너",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "spike": "node src/spike.ts"
+  },
+  "dependencies": {
+    "@proginone/run-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2"
+  }
+}
