@@ -25,3 +25,11 @@
 - React 핵심 첫 단원: 직접 써 보기 1, 연습 4, 확인 1, 개념 4, 오개념 4.
 - React e2e·접근성·Docker 기준 시각 회귀 2장, 콜드/웜 번들 측정.
 - Phase 1 완료 보고서(`docs/reports/phase1.md`)와 결정 D-010~D-012.
+
+### Phase 2
+
+- 분량 기준 제품 목표화: JavaScript 10~20, React 8~12, 개념 최소, 유형 구성비(D-013).
+- 모던 JavaScript 3모듈과 React 핵심 7모듈, 승인 연습 100·확인 10·직접 써 보기 10·예제 1.
+- React 오류 소스맵, 안정적 자산 캐시, React 입력 이벤트, 첫 화면 gzip 250KB 번들 예산(D-014).
+- e2e 11개: 모던 JS 10문제 세트 완주, React 항목 채점, 접근성 2, 시각 4.
+- Phase 2 완료 보고서(`docs/reports/phase2.md`).

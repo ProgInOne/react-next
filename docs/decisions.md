@@ -124,3 +124,33 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - React 런타임 자산(react-dom-client 215,748B, react 10,228B, jsx-runtime 1,060B,
   esbuild.wasm 13,978,850B)은 로컬 서버가 제공합니다. 매 셸 `no-store`라 콜드 시작 비용이
   있고, Phase 2에서 캐시·자산 최적화를 검토합니다.
+
+## D-013. Phase 2 콘텐츠 구조와 분량 기준 — `확정`
+- 2026-12-14, Phase 2 구현 결정.
+- 콘텐츠는 모던 JavaScript 3모듈(ES 모듈, 비동기/Promise, fetch·Vite)과 React 핵심 7모듈
+  (컴포넌트 사고, JSX, props/state, 리스트/key, 이벤트/폼, useEffect/데이터,
+  컴포지션/context)로 구성합니다. 각 모듈은 1단원, 각 단원은 승인 연습 10문제입니다.
+- **분량 기준을 제품 목표로 되돌립니다.**
+  - JavaScript: 단원 10~20문제, 주 개념 최소 4문제, 유형 구성비 개념 25%·코드 25%·디버깅 20%·
+    구현 20%·응용 10%.
+  - React: 단원 8~12문제, 주 개념 최소 2문제, 유형 구성비 개념 25%·코드 12.5%·디버깅 12.5%·
+    구현 50%·응용 0%(허용 ±10%p). React 문제는 다중 파일 컴포넌트 구현이 중심이라 구현 비중을
+    높였습니다. `web_task`는 단원의 50%를 넘지 않게 유지합니다.
+  - `unit-count`·`concept-min`·`type-mix`·`type-diversity`는 오류, `unit-count-over`와
+    `assessment-coverage`는 경고입니다. Phase 2에는 단원 평가가 없습니다.
+- React 문제 배치: 개념 2, 코드 2, 디버깅 1, 구현 4, 응용 1의 10문제를 기본으로 하고,
+  주 개념 두 개에 각 4문제 이상을 배분합니다.
+
+## D-014. React 실행 기반 개선: 소스맵·자산 캐시·입력 이벤트·번들 예산 — `확정`
+- 2026-12-14, Phase 2 구현 결정.
+- **오류 소스맵**: esbuild의 external source map을 셸에서 `@jridgewell/trace-mapping`으로 해석해
+  React 번들 오류를 원본 `src/*.jsx` 파일과 줄로 매핑합니다. 루프 가드 삽입으로 열이 달라질 수
+  있는 줄은 줄 번호만 신뢰합니다.
+- **자산 캐시**: React/ES 모듈과 wasm URL에 `?v=<고정 버전>`을 붙이고, 셸은 자산 origin을
+  per-shell 사이트가 아닌 안정적인 `localhost`(또는 같은 사이트)로 계산합니다. 자산 응답은
+  `Cache-Control: public, max-age=31536000, immutable`이라 셸 사이에서 브라우저 캐시를 재사용합니다.
+- **입력 이벤트**: 채점기의 `input`/`change` dispatch는 DOM 프로토타입의 value setter를 써서
+  React의 value tracker를 우회합니다. 그래야 controlled input의 `onChange`가 실제 편집처럼
+  발생하고 폼 제출 검사가 동작합니다.
+- **번들 예산**: 첫 화면 `index-*.js`의 gzip 크기가 250KB 이하여야 합니다(`pnpm check:bundle`).
+  CI `check` 작업에 포함합니다.
