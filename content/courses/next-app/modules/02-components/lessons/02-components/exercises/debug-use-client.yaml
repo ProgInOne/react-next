@@ -1,0 +1,58 @@
+id: next-app.components.components.debug-use-client
+type: fix_bug
+difficulty: 3
+concepts:
+  - id: next.components.client
+    weight: 1
+tags:
+  - next
+  - components
+  - debugging
+estimatedSeconds: 180
+prompt: 파일이 Client Component인지 판단하는 `isClientFile`이 항상 true를 돌려줘요. 첫 줄의 `'use
+  client'`만 보고 판단하도록 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function isClientFile(source) {
+            return true;
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function isClientFile(source) {
+            return source.trimStart().startsWith("'use client'");
+          }
+  entry: isClientFile
+  checks:
+    - kind: call
+      id: client
+      description: 지시문이 있는 파일은 true여야 합니다.
+      args:
+        - |-
+          'use client';
+          export default function A() {}
+      expect:
+        equals: true
+    - kind: call
+      id: server
+      description: 지시문이 없는 파일은 false여야 합니다.
+      visible: false
+      args:
+        - export default function A() {}
+      expect:
+        equals: false
+  bugDescription: "`isClientFile`가 모든 파일을 Client Component로 판단해요."
+hints:
+  - "`use client`는 파일 맨 위에 있어요."
+  - 앞쪽 공백을 무시하려면 `trimStart()`를 써요.
+  - "`source.trimStart().startsWith(\"'use client'\")`를 확인하세요."
+explanation: 지시문이 파일 맨 위에 있을 때만 Client Component예요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

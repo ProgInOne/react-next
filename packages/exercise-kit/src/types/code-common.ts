@@ -56,6 +56,7 @@ export function languageOf(path: string): RunFile['language'] | null {
   if (/\.tsx$/i.test(path)) return 'tsx';
   if (/\.css$/i.test(path)) return 'css';
   if (/\.html?$/i.test(path)) return 'html';
+  if (/\.json$/i.test(path)) return 'json';
   return null;
 }
 
@@ -85,7 +86,7 @@ export function toRunFiles(
 }
 
 export interface PlanInput {
-  mode: 'js-console' | 'dom' | 'react';
+  mode: 'js-console' | 'dom' | 'react' | 'next';
   files: RunFile[];
   entry: string;
   checks: readonly Check[];
@@ -98,6 +99,8 @@ export interface PlanInput {
 
 const GRADING_DURATION_MS = 10_000;
 const INTERACTIVE_DURATION_MS = 3_000;
+/** Next builds take seconds; the container runner bounds the whole run with the same limit. */
+const NEXT_DURATION_MS = 180_000;
 const VIEWPORT_HEIGHT = 800;
 
 export function buildCheckRunPlan(input: PlanInput): RunPlan {
@@ -119,7 +122,11 @@ export function buildCheckRunPlan(input: PlanInput): RunPlan {
     timers,
     limits: {
       maxDurationMs:
-        input.options.purpose === 'interactive' ? INTERACTIVE_DURATION_MS : GRADING_DURATION_MS,
+        input.mode === 'next'
+          ? NEXT_DURATION_MS
+          : input.options.purpose === 'interactive'
+            ? INTERACTIVE_DURATION_MS
+            : GRADING_DURATION_MS,
       ...(input.checkTimeoutMs === undefined ? {} : { checkTimeoutMs: input.checkTimeoutMs }),
     },
     checks: compiled.bundle,
@@ -178,7 +185,7 @@ export function gradeWithChecks(input: CheckGradeInput): GradeResult {
 /** Static verification shared by check-based types. */
 export function verifyChecks(
   checks: readonly Check[],
-  options: { allowDom: boolean; hasEntry: boolean },
+  options: { allowDom: boolean; hasEntry: boolean; allowHttp?: boolean },
 ): VerifyIssue[] {
   const issues: VerifyIssue[] = [];
   const decisive = checks.filter(
@@ -197,6 +204,14 @@ export function verifyChecks(
         severity: 'error',
         code: 'CHECK_NEEDS_DOM',
         message: `${check.kind} 체크는 이 유형에서 쓸 수 없습니다.`,
+        path: `checks.${i}`,
+      });
+    }
+    if (check.kind === 'http' && options.allowHttp !== true) {
+      issues.push({
+        severity: 'error',
+        code: 'CHECK_NEEDS_HTTP',
+        message: 'http 체크는 Next.js 서버 문제에서만 쓸 수 있습니다.',
         path: `checks.${i}`,
       });
     }

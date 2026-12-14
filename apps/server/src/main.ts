@@ -8,7 +8,7 @@ import { createProvider } from '@proginone/server-kit/ai/provider';
 import { TUTOR_PROFILE } from './ai/tutor-profile.ts';
 import { ConfigError } from '@proginone/server-kit/config';
 import { REACT_NEXT_APP, loadReactNextConfig } from './config/app.ts';
-import { REACT_NEXT_LANGUAGE } from './config/language.ts';
+import { createReactNextLanguage } from './config/language.ts';
 import { ENV_KEYS } from '@proginone/server-kit/config/schema';
 import { UserDb } from '@proginone/learner-store/connection';
 import { resolveContentAliases } from '@proginone/learner-store/content-aliases';
@@ -39,6 +39,7 @@ import { MemoryService } from '@proginone/server-kit/tutor/memory';
 import { TutorService } from '@proginone/server-kit/tutor/tutor';
 import { NextRunner } from '@proginone/next-runner';
 import { reactNextExtensions } from './http/extensions.ts';
+import { FakeNextRunner } from './http/fake-next-runner.ts';
 import { APP_VERSION } from './version.ts';
 
 // Startup order: docs/design/system-architecture.md#앱-시작-절차.
@@ -109,9 +110,15 @@ try {
 
 ensureLearner(userDb);
 
+// One runner for grading and the async preview route; the image is built on the first Next run.
+// E2E sets `PROGINONE_NEXT_RUNNER=fake` so CI never starts Docker (D-015).
+const fakeNext = process.env['PROGINONE_NEXT_RUNNER'] === 'fake';
+if (fakeNext) log.warn('테스트용 Next 러너를 사용합니다 (E2E 전용).');
+const nextRunner = fakeNext ? new FakeNextRunner() : new NextRunner();
+
 let content: ContentAccess;
 try {
-  content = ContentAccess.open(config.contentDbPath, REACT_NEXT_LANGUAGE);
+  content = ContentAccess.open(config.contentDbPath, createReactNextLanguage(nextRunner));
 } catch (e) {
   log.error({ err: e, path: config.contentDbPath }, (e as Error).message);
   userDb.close();
@@ -227,7 +234,7 @@ const app = createApp({
   ai: { ai, tutor, memory, evaluator },
   maintenance,
   version: APP_VERSION,
-  extensions: reactNextExtensions({ nextRunner: new NextRunner() }),
+  extensions: reactNextExtensions({ nextRunner }),
   ...(config.mode === 'production' ? { webDistDir } : {}),
 });
 if (config.mode === 'production' && !existsSync(join(webDistDir, 'index.html'))) {

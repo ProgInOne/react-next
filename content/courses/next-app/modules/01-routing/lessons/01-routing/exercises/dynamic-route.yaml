@@ -1,0 +1,82 @@
+id: next-app.routing.routing.dynamic-route
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.routing.links
+    weight: 1
+tags:
+  - next
+  - app-router
+  - routing
+estimatedSeconds: 300
+prompt: "`/posts/hello`에서 글 제목 `hello`를 보여 주도록 동적 경로 page를 완성하세요."
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>글 목록</h1>
+            );
+          }
+      - path: src/app/posts/[slug]/page.jsx
+        content: |
+          export default async function Page({ params }) {
+            return <h1>글</h1>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>글 목록</h1>
+            );
+          }
+      - path: src/app/posts/[slug]/page.jsx
+        content: |
+          export default async function Page({ params }) {
+            const { slug } = await params;
+            return <h1>{slug}</h1>;
+          }
+  checks:
+    - kind: http
+      id: post
+      description: "`/posts/hello`에 hello가 보여야 합니다."
+      path: /posts/hello
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: hello
+      requirement: "`/posts/hello`에 hello가 보여야 합니다."
+hints:
+  - 동적 경로 폴더 이름은 `[slug]`예요.
+  - Next 15의 `params`는 Promise예요.
+  - "`const { slug } = await params;`로 값을 꺼내세요."
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

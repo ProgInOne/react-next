@@ -202,3 +202,31 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **구현(2026-12-14)**: core PR [#68](https://github.com/ProgInOne/core/pull/68)로 제안 A를
   병합하고 `next` `0.14.0-next.20261214095038`을 배포했습니다. 기존 단일 값은 그대로 동작합니다.
   이 앱은 그 사전 배포판으로 검증했고, 정식 릴리스 뒤 버전을 바꿉니다.
+
+## D-017. Next.js 문제는 `web_task` `focus: 'next'`와 `http` 체크로 — `확정`
+- 2026-12-14, Phase 4 실행 기반.
+- **결정**: 기존 `web_task`에 `focus: 'next'`를 더하고, `src/app` 아래 App Router 프로젝트를 starter/solution으로 둡니다. React·DOM·project focus는 그대로입니다.
+- **체크**: 새 `http` 체크 종류(status·headers·body)를 추가했습니다. `http`는 Next 문제에서만 쓰고, 실행 계획의 `http` 관측을 서버가 평가합니다. 기존 DOM/이벤트/CSS 체크는 Next에서 거절합니다.
+- **실행 계획**: `mode: 'next'`, `maxDurationMs` 180초. `RunPlan` 파일 경로는 Next 동적 세그먼트(`[slug]`)를 허용합니다.
+- **렌더러**: `NextRunPanel`이 빌드 로그와 HTTP 상태를 보여 주고, 테스트 탭은 기존 체크 목록을 씁니다.
+- 대안: Next 전용 새 문제 유형은 검사·렌더러·콘텐츠 도구를 중복시켜 고르지 않았습니다.
+
+## D-018. Next 결과 채널은 stdout 마커와 비루트 실행으로 보호 — `확정`
+- 2026-12-14, Phase 4 보안 보강.
+- **문제**: Phase 3에서는 러너가 `/result/result.json`에 결과를 썼습니다. 학습자 서버 코드가 같은 파일을 덮어써 채점을 위조할 수 있었고, macOS Docker의 바인드 마운트는 디렉터리 권한만으로 이를 막지 못했습니다(`forged.txt` 쓰기 성공).
+- **결정**: 결과 디렉터리를 없앴습니다. 호스트가 무작위 마커와 검사 목록을 env로 넘기고, 러너가 마커가 붙은 한 줄을 stdout으로 씁니다. 학습자 `next build`/`next start`는 uid 1000(`node`)으로 실행하고 env에서 마커·검사를 제거합니다. 호스트는 stdout의 마커 줄만 읽습니다.
+- **검증**: 학습자 라우트가 `/result/forged.txt`를 쓰려 하면 `ENOENT`로 실패하고 `forged:false`를 돌려줍니다. 실제 프로젝트(`home-page`, `dynamic-route`, `project-capstone`)는 모두 HTTP 200으로 채점됐습니다.
+- **컨테이너 권한**: `--cap-drop ALL`에 `SETUID`·`SETGID`·`KILL`만 추가합니다(자식 uid 낮추기·종료). 나머지 격리는 D-015와 같습니다.
+- 남은 한계: 결과 마커는 학습자 프로세스에 노출되지 않지만, 호스트와 컨테이너가 같은 Docker 데몬을 씁니다. Docker 소켓은 학습자에게 노출하지 않습니다.
+
+## D-019. Next 미리보기는 앱의 비동기 라우트로 — `확정`
+- 2026-12-14, Phase 4 실행 UI.
+- **결정**: 웹은 Next `web_task`에 `useNextItemRuntime`을 주입해 `/next-runs`를 시작·폴링하고 `NextRunPanel`에 빌드·HTTP 결과를 보여 줍니다. 제출은 파일만 보내고 서버의 `RunSource`가 다시 실행해 채점합니다(브라우저 실행 결과를 신뢰하지 않음).
+- **직접 써 보기**: `TryItSlot`도 Next면 같은 라우트로 미리보기하고, 확인은 `try-attempts`에 파일만 보냅니다.
+- **CI**: 실제 Next 컨테이너 대신 `PROGINONE_NEXT_RUNNER=fake`를 씁니다. 가짜 러너는 파일 내용으로 성공/실패와 HTTP 관측을 만들며, Docker 검증은 로컬에서 합니다(D-015).
+
+## D-020. Next.js 콘텐츠는 7단원·Next 전용 분량 기준 — `확정`
+- 2026-12-14, Phase 4 콘텐츠.
+- **구성**: `next-app` 과정 7단원 — App Router 라우팅, Server/Client Components, 데이터·캐싱, Route Handler·Server Action, 로딩·에러·404, 환경 변수·배포, 통합 프로젝트.
+- **분량**: 단원당 연습 8개(개념 2·코드 1·디버깅 1·구현 4). `next` 분량 가족은 React와 같은 단원·개념 최소 기준과 유형 구성비(개념 25%·코드 12.5%·디버깅 12.5%·구현 50%)를 씁니다.
+- **실행 검증**: `content:check:run`은 Next 문제를 브라우저 러너에서 건너뛰고, 실제 Docker 검증은 대표 문제(라우팅·동적 경로·통합 프로젝트)로 합니다.

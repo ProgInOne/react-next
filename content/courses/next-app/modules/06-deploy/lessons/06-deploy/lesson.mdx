@@ -1,0 +1,104 @@
+<Section kind="objectives">
+- 환경 변수와 배포의 핵심 개념을 설명할 수 있어요.
+- 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+배포할 때는 화면뿐 아니라 제목·설명, 비밀 값, 렌더링 시점을 함께 정해요. Next.js는 metadata와 환경 변수, 동적 설정으로 이를 표현해요.
+
+이 단원에서는 <ConceptLink to="next.deploy.metadata">metadata</ConceptLink>, <ConceptLink to="next.deploy.env">env</ConceptLink>, <ConceptLink to="next.deploy.dynamic">dynamic</ConceptLink>를 함께 연습해요.
+</Section>
+
+<Section kind="principle">
+### metadata
+
+```jsx
+export const metadata = {
+  title: '할 일 앱',
+  description: '오늘의 할 일을 관리해요.',
+};
+```
+
+### 환경 변수
+
+```jsx
+export default function Page() {
+  return <p>{process.env.NODE_ENV}</p>;
+}
+```
+
+### 동적 렌더링
+
+```jsx
+export const dynamic = 'force-dynamic';
+
+export default function Page() {
+  return <p>{new Date().toISOString()}</p>;
+}
+```
+</Section>
+
+<Section kind="examples">
+```jsx
+export const metadata = { title: '배포 연습' };
+export const dynamic = 'force-dynamic';
+
+export default function Page() {
+  return <h1>배포 준비 완료</h1>;
+}
+```
+
+metadata는 head에, dynamic은 렌더링 시점에 영향을 줘요.
+</Section>
+
+<Section kind="walkthrough">
+1. Next.js가 metadata를 읽어 문서 제목과 설명을 만들어요.
+2. 서버 코드의 process.env는 배포 환경 값을 읽어요.
+3. `NEXT_PUBLIC_` 값만 브라우저 번들에 들어가요.
+4. force-dynamic이면 요청마다 page를 다시 렌더링해요.
+</Section>
+
+<Section kind="pitfalls">
+- 비밀 값에 `NEXT_PUBLIC_`을 붙이지 않아요.
+- metadata는 Server Component에서 내보내요.
+- 실시간 값에는 동적 렌더링을 켜요.
+
+<Pitfall misconception="next.mc.env-public">
+<Wrong>모든 환경 변수가 브라우저에 노출된다고 생각함</Wrong>
+<Actual>`NEXT_PUBLIC_`이 붙은 값만 브라우저로 가요.</Actual>
+<Right>비밀 값은 서버에서만 읽고 클라이언트에 넘기지 않아요.</Right>
+</Pitfall>
+
+<Pitfall misconception="next.mc.metadata-client">
+<Wrong>metadata를 Client Component에서 내보내도 된다고 생각함</Wrong>
+<Actual>metadata는 Server Component에서 내보내요.</Actual>
+<Right>브라우저 컴포넌트는 head를 직접 만들지 않아요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+배포 전에 metadata, 환경 변수, 캐시·렌더링 설정을 점검해요. 빌드 결과가 환경에 따라 달라지는 값은 동적 렌더링으로 옮겨요.
+</Section>
+
+<Section kind="check">
+개념을 확인해 보세요.
+
+<InlineExercise ref="next-app.deploy.deploy.check-deploy" />
+</Section>
+
+<Section kind="practice">
+직접 만들어 보세요.
+
+<TryIt ref="next-app.deploy.deploy.try-deploy" />
+</Section>
+
+<Section kind="summary">
+- metadata, env, dynamic의 역할을 구분해요.
+- 작은 화면을 만들고 HTTP 검사로 결과를 확인해요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 지금까지 배운 것을 모아 통합 프로젝트를 완성해요.
+</Section>

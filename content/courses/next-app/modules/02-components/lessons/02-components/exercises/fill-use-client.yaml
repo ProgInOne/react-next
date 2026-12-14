@@ -1,0 +1,36 @@
+id: next-app.components.components.fill-use-client
+type: fill_blank
+difficulty: 2
+concepts:
+  - id: next.components.client
+    weight: 1
+tags:
+  - next
+  - components
+estimatedSeconds: 90
+prompt: 버튼 클릭을 처리하는 Client Component의 첫 줄을 완성하세요.
+spec:
+  mode: text
+  template: |
+    {{blank:directive}}
+
+    import { useState } from 'react';
+
+    export default function Toggle() {
+      const [on, setOn] = useState(false);
+      return <button onClick={() => setOn(!on)}>{on ? '켜짐' : '꺼짐'}</button>;
+    }
+  blanks:
+    - id: directive
+      accept:
+        - "'use client';"
+hints:
+  - 빈칸에는 코드 조각 하나가 들어가요.
+  - 따옴표와 세미콜론까지 맞춰 보세요.
+  - 정답은 한 가지 형태예요.
+explanation: "`'use client';`가 파일을 Client Component 경계로 만들어요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

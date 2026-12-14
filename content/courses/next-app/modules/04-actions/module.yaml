@@ -1,0 +1,5 @@
+id: next-app.actions
+title: Route Handler와 Server Action
+summary: Route Handler로 API를 만들고, Server Action으로 폼 변경을 서버에서 처리합니다.
+lessons:
+  - actions

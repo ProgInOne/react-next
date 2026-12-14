@@ -2,19 +2,90 @@ import type { PreviewStatus, RenderableExercise } from '@proginone/exercise-kit-
 import type { RunResult } from '@proginone/run-contract';
 import type { ItemRuntime, ItemRuntimeInput } from '@proginone/web-kit/language';
 import { useEffect, useRef, useState } from 'react';
+import { runNextApp } from '../../api/next-runs.ts';
 import { fetchRunPlan } from '../../api/queries.ts';
 import { examplePlan, statusMessage } from '../runner/plans.ts';
 import { codeFilesOf, runSummaryOf } from '../tutor/context.ts';
+import { codeFilesOfAnswer } from './code-files.ts';
+import { isNextWebTask, previewChecks } from './next-preview.ts';
 import { CODE_TYPES } from './types.ts';
 import { useExerciseRunner } from './useExerciseRunner.ts';
 
 /**
- * `run.useItemRuntime` of this app's language kit (D-004): the browser runs the learner's code
- * (packages/runner, loaded with the first item that runs). The shared practice item asks it for
- * the run button and result, the grading run before a submission, the web task preview and the
- * predict-output "실제로 실행", and what the tutor may see. React/Next runtimes join in later phases.
+ * `run.useItemRuntime` of this app's language kit (D-004, D-016). React/code problems run in the
+ * browser (packages/runner); a Next.js `web_task` gets a preview runtime that starts the app's
+ * async container route, while the server grades the submitted files on its own. The shared
+ * practice item is keyed by item id, so the kind is fixed for the hook's lifetime.
  */
 export function useReactNextItemRuntime(input: ItemRuntimeInput): ItemRuntime {
+  const exercise = input.exercise as RenderableExercise;
+  const isNext = isNextWebTask(exercise);
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- item keyed; kind fixed per item
+  return isNext ? useNextItemRuntime(input) : useBrowserItemRuntime(input);
+}
+
+/**
+ * Next.js `web_task`: "실행" starts the container route and shows the build log and HTTP
+ * observations. Submission sends only the files; the server's `RunSource` runs and grades them.
+ */
+function useNextItemRuntime(input: ItemRuntimeInput): ItemRuntime {
+  const { view, answer, onError, clearError } = input;
+  const exercise = input.exercise as Extract<RenderableExercise, { typeId: 'web_task' }>;
+  const [running, setRunning] = useState(false);
+  const [run, setRun] = useState<RunResult | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const work = useRef({ answer, run });
+  useEffect(() => {
+    work.current = { answer, run };
+  });
+  useEffect(
+    () => () => {
+      abort.current?.abort();
+    },
+    [],
+  );
+
+  const start = async () => {
+    if (running || !view.requiresRun) return;
+    const controller = new AbortController();
+    abort.current = controller;
+    setRunning(true);
+    clearError();
+    try {
+      const files = codeFilesOfAnswer(answer) ?? [];
+      setRun(await runNextApp(files, previewChecks(exercise.spec), controller.signal));
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) onError(e);
+    } finally {
+      abort.current = null;
+      setRunning(false);
+    }
+  };
+
+  return {
+    rendererProps: {
+      onRun: () => void start(),
+      onStop: () => abort.current?.abort(),
+      running,
+      run,
+    },
+    // Next grades on the server from the files; the browser sends no run result.
+    beforeSubmit: () => Promise.resolve({}),
+    reset: () => {
+      setRun(null);
+    },
+    note: run ? (statusMessage(run) ?? run.errors[0]?.message ?? null) : null,
+    onRunShortcut: () => void start(),
+    tutor: {
+      code: () => codeFilesOf(work.current.answer),
+      run: (checks) => runSummaryOf(work.current.run, checks),
+      hasRun: run !== null,
+    },
+  };
+}
+
+/** Browser-run problems: React, DOM, JS output and the predict-output "실제로 실행". */
+function useBrowserItemRuntime(input: ItemRuntimeInput): ItemRuntime {
   const { view, answer, graded, submitting, onError, clearError } = input;
   const exercise = input.exercise as RenderableExercise;
   const isCode = CODE_TYPES.has(exercise.typeId);

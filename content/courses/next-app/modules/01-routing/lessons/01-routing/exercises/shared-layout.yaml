@@ -1,0 +1,84 @@
+id: next-app.routing.routing.shared-layout
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.routing.layouts
+    weight: 1
+tags:
+  - next
+  - app-router
+  - routing
+estimatedSeconds: 300
+prompt: 모든 화면 위에 `우리 사이트` 머리글이 보이도록 `src/app/layout.jsx`를 완성하세요.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>홈</h1>
+            );
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>
+                  <header>우리 사이트</header>
+                  {children}
+                </body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          export default function Page() {
+            return (
+                <h1>홈</h1>
+            );
+          }
+  checks:
+    - kind: http
+      id: header
+      description: 공통 머리글이 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 우리 사이트
+      requirement: 공통 머리글이 보여야 합니다.
+    - kind: http
+      id: home
+      description: 홈 화면도 함께 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 홈
+      requirement: 홈 화면도 함께 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

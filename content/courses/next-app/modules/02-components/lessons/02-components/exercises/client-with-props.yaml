@@ -1,0 +1,88 @@
+id: next-app.components.components.client-with-props
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.components.props
+    weight: 1
+tags:
+  - next
+  - app-router
+  - components
+estimatedSeconds: 300
+prompt: "서버에서 읽은 항목 수를 Client Component `Counter`에 props로 넘겨 `개수: 2`를 보여 주세요."
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          import Counter from './Counter';
+
+          const items = ['사과', '바나나'];
+
+          export default function Page() {
+            return <Counter start={0} />;
+          }
+      - path: src/app/Counter.jsx
+        content: |
+          'use client';
+
+          export default function Counter({ start }) {
+            return <p>개수: {start}</p>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          import Counter from './Counter';
+
+          const items = ['사과', '바나나'];
+
+          export default function Page() {
+            return <Counter start={items.length} />;
+          }
+      - path: src/app/Counter.jsx
+        content: |
+          'use client';
+          export default function Counter({ start }) {
+            return <p>개수: {start}</p>;
+          }
+  checks:
+    - kind: http
+      id: count
+      description: "`개수: 2`가 보여야 합니다."
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: "개수: 2"
+      requirement: "`개수: 2`가 보여야 합니다."
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

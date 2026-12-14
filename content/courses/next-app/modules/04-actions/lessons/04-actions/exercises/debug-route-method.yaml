@@ -1,0 +1,55 @@
+id: next-app.actions.actions.debug-route-method
+type: fix_bug
+difficulty: 3
+concepts:
+  - id: next.actions.route
+    weight: 1
+tags:
+  - next
+  - actions
+  - debugging
+estimatedSeconds: 180
+prompt: Route Handler의 함수 이름을 정하는 `methodHandler`가 `get`을 `GET`으로 바꾸지 않아요. 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function methodHandler(method) {
+            return 'handler';
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function methodHandler(method) {
+            return method.toUpperCase();
+          }
+  entry: methodHandler
+  checks:
+    - kind: call
+      id: get
+      description: get은 GET이 되어야 합니다.
+      args:
+        - get
+      expect:
+        equals: GET
+    - kind: call
+      id: post
+      description: post는 POST가 되어야 합니다.
+      visible: false
+      args:
+        - post
+      expect:
+        equals: POST
+  bugDescription: "`methodHandler`가 HTTP 메서드 이름을 돌려주지 않아요."
+hints:
+  - HTTP 메서드는 대문자 이름으로 내보내요.
+  - 문자열을 대문자로 바꾸는 `toUpperCase()`를 써요.
+  - "`return method.toUpperCase();`로 고치세요."
+explanation: Route Handler는 `GET`, `POST`처럼 대문자 메서드 이름을 내보내요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

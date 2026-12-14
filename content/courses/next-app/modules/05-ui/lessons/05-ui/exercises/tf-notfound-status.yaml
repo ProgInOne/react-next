@@ -1,0 +1,24 @@
+id: next-app.ui.ui.tf-notfound-status
+type: true_false
+difficulty: 1
+concepts:
+  - id: next.ui.not-found
+    weight: 1
+tags:
+  - next
+  - ui
+estimatedSeconds: 45
+prompt: "`notFound()`를 호출하면 404 상태와 not-found 화면이 나간다."
+spec:
+  statement: "`notFound()`를 호출하면 404 상태와 not-found 화면이 나간다."
+  answer: true
+hints:
+  - 문장의 주어와 조건을 나눠 읽어 보세요.
+  - Next.js의 기본 동작을 떠올려 보세요.
+  - 맞으면 참, 아니면 거짓이에요.
+explanation: notFound()는 404 응답과 가장 가까운 not-found 화면을 보여 줘요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

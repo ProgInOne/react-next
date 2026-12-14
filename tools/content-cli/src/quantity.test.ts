@@ -32,9 +32,9 @@ describe('categoryOf', () => {
   });
 });
 
-describe('reactNextQuantity (Phase 2 targets)', () => {
+describe('reactNextQuantity (Phase 2~4 targets)', () => {
   it('blocks JavaScript and React shortfalls, keeps over-count and assessment coverage warnings', () => {
-    for (const family of ['js', 'react'] as const) {
+    for (const family of ['js', 'react', 'next'] as const) {
       expect(reactNextQuantity.levels[family]).toMatchObject({
         'unit-count': 'error',
         'unit-count-over': 'warning',
@@ -49,21 +49,29 @@ describe('reactNextQuantity (Phase 2 targets)', () => {
   it('groups JavaScript and React courses apart', () => {
     expect(reactNextQuantity.familyOf(course('javascript'))).toBe('js');
     expect(reactNextQuantity.familyOf(course('react'))).toBe('react');
+    expect(reactNextQuantity.familyOf(course('next'))).toBe('next');
     expect(reactNextQuantity.familyLabel('js')).toBe('JavaScript');
     expect(reactNextQuantity.familyLabel('react')).toBe('React');
+    expect(reactNextQuantity.familyLabel('next')).toBe('Next.js');
   });
 
   it('uses the product unit and concept targets', () => {
     expect(reactNextQuantity.unitRanges['js']?.core).toEqual({ min: 20, max: 30 });
     expect(reactNextQuantity.unitRanges['js']?.standard).toEqual({ min: 10, max: 20 });
     expect(reactNextQuantity.unitRanges['react']?.standard).toEqual({ min: 8, max: 12 });
+    expect(reactNextQuantity.unitRanges['next']?.standard).toEqual({ min: 8, max: 12 });
     expect(reactNextQuantity.conceptMinimums['js']?.standard).toBe(4);
     expect(reactNextQuantity.conceptMinimums['react']?.standard).toBe(2);
+    expect(reactNextQuantity.conceptMinimums['next']?.standard).toBe(2);
   });
 
   it('uses the JavaScript and React category targets', () => {
     expect(reactNextQuantity.categoryTargets['js']?.apply).toEqual({ min: 0.1, max: 0.1 });
     expect(reactNextQuantity.categoryTargets['react']?.implement).toEqual({
+      min: 0.5,
+      max: 0.5,
+    });
+    expect(reactNextQuantity.categoryTargets['next']?.implement).toEqual({
       min: 0.5,
       max: 0.5,
     });
@@ -74,6 +82,7 @@ describe('reactNextQuantity (Phase 2 targets)', () => {
       ASSESSMENT_ITEM_RANGE,
     );
     expect(reactNextQuantity.assessmentRange?.(course('react'))).toBeNull();
-    expect(reactNextQuantity.exemptFromDiversity?.(course('react'))).toBe(false);
+    expect(reactNextQuantity.assessmentRange?.(course('next'))).toBeNull();
+    expect(reactNextQuantity.exemptFromDiversity?.(course('next'))).toBe(false);
   });
 });

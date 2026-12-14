@@ -335,6 +335,43 @@ const staticCheckSchema = z.object({
   message: z.string().max(500).optional(),
 });
 
+const statusExpectSchema = z.union([
+  z.int().min(100).max(599),
+  z
+    .object({
+      min: z.int().min(100).max(599).optional(),
+      max: z.int().min(100).max(599).optional(),
+    })
+    .refine((r) => r.min !== undefined || r.max !== undefined, 'status range needs a bound'),
+]);
+
+/**
+ * Next.js server check: request the started app over HTTP and match status, headers or body.
+ * Hidden expectations stay on the server like other checks; the request itself is public when the
+ * check is visible.
+ */
+const httpCheckSchema = z.object({
+  ...checkBase,
+  kind: z.literal('http'),
+  path: z.string().max(1_000).startsWith('/'),
+  method: z.enum(['GET', 'POST']).default('GET'),
+  body: z.string().max(100_000).optional(),
+  expect: z
+    .object({
+      status: statusExpectSchema.optional(),
+      /** Header values are matched case-insensitively; the expected text must be included. */
+      headers: z
+        .record(z.string().regex(/^[a-z0-9-]{1,100}$/i), z.string().max(10_000))
+        .refine((h) => Object.keys(h).length <= 20, 'at most 20 headers')
+        .optional(),
+      body: textExpectSchema.optional(),
+    })
+    .refine(
+      (e) => e.status !== undefined || e.headers !== undefined || e.body !== undefined,
+      'http expect is empty',
+    ),
+});
+
 export const checkSchema = z.discriminatedUnion('kind', [
   callCheckSchema,
   consoleCheckSchema,
@@ -346,6 +383,7 @@ export const checkSchema = z.discriminatedUnion('kind', [
   a11yCheckSchema,
   htmlValidCheckSchema,
   staticCheckSchema,
+  httpCheckSchema,
 ]);
 export type Check = z.infer<typeof checkSchema>;
 export type CheckKind = Check['kind'];
@@ -386,7 +424,9 @@ export const checkListSchema = z
   });
 
 export function isVisible(check: Check): boolean {
-  return check.visible ?? (check.kind === 'call' || check.kind === 'console');
+  return (
+    check.visible ?? (check.kind === 'call' || check.kind === 'console' || check.kind === 'http')
+  );
 }
 
 export function isRequired(check: Check): boolean {
@@ -434,6 +474,7 @@ export const publicCheckSchema = z.looseObject({
     'a11y',
     'html-valid',
     'static',
+    'http',
   ]),
   visible: z.boolean(),
   required: z.boolean(),

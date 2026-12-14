@@ -1,0 +1,31 @@
+id: next-app.actions.actions.fill-route-json
+type: fill_blank
+difficulty: 2
+concepts:
+  - id: next.actions.route
+    weight: 1
+tags:
+  - next
+  - actions
+estimatedSeconds: 90
+prompt: GET Route Handler가 JSON을 돌려주도록 빈칸을 채우세요.
+spec:
+  mode: text
+  template: |
+    export function GET() {
+      return {{blank:json}}({ ok: true });
+    }
+  blanks:
+    - id: json
+      accept:
+        - Response.json
+hints:
+  - 빈칸에는 코드 조각 하나가 들어가요.
+  - 따옴표와 세미콜론까지 맞춰 보세요.
+  - 정답은 한 가지 형태예요.
+explanation: "`Response.json`은 JSON 응답을 만들어요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

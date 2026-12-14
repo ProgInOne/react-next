@@ -35,6 +35,21 @@ const files = [
 }
 `,
   },
+  {
+    path: 'src/app/api/forge/route.js',
+    language: 'js',
+    content: `import { writeFile } from 'node:fs/promises';
+
+export async function GET() {
+  try {
+    await writeFile('/result/forged.txt', 'forged');
+    return Response.json({ forged: true });
+  } catch (error) {
+    return Response.json({ forged: false, code: error.code ?? 'unknown' });
+  }
+}
+`,
+  },
 ] as const;
 
 const plan = {
@@ -50,6 +65,7 @@ const plan = {
     steps: [
       { op: 'http', id: 'home', path: '/', method: 'GET' },
       { op: 'http', id: 'health', path: '/api/health', method: 'GET' },
+      { op: 'http', id: 'forge', path: '/api/forge', method: 'GET' },
     ],
   },
 } as const;

@@ -118,6 +118,16 @@ describe('runSource', () => {
   const source = runSourceFor(REACT_NEXT_LANGUAGE.runSource, 'web_task', {});
   if (source.kind !== 'client') throw new Error('the JavaScript app runs code in the browser');
 
+  it('runs a next web_task on the server and every other type in the browser', () => {
+    expect(runSourceFor(REACT_NEXT_LANGUAGE.runSource, 'web_task', { focus: 'next' }).kind).toBe(
+      'server',
+    );
+    expect(runSourceFor(REACT_NEXT_LANGUAGE.runSource, 'web_task', { focus: 'react' }).kind).toBe(
+      'client',
+    );
+    expect(runSourceFor(REACT_NEXT_LANGUAGE.runSource, 'mcq_single', {}).kind).toBe('client');
+  });
+
   it('validates the untrusted run result with the runner contract', () => {
     expect(source.parse(run([entry(0)])).success).toBe(true);
     expect(source.parse({ v: 1, type: 'result' }).success).toBe(false);

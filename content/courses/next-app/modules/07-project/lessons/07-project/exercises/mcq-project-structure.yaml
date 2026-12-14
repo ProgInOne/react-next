@@ -1,0 +1,30 @@
+id: next-app.project.project.mcq-project-structure
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.project.structure
+    weight: 1
+tags:
+  - next
+  - project
+estimatedSeconds: 45
+prompt: 할 일 목록 화면을 담당하는 파일로 가장 알맞은 것은?
+spec:
+  options:
+    - id: a
+      text: "`src/app/page.jsx`"
+    - id: b
+      text: "`src/app/actions.js`"
+    - id: c
+      text: "`src/data/todos.js`"
+  correct: a
+hints:
+  - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
+  - 파일 위치와 기본 내보내기를 확인하세요.
+  - 정답은 하나예요.
+explanation: "`src/app/page.jsx`가 `/` 경로의 화면을 그려요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

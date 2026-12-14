@@ -795,3 +795,77 @@
   font: var(--text-small);
   color: var(--color-text-secondary);
 }
+
+/* ── Next.js run panel (web_task focus: next) ── */
+.pi-ex-next-run {
+  grid-template-rows: auto 1fr;
+  min-height: 240px;
+}
+.pi-ex-next-run__body {
+  min-height: 200px;
+  padding: var(--space-3);
+  overflow: auto;
+  font: var(--text-small);
+}
+.pi-ex-next-run__hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+.pi-ex-next-run__errors {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  color: var(--color-danger-fg, var(--color-text-primary));
+}
+.pi-ex-next-run__errors li + li {
+  margin-top: var(--space-2);
+}
+.pi-ex-next-run__http {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pi-ex-next-run__http li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+.pi-ex-next-run__http li:last-child {
+  border-bottom: 0;
+}
+.pi-ex-next-run__http code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pi-ex-next-run__method {
+  flex: none;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font: var(--text-code, var(--text-small));
+}
+.pi-ex-next-run__status {
+  margin-inline-start: auto;
+  flex: none;
+  font-weight: 600;
+}
+.pi-ex-next-run__status[data-ok='true'] {
+  color: var(--color-success-fg, var(--color-text-primary));
+}
+.pi-ex-next-run__status[data-ok='false'] {
+  color: var(--color-danger-fg, var(--color-text-primary));
+}
+.pi-ex-next-run__spin {
+  animation: pi-ex-next-spin 1s linear infinite;
+}
+@keyframes pi-ex-next-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

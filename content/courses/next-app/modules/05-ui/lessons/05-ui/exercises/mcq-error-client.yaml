@@ -1,0 +1,31 @@
+id: next-app.ui.ui.mcq-error-client
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.ui.error
+    weight: 1
+tags:
+  - next
+  - ui
+estimatedSeconds: 45
+prompt: "`error.jsx`에 필요한 지시문은 무엇인가요?"
+spec:
+  options:
+    - id: a
+      text: "`'use client'`"
+    - id: b
+      text: "`'use server'`"
+      misconception: next.mc.error-server
+    - id: c
+      text: 없어도 된다
+  correct: a
+hints:
+  - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
+  - 파일 위치와 기본 내보내기를 확인하세요.
+  - 정답은 하나예요.
+explanation: error.jsx는 reset 같은 상호작용을 제공하므로 Client Component여야 해요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

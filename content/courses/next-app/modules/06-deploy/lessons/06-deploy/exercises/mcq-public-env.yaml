@@ -1,0 +1,31 @@
+id: next-app.deploy.deploy.mcq-public-env
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.deploy.env
+    weight: 1
+tags:
+  - next
+  - deploy
+estimatedSeconds: 45
+prompt: 브라우저 코드에서 읽을 수 있는 환경 변수의 접두사는 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: "`NEXT_PUBLIC_`"
+    - id: b
+      text: "`SECRET_`"
+      misconception: next.mc.env-public
+    - id: c
+      text: 아무 접두사나 된다
+  correct: a
+hints:
+  - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
+  - 파일 위치와 기본 내보내기를 확인하세요.
+  - 정답은 하나예요.
+explanation: "`NEXT_PUBLIC_`이 붙은 값만 브라우저 번들에 포함돼요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -119,6 +119,8 @@ function evaluate(check: Check, index: ObservationIndex, ctx: EvaluateContext): 
       return evaluateLayout(check, index);
     case 'a11y':
       return evaluateA11y(check, index);
+    case 'http':
+      return evaluateHttp(check, index);
     case 'html-valid':
     case 'static': {
       const finding =
@@ -321,6 +323,77 @@ function evaluateConsole(check: CheckOf<'console'>, index: ObservationIndex): Ve
         expected: `${expected[at] ?? ''} 출력(순서대로)`,
         actual: actualLines.join('\n'),
       });
+}
+
+function statusMatches(
+  status: number,
+  expect: NonNullable<CheckOf<'http'>['expect']['status']>,
+): boolean {
+  return typeof expect === 'number'
+    ? status === expect
+    : (expect.min === undefined || status >= expect.min) &&
+        (expect.max === undefined || status <= expect.max);
+}
+
+function statusText(expect: NonNullable<CheckOf<'http'>['expect']['status']>): string {
+  return typeof expect === 'number' ? String(expect) : `${expect.min ?? 100}~${expect.max ?? 599}`;
+}
+
+const clip = (text: string, max = 500): string =>
+  text.length > max ? `${text.slice(0, max)}…` : text;
+
+/** HTTP observation of the started Next.js app: status, headers (contains, case-insensitive) and body. */
+function evaluateHttp(check: CheckOf<'http'>, index: ObservationIndex): Verdict {
+  const obs = index.get(stepId(check.id, 0), 'http');
+  if (isVerdict(obs)) return obs;
+  const expect = check.expect;
+  if (expect.status !== undefined) {
+    if (obs.statusCode === null) return fail('NOT_OBSERVED');
+    if (!statusMatches(obs.statusCode, expect.status)) {
+      return fail('MISMATCH', {
+        path: '상태 코드',
+        expected: statusText(expect.status),
+        actual: String(obs.statusCode),
+      });
+    }
+  }
+  for (const [name, wanted] of Object.entries(expect.headers ?? {})) {
+    const actual = Object.entries(obs.headers).find(
+      ([header]) => header.toLowerCase() === name.toLowerCase(),
+    )?.[1];
+    if (actual === undefined) {
+      return fail('MISMATCH', { path: `${name} 헤더`, expected: wanted, actual: '없음' });
+    }
+    if (!actual.toLowerCase().includes(wanted.toLowerCase())) {
+      return fail('MISMATCH', { path: `${name} 헤더`, expected: wanted, actual: clip(actual) });
+    }
+  }
+  const body = expect.body;
+  if (body !== undefined) {
+    if (obs.truncated) return fail('TRUNCATED_VALUE');
+    const actual = normalizeText(obs.body, body.trim, body.caseSensitive);
+    if (body.equals !== undefined) {
+      const wanted = normalizeText(body.equals, body.trim, body.caseSensitive);
+      if (actual !== wanted) {
+        return fail('MISMATCH', {
+          path: '응답 본문',
+          expected: body.equals,
+          actual: clip(obs.body),
+        });
+      }
+    }
+    if (body.includes !== undefined) {
+      const wanted = normalizeText(body.includes, body.trim, body.caseSensitive);
+      if (!actual.includes(wanted)) {
+        return fail('MISMATCH', {
+          path: '응답 본문',
+          expected: `"${body.includes}" 포함`,
+          actual: clip(obs.body),
+        });
+      }
+    }
+  }
+  return PASS;
 }
 
 function evaluateProgram(

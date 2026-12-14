@@ -1,0 +1,69 @@
+id: next-app.project.project.project-api
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.project.api
+    weight: 1
+tags:
+  - next
+  - app-router
+  - project
+estimatedSeconds: 300
+prompt: "`/api/todos`가 할 일 목록을 JSON으로 돌려주도록 Route Handler를 완성하세요."
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/api/todos/route.js
+        content: |
+          export function GET() {
+            return Response.json({ todos: [] });
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/api/todos/route.js
+        content: |
+          export function GET() {
+            return Response.json({ todos: [{ id: '1', title: '첫 할 일' }] });
+          }
+  checks:
+    - kind: http
+      id: todos
+      description: API가 할 일 목록을 돌려줘야 합니다.
+      path: /api/todos
+      method: GET
+      expect:
+        status: 200
+        headers:
+          content-type: application/json
+        body:
+          includes: 첫 할 일
+      requirement: API가 할 일 목록을 돌려줘야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

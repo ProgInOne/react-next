@@ -1,0 +1,31 @@
+id: next-app.ui.ui.fill-loading
+type: fill_blank
+difficulty: 2
+concepts:
+  - id: next.ui.loading
+    weight: 1
+tags:
+  - next
+  - ui
+estimatedSeconds: 90
+prompt: 같은 폴더 page가 준비되는 동안 보여 줄 컴포넌트를 완성하세요.
+spec:
+  mode: text
+  template: |
+    export default function {{blank:name}}() {
+      return <p>불러오는 중…</p>;
+    }
+  blanks:
+    - id: name
+      accept:
+        - Loading
+hints:
+  - 빈칸에는 코드 조각 하나가 들어가요.
+  - 따옴표와 세미콜론까지 맞춰 보세요.
+  - 정답은 한 가지 형태예요.
+explanation: "`loading.jsx`는 `Loading` 컴포넌트를 기본 내보내기로 둬요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

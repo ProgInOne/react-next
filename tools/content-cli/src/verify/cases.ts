@@ -405,6 +405,10 @@ export async function verifyExercise(
   runner: PlanRunner,
 ): Promise<VerifyOutcome> {
   try {
+    // Next.js tasks need the Docker runner; the browser runner cannot build an App Router app.
+    if (ex.type === 'web_task' && (ex.spec as { focus?: unknown }).focus === 'next') {
+      return skip('Next.js 문제는 격리 Docker 러너로 따로 검증합니다');
+    }
     if (ex.type === 'predict_output') return await verifyPredict(ex, runner);
     if (ex.type === 'parsons') return await verifyParsons(ex, runner);
     if (ex.type === 'find_bug_line') return await verifyFindBug(ex, runner);

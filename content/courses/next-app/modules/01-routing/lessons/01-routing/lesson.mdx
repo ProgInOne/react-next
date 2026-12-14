@@ -1,0 +1,132 @@
+<Section kind="objectives">
+- App Router 라우팅의 핵심 개념을 설명할 수 있어요.
+- 작은 Next.js App Router 화면을 직접 만들고 HTTP 응답으로 확인할 수 있어요.
+</Section>
+
+<Section kind="prerequisites" />
+
+<Section kind="intro">
+Next.js의 App Router는 폴더로 경로를 만들고 `page.jsx`로 화면을 채워요. layout은 공통 틀을 유지하고, Link는 앱 안에서 부드럽게 이동해요.
+
+이 단원에서는 <ConceptLink to="next.routing.app">app</ConceptLink>, <ConceptLink to="next.routing.layouts">layouts</ConceptLink>, <ConceptLink to="next.routing.links">links</ConceptLink>를 함께 연습해요.
+</Section>
+
+<Section kind="principle">
+### 폴더가 경로, page가 화면
+
+```text
+src/app/page.jsx          → /
+src/app/about/page.jsx    → /about
+src/app/blog/[slug]/page.jsx → /blog/hello
+```
+
+`src/app` 아래 폴더 이름이 URL 경로가 돼요. 경로의 마지막에는 `page.jsx`를 두고, 화면을 그리는 컴포넌트를 `export default`로 내보내요.
+
+### layout은 공통 틀
+
+```jsx
+export default function RootLayout({ children }) {
+  return (
+    <html lang="ko">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+루트 layout은 모든 page를 감싸요. 하위 layout을 두면 그 아래 경로에만 공통 머리글을 붙일 수 있어요.
+
+### 이동은 Link로
+
+```jsx
+import Link from 'next/link';
+
+export default function Page() {
+  return <Link href="/about">소개</Link>;
+}
+```
+
+앱 안의 경로는 `Link`로 이동해요. `<a>`는 문서를 새로 받아 전체를 다시 그리지만, Link는 필요한 화면만 바꿔요.
+</Section>
+
+<Section kind="examples">
+아래 파일은 홈과 소개 화면, 공통 머리글을 가진 작은 앱이에요.
+
+```jsx
+// src/app/layout.jsx
+export default function RootLayout({ children }) {
+  return (
+    <html lang="ko">
+      <body>
+        <header>우리 사이트</header>
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+```jsx
+// src/app/page.jsx
+export default function Page() {
+  return <h1>홈</h1>;
+}
+```
+
+```jsx
+// src/app/about/page.jsx
+export default function About() {
+  return <h1>소개</h1>;
+}
+```
+</Section>
+
+<Section kind="walkthrough">
+1. 브라우저가 `/`를 요청하면 Next.js가 `src/app/page.jsx`를 찾아요.
+2. `RootLayout`이 `Page`를 `children`으로 감싸 머리글과 함께 HTML을 만들어요.
+3. `/about`을 요청하면 `src/app/about/page.jsx`가 같은 layout 안에 들어가요.
+4. Link를 누르면 전체 문서를 새로 받지 않고 필요한 경로만 이동해요.
+</Section>
+
+<Section kind="pitfalls">
+- App Router의 화면은 `src/app` 아래에 둬요. `pages` 폴더는 예전 방식이에요.
+- page 컴포넌트는 `export default`로 내보내야 해요.
+- 앱 안의 이동에는 `next/link`의 Link를 써요.
+
+<Pitfall misconception="next.mc.app-dir">
+<Wrong>App Router에서 `pages` 폴더를 쓴다고 생각함</Wrong>
+<Actual>App Router는 `src/app` 아래 폴더로 경로를 만들어요.</Actual>
+<Right>`pages` 폴더는 예전 Pages Router 방식이에요.</Right>
+</Pitfall>
+
+<Pitfall misconception="next.mc.link-a">
+<Wrong>이동은 항상 `<a>` 태그로 해야 한다고 생각함</Wrong>
+<Actual>앱 안의 이동은 `next/link`의 Link를 써요.</Actual>
+<Right>`<a>`는 새 문서를 요청해 전체 화면을 다시 불러요.</Right>
+</Pitfall>
+</Section>
+
+<Section kind="in-practice">
+실제 앱에서는 layout에 내비게이션과 공통 스타일을 두고, page는 그 경로에서만 필요한 화면을 그려요. 동적 경로는 `[slug]` 폴더로 만들고 `params`로 값을 받아요.
+</Section>
+
+<Section kind="check">
+개념을 확인해 보세요.
+
+<InlineExercise ref="next-app.routing.routing.check-routing" />
+</Section>
+
+<Section kind="practice">
+직접 만들어 보세요.
+
+<TryIt ref="next-app.routing.routing.try-routing" />
+</Section>
+
+<Section kind="summary">
+- app, layouts, links의 역할을 구분해요.
+- 작은 화면을 만들고 HTTP 검사로 결과를 확인해요.
+</Section>
+
+<Section kind="next">
+다음 단원에서는 화면을 Server Component와 Client Component로 나누고, 클라이언트에서 상태를 다루는 방법을 배워요.
+</Section>

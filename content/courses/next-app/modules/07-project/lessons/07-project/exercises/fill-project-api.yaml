@@ -1,0 +1,31 @@
+id: next-app.project.project.fill-project-api
+type: fill_blank
+difficulty: 2
+concepts:
+  - id: next.project.api
+    weight: 1
+tags:
+  - next
+  - project
+estimatedSeconds: 90
+prompt: 할 일 API가 JSON을 돌려주도록 빈칸을 채우세요.
+spec:
+  mode: text
+  template: |
+    export function GET() {
+      return {{blank:json}}({ todos: [] });
+    }
+  blanks:
+    - id: json
+      accept:
+        - Response.json
+hints:
+  - 빈칸에는 코드 조각 하나가 들어가요.
+  - 따옴표와 세미콜론까지 맞춰 보세요.
+  - 정답은 한 가지 형태예요.
+explanation: "`Response.json`으로 JSON 응답을 만들어요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

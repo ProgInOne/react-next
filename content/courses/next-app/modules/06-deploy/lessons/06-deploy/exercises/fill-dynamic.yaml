@@ -1,0 +1,33 @@
+id: next-app.deploy.deploy.fill-dynamic
+type: fill_blank
+difficulty: 2
+concepts:
+  - id: next.deploy.dynamic
+    weight: 1
+tags:
+  - next
+  - deploy
+estimatedSeconds: 90
+prompt: 요청마다 새로 렌더링하도록 dynamic 설정을 채우세요.
+spec:
+  mode: text
+  template: |
+    export const dynamic = {{blank:value}};
+
+    export default function Page() {
+      return <h1>동적</h1>;
+    }
+  blanks:
+    - id: value
+      accept:
+        - "'force-dynamic'"
+hints:
+  - 빈칸에는 코드 조각 하나가 들어가요.
+  - 따옴표와 세미콜론까지 맞춰 보세요.
+  - 정답은 한 가지 형태예요.
+explanation: "`'force-dynamic'`은 요청마다 렌더링해요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

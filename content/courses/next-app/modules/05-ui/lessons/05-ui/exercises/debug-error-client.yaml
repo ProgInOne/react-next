@@ -1,0 +1,55 @@
+id: next-app.ui.ui.debug-error-client
+type: fix_bug
+difficulty: 3
+concepts:
+  - id: next.ui.error
+    weight: 1
+tags:
+  - next
+  - ui
+  - debugging
+estimatedSeconds: 180
+prompt: 없는 화면은 404로 답해야 해요. `statusFor`를 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function statusFor(found) {
+            return 200;
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function statusFor(found) {
+            return found ? 200 : 404;
+          }
+  entry: statusFor
+  checks:
+    - kind: call
+      id: found
+      description: 찾으면 200이어야 합니다.
+      args:
+        - true
+      expect:
+        equals: 200
+    - kind: call
+      id: missing
+      description: 없으면 404여야 합니다.
+      visible: false
+      args:
+        - false
+      expect:
+        equals: 404
+  bugDescription: "`statusFor`가 없는 화면도 200으로 답해요."
+hints:
+  - "`found` 값에 따라 답이 달라져야 해요."
+  - 없으면 404예요.
+  - "`found ? 200 : 404`를 돌려주세요."
+explanation: notFound()는 404 상태를 내보내요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

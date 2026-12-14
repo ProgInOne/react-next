@@ -1,0 +1,88 @@
+id: next-app.components.components.client-boundary
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.components.client
+    weight: 1
+tags:
+  - next
+  - app-router
+  - components
+estimatedSeconds: 300
+prompt: 토글 버튼이 `꺼짐`을 보여 주도록 Client Component를 완성하세요.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          import Toggle from './Toggle';
+
+          export default function Page() {
+            return <Toggle />;
+          }
+      - path: src/app/Toggle.jsx
+        content: |
+          export default function Toggle() {
+            return <button>토글</button>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          import Toggle from './Toggle';
+
+          export default function Page() {
+            return <Toggle />;
+          }
+      - path: src/app/Toggle.jsx
+        content: >
+          'use client';
+
+
+          import { useState } from 'react';
+
+
+          export default function Toggle() {
+            const [on, setOn] = useState(false);
+            return <button onClick={() => setOn(!on)}>{on ? '켜짐' : '꺼짐'}</button>;
+          }
+  checks:
+    - kind: http
+      id: toggle
+      description: 토글 버튼이 꺼짐 상태로 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 꺼짐
+      requirement: 토글 버튼이 꺼짐 상태로 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

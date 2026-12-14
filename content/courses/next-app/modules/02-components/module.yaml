@@ -1,0 +1,5 @@
+id: next-app.components
+title: Server와 Client Components
+summary: 기본은 Server Component, 상호작용이 필요한 곳만 `use client`로 표시합니다.
+lessons:
+  - components

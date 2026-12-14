@@ -34,3 +34,19 @@ test('@visual React practice item screen', async ({ page, request }) => {
   await expect(page.getByRole('button', { name: 'src/App.jsx' })).toBeVisible();
   await expect(page).toHaveScreenshot('react-practice-item.png', { animations: 'disabled' });
 });
+
+test('@visual Next.js lesson reading screen', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await resetLessonProgress(page, request, 'next-app.routing.routing');
+  await page.goto('/learn/next-app.routing.routing');
+  await expect(page.getByRole('heading', { level: 1, name: 'App Router 라우팅' })).toBeVisible();
+  await expect(page).toHaveScreenshot('next-lesson.png', { animations: 'disabled' });
+});
+
+test('@visual Next.js practice item screen', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const setId = await newExtraSet(page, request, ['next-app.routing.routing.home-page']);
+  await page.goto(`/review/session/${setId}`);
+  await expect(page.getByRole('button', { name: 'src/app/page.jsx' })).toBeVisible();
+  await expect(page).toHaveScreenshot('next-practice-item.png', { animations: 'disabled' });
+});

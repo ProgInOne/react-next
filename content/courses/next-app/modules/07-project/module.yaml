@@ -1,0 +1,5 @@
+id: next-app.project
+title: "통합 프로젝트: 할 일 앱"
+summary: 라우팅·컴포넌트·데이터·액션·UI를 모아 작은 할 일 앱을 완성합니다.
+lessons:
+  - project

@@ -1,0 +1,5 @@
+id: next-app.data
+title: 데이터와 캐싱
+summary: Server Component에서 비동기로 데이터를 읽고, 캐시와 재검증을 조절합니다.
+lessons:
+  - data

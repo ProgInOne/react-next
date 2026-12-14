@@ -30,6 +30,7 @@ export function codeLanguageKey(courseLang: string | null, code: string): string
     case 'javascript':
       return 'js';
     case 'react':
+    case 'next':
       return 'jsx';
     case 'css':
       return 'css';
@@ -80,8 +81,9 @@ export const REACT_NEXT_WEB_LANGUAGE: WebLanguageKit = {
     // v0.3 browser drafts under `set:item` (D-063).
     loadLegacyDraft: ({ setId, itemId }) => loadLegacyDraft(`${setId}:${itemId}`, itemId),
   },
-  // The learner's code runs in the browser (packages/runner, loaded with the first item that runs),
-  // so the tutor may see the code and the last run, and 설정 > AI says so (D-091).
+  // Browser-run problems use packages/runner; a Next `web_task` uses the same hook for its async
+  // preview, while the server's per-type `RunSource` grades it (D-016). The tutor may see the code
+  // and the last preview, and 설정 > AI says so (D-091).
   run: { kind: 'client', useItemRuntime: useReactNextItemRuntime },
   CodeItemLayout: JsCodeItemLayout,
   lessonComponents: {
@@ -92,7 +94,13 @@ export const REACT_NEXT_WEB_LANGUAGE: WebLanguageKit = {
   codeLanguage: {
     keyOf: codeLanguageKey,
     fenceKey,
-    courseLabels: { html: 'HTML', css: 'CSS', javascript: 'JavaScript', react: 'React' },
+    courseLabels: {
+      html: 'HTML',
+      css: 'CSS',
+      javascript: 'JavaScript',
+      react: 'React',
+      next: 'Next.js',
+    },
   },
   texts: {
     // The workbench theme also covers the console (D-024).

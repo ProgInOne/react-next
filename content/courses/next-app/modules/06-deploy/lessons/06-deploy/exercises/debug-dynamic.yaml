@@ -1,0 +1,55 @@
+id: next-app.deploy.deploy.debug-dynamic
+type: fix_bug
+difficulty: 3
+concepts:
+  - id: next.deploy.dynamic
+    weight: 1
+tags:
+  - next
+  - deploy
+  - debugging
+estimatedSeconds: 180
+prompt: 브라우저에 공개되는 환경 변수만 true로 판단하도록 `isPublicEnv`를 고치세요.
+spec:
+  buggy:
+    files:
+      - path: main.js
+        content: |
+          function isPublicEnv(name) {
+            return true;
+          }
+  solution:
+    files:
+      - path: main.js
+        content: |
+          function isPublicEnv(name) {
+            return name.startsWith('NEXT_PUBLIC_');
+          }
+  entry: isPublicEnv
+  checks:
+    - kind: call
+      id: public
+      description: NEXT_PUBLIC_은 true여야 합니다.
+      args:
+        - NEXT_PUBLIC_SITE
+      expect:
+        equals: true
+    - kind: call
+      id: secret
+      description: 다른 이름은 false여야 합니다.
+      visible: false
+      args:
+        - SECRET_KEY
+      expect:
+        equals: false
+  bugDescription: "`isPublicEnv`가 모든 환경 변수를 공개라고 답해요."
+hints:
+  - 공개 접두사는 `NEXT_PUBLIC_`이에요.
+  - "`startsWith`로 확인해요."
+  - "`name.startsWith('NEXT_PUBLIC_')`을 돌려주세요."
+explanation: "`NEXT_PUBLIC_`이 붙은 값만 브라우저로 가요."
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

@@ -1,0 +1,81 @@
+id: next-app.components.components.server-list
+type: web_task
+difficulty: 3
+concepts:
+  - id: next.components.server
+    weight: 1
+tags:
+  - next
+  - app-router
+  - components
+estimatedSeconds: 300
+prompt: 서버에서 배열을 읽어 목록 `사과`, `바나나`를 그리는 Server Component를 완성하세요.
+spec:
+  focus: next
+  starter:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          const items = ['사과', '바나나'];
+
+          export default function Page() {
+            return <ul><li>목록</li></ul>;
+          }
+  solution:
+    files:
+      - path: src/app/layout.jsx
+        content: |
+          export default function RootLayout({ children }) {
+            return (
+              <html lang="ko">
+                <body>{children}</body>
+              </html>
+            );
+          }
+      - path: src/app/page.jsx
+        content: |
+          const items = ['사과', '바나나'];
+
+          export default function Page() {
+            return <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+          }
+  checks:
+    - kind: http
+      id: apple
+      description: 사과가 목록에 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 사과
+      requirement: 사과가 목록에 보여야 합니다.
+    - kind: http
+      id: banana
+      description: 바나나가 목록에 보여야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: 바나나
+      requirement: 바나나가 목록에 보여야 합니다.
+hints:
+  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
+  - App Router 파일은 `src/app` 아래에 둬요.
+  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
+explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

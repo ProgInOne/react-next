@@ -1,0 +1,5 @@
+id: next-app.routing
+title: App Router 라우팅
+summary: 폴더로 경로를 만들고 layout으로 공통 틀을 감싸며 Link로 화면을 이동합니다.
+lessons:
+  - routing

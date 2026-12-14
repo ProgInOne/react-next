@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -181,6 +181,17 @@ export const httpObservations = (
   return observations;
 };
 
+const parseReport = (stdout: string, marker: string): ContainerResult | null => {
+  const at = stdout.lastIndexOf(marker);
+  if (at < 0) return null;
+  const line = stdout.slice(at + marker.length).split(/\r?\n/, 1)[0] ?? '';
+  try {
+    return JSON.parse(line) as ContainerResult;
+  } catch {
+    return null;
+  }
+};
+
 const errorOf = (name: string, message: string): RunError => ({
   phase: 'runtime',
   name,
@@ -251,15 +262,18 @@ export class NextRunner {
     return (await this.runWithMetrics(plan)).result;
   }
 
+  /** `CodeRunner.runPlan` alias (server-kit's per-type server run source). */
+  runPlan(plan: RunPlan): Promise<RunResult> {
+    return this.run(plan);
+  }
+
   /** Runs a plan and returns the result plus Phase 3 measurements. */
   async runWithMetrics(plan: RunPlan): Promise<NextRunOutcome> {
     if (plan.mode !== 'next') throw new Error('NextRunner는 mode: next 계획만 실행합니다.');
     const image = await this.ensureImage();
     const root = await mkdtemp(join(tmpdir(), 'proginone-next-'));
     const srcDir = join(root, 'src');
-    const resultDir = join(root, 'result');
     await mkdir(srcDir, { recursive: true });
-    await mkdir(resultDir, { recursive: true });
 
     const checks = plan.checks.steps
       .filter((step) => step.op === 'http')
@@ -279,8 +293,9 @@ export class NextRunner {
         await mkdir(dirname(target), { recursive: true });
         await writeFile(target, file.content, 'utf8');
       }
-      await writeFile(join(resultDir, 'checks.json'), JSON.stringify(checks));
-
+      // The runner writes one marker-prefixed result line to stdout. Learner code runs as the
+      // unprivileged `node` user and never learns this random marker, so it cannot forge a line.
+      const marker = `__PROGINONE_RESULT_${randomUUID()}__`;
       const name = `proginone-next-${randomUUID().slice(0, 12)}`;
       const started = performance.now();
       const args = [
@@ -299,32 +314,35 @@ export class NextRunner {
         '256',
         '--cap-drop',
         'ALL',
+        // Only enough to run the learner's build/server as uid 1000; the runner stays root.
+        '--cap-add',
+        'SETUID',
+        '--cap-add',
+        'SETGID',
+        // Stops the learner's server process (different uid) after the checks.
+        '--cap-add',
+        'KILL',
         '--security-opt',
         'no-new-privileges',
         '--read-only',
         '--tmpfs',
-        '/tmp:rw,size=64m',
+        '/tmp:rw,size=64m,mode=1777',
         '--tmpfs',
-        '/app/.next:rw,size=256m',
+        '/app/.next:rw,size=256m,mode=1777',
         '-v',
         `${srcDir}:/app/src:ro`,
-        '-v',
-        `${resultDir}:/result:rw`,
         '-e',
         'NEXT_TELEMETRY_DISABLED=1',
+        '-e',
+        `PROGINONE_CHECKS=${JSON.stringify(checks)}`,
+        '-e',
+        `PROGINONE_RESULT_MARKER=${marker}`,
         this.image,
       ];
 
       const container = await this.runContainer(args, name);
       const hostDurationMs = Math.round(performance.now() - started);
-      let report: ContainerResult | null = null;
-      try {
-        report = JSON.parse(
-          await readFile(join(resultDir, 'result.json'), 'utf8'),
-        ) as ContainerResult;
-      } catch {
-        report = null;
-      }
+      const report = parseReport(container.stdout, marker);
       const log = report?.log ?? container.stderr;
       const console = consoleEntries(log);
       const status: RunResult['status'] =
@@ -397,10 +415,15 @@ export class NextRunner {
   private runContainer(
     args: string[],
     name: string,
-  ): Promise<{ timedOut: boolean; stderr: string }> {
+  ): Promise<{ timedOut: boolean; stdout: string; stderr: string }> {
     return new Promise((resolve) => {
       const child = spawn(this.docker, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+      let stdout = '';
       let stderr = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        // The result line carries HTTP bodies; keep a few megabytes.
+        stdout = (stdout + chunk.toString()).slice(-4_000_000);
+      });
       child.stderr.on('data', (chunk: Buffer) => {
         stderr = (stderr + chunk.toString()).slice(-20_000);
       });
@@ -411,11 +434,11 @@ export class NextRunner {
       }, this.timeoutMs);
       child.on('error', (error) => {
         clearTimeout(timer);
-        resolve({ timedOut: false, stderr: String(error) });
+        resolve({ timedOut: false, stdout, stderr: String(error) });
       });
       child.on('exit', () => {
         clearTimeout(timer);
-        resolve({ timedOut, stderr });
+        resolve({ timedOut, stdout, stderr });
       });
     });
   }
