@@ -1,0 +1,36 @@
+{
+  "name": "proginone-react-next",
+  "version": "0.0.0",
+  "private": true,
+  "description": "로컬에서 실행하는 AI 기반 React·Next.js 웹 개발 학습 플랫폼",
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @proginone/server --filter @proginone/web dev",
+    "start": "pnpm --filter @proginone/server start",
+    "lint": "NODE_OPTIONS=--max-old-space-size=4096 eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r --parallel --if-present typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "pnpm -r --if-present build",
+    "check:deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.2",
+    "dependency-cruiser": "^18.7.2",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.0"
+  }
+}
