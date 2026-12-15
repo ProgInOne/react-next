@@ -78,6 +78,16 @@ spec:
         body:
           includes: 추가
       requirement: 추가 버튼이 있는 폼이 보여야 합니다.
+    - kind: http
+      id: form-tag
+      description: form 요소가 있어야 합니다.
+      path: /
+      method: GET
+      expect:
+        status: 200
+        body:
+          includes: "<form"
+      requirement: form 요소가 있어야 합니다.
 hints:
   - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
   - App Router 파일은 `src/app` 아래에 둬요.

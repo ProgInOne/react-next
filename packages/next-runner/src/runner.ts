@@ -205,6 +205,8 @@ export class NextRunner {
   private readonly memory: string;
   private readonly cpus: string;
   private imageState: Promise<{ size: number; built: boolean; buildMs: number }> | null = null;
+  /** Serializes container runs for this runner (grading and preview share one instance). */
+  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(options: NextRunnerOptions = {}) {
     this.docker = options.docker ?? 'docker';
@@ -268,7 +270,13 @@ export class NextRunner {
   }
 
   /** Runs a plan and returns the result plus Phase 3 measurements. */
-  async runWithMetrics(plan: RunPlan): Promise<NextRunOutcome> {
+  runWithMetrics(plan: RunPlan): Promise<NextRunOutcome> {
+    const task = this.queue.then(() => this.execute(plan));
+    this.queue = task.catch(() => undefined);
+    return task;
+  }
+
+  private async execute(plan: RunPlan): Promise<NextRunOutcome> {
     if (plan.mode !== 'next') throw new Error('NextRunner는 mode: next 계획만 실행합니다.');
     const image = await this.ensureImage();
     const root = await mkdtemp(join(tmpdir(), 'proginone-next-'));
@@ -283,6 +291,7 @@ export class NextRunner {
         method: step.method,
         ...(step.body === undefined ? {} : { body: step.body }),
       }));
+    const checksPath = join(root, 'checks.json');
 
     try {
       for (const file of plan.files) {
@@ -293,6 +302,7 @@ export class NextRunner {
         await mkdir(dirname(target), { recursive: true });
         await writeFile(target, file.content, 'utf8');
       }
+      await writeFile(checksPath, JSON.stringify(checks), 'utf8');
       // The runner writes one marker-prefixed result line to stdout. Learner code runs as the
       // unprivileged `node` user and never learns this random marker, so it cannot forge a line.
       const marker = `__PROGINONE_RESULT_${randomUUID()}__`;
@@ -331,10 +341,12 @@ export class NextRunner {
         '/app/.next:rw,size=256m,mode=1777',
         '-v',
         `${srcDir}:/app/src:ro`,
+        '-v',
+        `${checksPath}:/app/checks.json:ro`,
         '-e',
         'NEXT_TELEMETRY_DISABLED=1',
         '-e',
-        `PROGINONE_CHECKS=${JSON.stringify(checks)}`,
+        `PROGINONE_MAX_DURATION_MS=${plan.limits?.maxDurationMs ?? this.timeoutMs}`,
         '-e',
         `PROGINONE_RESULT_MARKER=${marker}`,
         this.image,
@@ -421,24 +433,35 @@ export class NextRunner {
       let stdout = '';
       let stderr = '';
       child.stdout.on('data', (chunk: Buffer) => {
-        // The result line carries HTTP bodies; keep a few megabytes.
-        stdout = (stdout + chunk.toString()).slice(-4_000_000);
+        // The result line carries up to 50 HTTP bodies (500k each, JSON-escaped).
+        stdout = (stdout + chunk.toString()).slice(-64_000_000);
       });
       child.stderr.on('data', (chunk: Buffer) => {
         stderr = (stderr + chunk.toString()).slice(-20_000);
       });
       let timedOut = false;
+      let settled = false;
+      let hardTimer: NodeJS.Timeout | undefined;
+      const finish = (value: { timedOut: boolean; stdout: string; stderr: string }) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (hardTimer) clearTimeout(hardTimer);
+        resolve(value);
+      };
       const timer = setTimeout(() => {
         timedOut = true;
         spawn(this.docker, ['kill', name], { stdio: 'ignore' });
+        hardTimer = setTimeout(() => {
+          child.kill('SIGKILL');
+          finish({ timedOut, stdout, stderr });
+        }, 5_000);
       }, this.timeoutMs);
       child.on('error', (error) => {
-        clearTimeout(timer);
-        resolve({ timedOut: false, stdout, stderr: String(error) });
+        finish({ timedOut: false, stdout, stderr: String(error) });
       });
       child.on('exit', () => {
-        clearTimeout(timer);
-        resolve({ timedOut, stdout, stderr });
+        finish({ timedOut, stdout, stderr });
       });
     });
   }

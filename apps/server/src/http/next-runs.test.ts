@@ -80,6 +80,22 @@ describe('next run routes', () => {
     expect(busy.status).toBe(429);
   });
 
+  it('lets only one of two concurrent requests start a job', async () => {
+    const app = nextRunRoutes({
+      run: () =>
+        new Promise<RunResult>((resolve) => {
+          setTimeout(() => {
+            resolve(result);
+          }, 50);
+        }),
+    });
+    const [a, b] = await Promise.all([
+      request(app, '/', { method: 'POST', body: JSON.stringify(body) }),
+      request(app, '/', { method: 'POST', body: JSON.stringify(body) }),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([202, 429]);
+  });
+
   it('rejects files outside src/', async () => {
     const app = nextRunRoutes({ run: () => Promise.resolve(result) });
     const res = await request(app, '/', {

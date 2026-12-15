@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { RunPlan, RunResult } from '@proginone/run-contract';
+import { apiError, type ErrorCode } from '@proginone/shared';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -34,7 +35,7 @@ type NextRunRequest = z.infer<typeof requestSchema>;
 
 const languageOf = (path: string): RunPlan['files'][number]['language'] => {
   if (/\.jsx$/i.test(path)) return 'jsx';
-  if (/\.tsx$/i.test(path)) return 'tsx';
+  if (/\.tsx$/i.test(path)) throw new Error('Next.js 문제는 .tsx 파일을 지원하지 않습니다.');
   if (/\.(m?js)$/i.test(path)) return 'js';
   if (/\.css$/i.test(path)) return 'css';
   if (/\.json$/i.test(path)) return 'json';
@@ -49,7 +50,7 @@ const toPlan = (request: NextRunRequest): RunPlan => {
     return { path: file.path, language: languageOf(file.path), content: file.content };
   });
   const entry =
-    files.find((file) => /^src\/app\/(?:.+\/)?page\.(jsx|tsx)$/i.test(file.path))?.path ??
+    files.find((file) => /^src\/app\/(?:.+\/)?page\.(jsx|js)$/i.test(file.path))?.path ??
     files[0]?.path;
   if (entry === undefined) throw new Error('파일이 없습니다.');
   return {
@@ -81,9 +82,10 @@ interface Job {
 }
 
 const JOB_TTL_MS = 5 * 60_000;
-const errorBody = (code: string, message: string) => ({
-  error: { code, message, retryable: false },
-});
+const MAX_BODY_BYTES = 2_000_000;
+const errorBody = (code: ErrorCode, message: string, retryable = false) =>
+  apiError(code, message, { retryable });
+const RUNNER_ERROR = 'Next.js 앱을 실행하지 못했습니다. Docker가 실행 중인지 확인해 주세요.';
 
 export function nextRunRoutes(runner: NextRunnerLike) {
   const app = new Hono();
@@ -92,22 +94,32 @@ export function nextRunRoutes(runner: NextRunnerLike) {
 
   app.post('/', async (c) => {
     if (running)
-      return c.json(errorBody('NEXT_RUN_BUSY', '다른 Next.js 실행이 진행 중입니다.'), 429);
-    let request: NextRunRequest;
-    try {
-      request = requestSchema.parse(await c.req.json());
-    } catch (error) {
       return c.json(
-        errorBody('INVALID_REQUEST', error instanceof Error ? error.message : '잘못된 요청입니다.'),
-        400,
+        errorBody('EXERCISE_NOT_RUNNABLE', '다른 Next.js 실행이 진행 중입니다.', true),
+        429,
       );
+    // Claim the single slot before the first await so concurrent POSTs cannot both pass.
+    running = true;
+    const release = () => {
+      running = false;
+    };
+    const declared = Number(c.req.header('content-length') ?? 0);
+    if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+      release();
+      return c.json(errorBody('VALIDATION_FAILED', '요청 본문이 너무 큽니다.'), 400);
     }
+    let request: NextRunRequest;
     let plan: RunPlan;
     try {
+      request = requestSchema.parse(await c.req.json());
       plan = toPlan(request);
     } catch (error) {
+      release();
       return c.json(
-        errorBody('INVALID_REQUEST', error instanceof Error ? error.message : '잘못된 요청입니다.'),
+        errorBody(
+          'VALIDATION_FAILED',
+          error instanceof Error ? error.message : '잘못된 요청입니다.',
+        ),
         400,
       );
     }
@@ -115,19 +127,25 @@ export function nextRunRoutes(runner: NextRunnerLike) {
     const id = randomUUID();
     const job: Job = { status: 'running', startedAt: Date.now() };
     jobs.set(id, job);
-    running = true;
-    void runner
-      .run(plan)
+    let started: Promise<RunResult>;
+    try {
+      started = runner.run(plan);
+    } catch {
+      release();
+      jobs.delete(id);
+      return c.json(errorBody('INTERNAL', RUNNER_ERROR), 503);
+    }
+    void started
       .then((result) => {
         job.status = 'done';
         job.result = result;
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         job.status = 'error';
-        job.error = error instanceof Error ? error.message : String(error);
+        job.error = RUNNER_ERROR;
       })
       .finally(() => {
-        running = false;
+        release();
         setTimeout(() => {
           jobs.delete(id);
         }, JOB_TTL_MS).unref();
@@ -137,7 +155,11 @@ export function nextRunRoutes(runner: NextRunnerLike) {
 
   app.get('/:id', (c) => {
     const job = jobs.get(c.req.param('id'));
-    if (!job) return c.json(errorBody('NOT_FOUND', 'Next.js 실행을 찾을 수 없습니다.'), 404);
+    if (!job)
+      return c.json(
+        errorBody('NOT_FOUND', 'Next.js 실행을 찾을 수 없습니다. 다시 실행해 주세요.'),
+        404,
+      );
     return c.json({
       status: job.status,
       ...(job.result === undefined ? {} : { result: job.result }),

@@ -55,7 +55,7 @@
 - id: next.data.cache
   title: 캐시
   importance: standard
-  summary: "Next.js는 페이지와 데이터를 캐시할 수 있어요. `cache: 'no-store'`는 항상 새로 읽고, 기본은 캐시를 활용해요."
+  summary: "Next.js 15에서 `fetch`는 기본으로 캐시되지 않아요. 캐시하려면 `cache: 'force-cache'`를 명시하거나 `revalidate`로 재검증 주기를 정해요."
   prerequisites:
     - next.data.async
   misconceptions:

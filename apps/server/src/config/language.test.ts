@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { CORRECT, WRONG } from '../test/answers.ts';
 import { ANSWER_MARKERS, EX, FIXTURE_EXERCISES } from '../test/content-fixture.ts';
 import {
+  createReactNextLanguage,
   reactNextAnswerView,
   REACT_NEXT_LANGUAGE,
   reactNextSolutionView,
@@ -126,6 +127,18 @@ describe('runSource', () => {
       'client',
     );
     expect(runSourceFor(REACT_NEXT_LANGUAGE.runSource, 'mcq_single', {}).kind).toBe('client');
+  });
+
+  it('maps a Next runner failure to a stable AppError', async () => {
+    const language = createReactNextLanguage({
+      runPlan: () => Promise.reject(new Error('docker unavailable')),
+    });
+    const next = runSourceFor(language.runSource, 'web_task', { focus: 'next' });
+    if (next.kind !== 'server' || !next.runner) throw new Error('expected a server runner');
+    await expect(next.runner.runPlan({} as never)).rejects.toMatchObject({
+      code: 'EXERCISE_NOT_RUNNABLE',
+      status: 409,
+    });
   });
 
   it('validates the untrusted run result with the runner contract', () => {

@@ -2,7 +2,7 @@ id: next-app.routing.routing.dynamic-route
 type: web_task
 difficulty: 3
 concepts:
-  - id: next.routing.links
+  - id: next.routing.app
     weight: 1
 tags:
   - next
@@ -57,7 +57,7 @@ spec:
         content: |
           export default async function Page({ params }) {
             const { slug } = await params;
-            return <h1>{slug}</h1>;
+            return <h1>{`${slug} 글`}</h1>;
           }
   checks:
     - kind: http
@@ -68,7 +68,7 @@ spec:
       expect:
         status: 200
         body:
-          includes: hello
+          includes: hello 글
       requirement: "`/posts/hello`에 hello가 보여야 합니다."
 hints:
   - 동적 경로 폴더 이름은 `[slug]`예요.

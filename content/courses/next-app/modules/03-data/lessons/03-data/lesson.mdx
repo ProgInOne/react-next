@@ -37,7 +37,7 @@ export default async function Page() {
 }
 ```
 
-`revalidate`는 페이지 캐시를 다시 만들 주기예요. `cache: 'no-store'`는 그 요청만 캐시하지 않아요.
+`revalidate`는 캐시를 다시 만들 주기예요. Next.js 15에서 `fetch`는 기본으로 캐시되지 않아요. 캐시하려면 `cache: 'force-cache'`를 명시하거나 `revalidate`로 주기를 정해요.
 </Section>
 
 <Section kind="examples">

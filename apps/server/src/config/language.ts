@@ -22,6 +22,7 @@ import {
   RUN_RESULT_MAX_BYTES,
   type RunResultJson,
 } from '@proginone/learner-store/json';
+import { AppError } from '@proginone/server-kit/http/errors';
 import {
   defineLanguageKit,
   type CodeRunner,
@@ -58,10 +59,27 @@ export function createReactNextLanguage(
     store: storedRun,
     statusOf: (run: RunResult) => run.status,
   };
+  const unavailableMessage = 'Next.js 앱을 실행할 수 없어요. Docker가 실행 중인지 확인해 주세요.';
+  const runner: CodeRunner<RunPlan, RunResult> | undefined = nextRunner
+    ? {
+        runPlan: async (plan) => {
+          try {
+            return await nextRunner.runPlan(plan);
+          } catch (error) {
+            if (error instanceof AppError) throw error;
+            throw new AppError('EXERCISE_NOT_RUNNABLE', 409, unavailableMessage, {
+              retryable: true,
+              details: { reason: 'next-unavailable' },
+              cause: error,
+            });
+          }
+        },
+      }
+    : undefined;
   const serverSource: RunSource<RunResult, RunPlan> = {
     kind: 'server',
-    ...(nextRunner ? { runner: nextRunner } : {}),
-    unavailableMessage: 'Next.js 앱을 실행할 수 없어요. Docker가 실행 중인지 확인해 주세요.',
+    ...(runner ? { runner } : {}),
+    unavailableMessage,
     unavailableReason: 'next-unavailable',
     clientRunMessage: 'Next.js 문제는 서버가 실행해요. 실행 결과를 보내지 마세요.',
   };

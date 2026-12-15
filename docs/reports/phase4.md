@@ -14,7 +14,7 @@
 | 실행 방식 | 서버 `RunSource` resolver — React는 `client`, Next는 `server` |
 | 미리보기 | `/next-runs` 비동기 시작·폴링, `NextRunPanel`(빌드 로그·HTTP 상태), Next `TryIt` |
 | 보안 | 결과 stdout 마커, 학습자 build/start uid 1000, `/result` 제거 |
-| 콘텐츠 | `next-app` 7단원, 개념 21, 문제 70(연습 56·확인 7·직접 써 보기 7) |
+| 콘텐츠 | `next-app` 7단원, 개념 21, 문제 71(연습 57·확인 7·직접 써 보기 7) |
 | CI | `PROGINONE_NEXT_RUNNER=fake`로 Next e2e, Docker는 로컬 검증 |
 
 ## 측정치
@@ -31,15 +31,15 @@
 | 대표 콘텐츠 3문제 | `home-page`, `dynamic-route`, `project-capstone` 모두 HTTP 200 |
 | 번들(첫 화면 gzip) | 202.10KB (예산 250KB) |
 
-콘텐츠: 과정 3, 단원 17, 개념 43, 문제 191. Next 과정은 7단원·문제 70으로, 단원마다 개념 2·코드 1·디버깅 1·구현 4의 구성비를 지킵니다.
+콘텐츠: 과정 3, 단원 17, 개념 43, 문제 192. Next 과정은 7단원·문제 71으로, 단원마다 개념 2~3·코드 1·디버깅 1·구현 4의 구성비를 지킵니다.
 
 ## 보안: 결과 채널
 
 Phase 3의 `/result/result.json` 쓰기는 macOS Docker의 바인드 마운트에서 학습자 코드가 함께 쓸 수 있었습니다. Phase 4에서는:
 
 1. 결과 디렉터리를 없앴습니다.
-2. 호스트가 무작위 마커와 검사 목록을 env로 넘기고, 러너가 마커가 붙은 한 줄만 stdout으로 냅니다.
-3. 학습자 `next build`/`next start`는 uid 1000(`node`)으로 실행하며 env에서 마커·검사를 제거합니다.
+2. 호스트가 무작위 마커는 env로, 검사 목록은 읽기 전용 파일로 넘기고, 러너가 마커가 붙은 한 줄만 stdout으로 냅니다.
+3. 학습자 `next build`/`next start`는 `setpriv`로 uid/gid 1000·보조 그룹 없이 실행하며 env에서 마커를 제거합니다.
 4. 호스트는 stdout의 마커 줄만 파싱합니다.
 
 검증용 라우트가 `/result/forged.txt`를 쓰려 하면 `ENOENT`로 실패하고 `{"forged":false,"code":"ENOENT"}`를 돌려줬습니다. 실제 콘텐츠 프로젝트도 같은 방식으로 채점됐습니다.
@@ -56,7 +56,7 @@ Phase 3의 `/result/result.json` 쓰기는 macOS Docker의 바인드 마운트�
 | 환경 변수와 배포 | metadata, `NEXT_PUBLIC_`, `force-dynamic` |
 | 통합 프로젝트 | 할 일 앱(화면·API·폼·마일스톤) |
 
-`content:check` 오류·경고 0, `content:check:run`은 85통과·0실패(Next 70문제는 Docker 검증 대상으로 건너뜀), `content:build` 오류·경고 0입니다.
+`content:check` 오류·경고 0, `content:check:run`은 85통과·0실패(Next `web_task` 35개는 브라우저 러너에서 건너뛰고, 실제 Docker 러너로 참조 정답 통과·시작 코드 실패를 전수 확인), `content:build` 오류·경고 0입니다.
 
 ## 검증
 
@@ -64,7 +64,7 @@ Phase 3의 `/result/result.json` 쓰기는 macOS Docker의 바인드 마운트�
 - `pnpm test` — 35파일 486테스트
 - `pnpm build`, `pnpm check:bundle` — gzip 202.10KB
 - `pnpm content:check`, `pnpm content:check:run`, `pnpm content:build`
-- e2e 10개(Next TryIt·Next 연습 채점 포함), 접근성 4개, 시각 회귀 7장
+- e2e 10개(설정 1 포함: 기능 6, 접근성 3. Next TryIt·Next 연습 채점 포함), 시각 회귀 6장(+설정 1)
 - 시각 기준은 CI와 같은 `mcr.microsoft.com/playwright:v1.65.1-noble`에서 생성·검증
 
 ## 남은 것

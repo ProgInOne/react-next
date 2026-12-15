@@ -2,7 +2,7 @@ id: next-app.routing.routing.about-page
 type: web_task
 difficulty: 2
 concepts:
-  - id: next.routing.layouts
+  - id: next.routing.links
     weight: 1
 tags:
   - next

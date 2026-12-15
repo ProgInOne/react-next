@@ -19,6 +19,7 @@ spec:
     - id: c
       text: "`useEffect`에서만 읽는다"
   correct: a
+misconceptions: [next.mc.promise-render]
 hints:
   - 보기에서 App Router의 기본 규칙을 떠올려 보세요.
   - 파일 위치와 기본 내보내기를 확인하세요.

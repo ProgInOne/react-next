@@ -1,6 +1,7 @@
 import type { WebKitExtensions, WebLanguageKit } from '@proginone/web-kit/language';
 import {
   initialAnswer,
+  JS_CHECK_LABELS,
   isAnswerReady,
   notReadyReason,
   parsePublicSpec,
@@ -80,6 +81,7 @@ export const REACT_NEXT_WEB_LANGUAGE: WebLanguageKit = {
     answerFromDraft: (files) => ({ files }),
     // v0.3 browser drafts under `set:item` (D-063).
     loadLegacyDraft: ({ setId, itemId }) => loadLegacyDraft(`${setId}:${itemId}`, itemId),
+    checkLabels: JS_CHECK_LABELS,
   },
   // Browser-run problems use packages/runner; a Next `web_task` uses the same hook for its async
   // preview, while the server's per-type `RunSource` grades it (D-016). The tutor may see the code

@@ -25,7 +25,7 @@ const checkBase = {
   id: localIdSchema,
   /** Shown to the learner even for hidden checks. */
   description: z.string().max(500).optional(),
-  /** Expectation visible to the learner. Default: `call`/`console` true, others false. */
+  /** Expectation visible to the learner. Default: `call`/`console`/`http` true, others false. */
   visible: z.boolean().optional(),
   /** Counts for the verdict. Default true (`static` false: "추가 도전"). */
   required: z.boolean().optional(),
@@ -342,7 +342,16 @@ const statusExpectSchema = z.union([
       min: z.int().min(100).max(599).optional(),
       max: z.int().min(100).max(599).optional(),
     })
-    .refine((r) => r.min !== undefined || r.max !== undefined, 'status range needs a bound'),
+    .refine((r) => r.min !== undefined || r.max !== undefined, 'status range needs a bound')
+    .refine(
+      (r) => r.min === undefined || r.max === undefined || r.min <= r.max,
+      'status range min must not exceed max',
+    ),
+]);
+
+const httpHeaderValueSchema = z.union([
+  z.string().max(10_000),
+  z.strictObject({ equals: z.string().max(10_000) }),
 ]);
 
 /**
@@ -350,27 +359,35 @@ const statusExpectSchema = z.union([
  * Hidden expectations stay on the server like other checks; the request itself is public when the
  * check is visible.
  */
-const httpCheckSchema = z.object({
-  ...checkBase,
-  kind: z.literal('http'),
-  path: z.string().max(1_000).startsWith('/'),
-  method: z.enum(['GET', 'POST']).default('GET'),
-  body: z.string().max(100_000).optional(),
-  expect: z
-    .object({
-      status: statusExpectSchema.optional(),
-      /** Header values are matched case-insensitively; the expected text must be included. */
-      headers: z
-        .record(z.string().regex(/^[a-z0-9-]{1,100}$/i), z.string().max(10_000))
-        .refine((h) => Object.keys(h).length <= 20, 'at most 20 headers')
-        .optional(),
-      body: textExpectSchema.optional(),
-    })
-    .refine(
-      (e) => e.status !== undefined || e.headers !== undefined || e.body !== undefined,
-      'http expect is empty',
-    ),
-});
+const httpCheckSchema = z
+  .object({
+    ...checkBase,
+    kind: z.literal('http'),
+    path: z.string().max(1_000).startsWith('/'),
+    method: z.enum(['GET', 'POST']).default('GET'),
+    body: z.string().max(100_000).optional(),
+    expect: z
+      .object({
+        status: statusExpectSchema.optional(),
+        /**
+         * A string matches case-insensitively by inclusion; `{ equals }` matches the exact value.
+         */
+        headers: z
+          .record(z.string().regex(/^[a-z0-9-]{1,100}$/i), httpHeaderValueSchema)
+          .refine((h) => Object.keys(h).length >= 1 && Object.keys(h).length <= 20, '1..20 headers')
+          .optional(),
+        body: textExpectSchema.optional(),
+      })
+      .refine(
+        (e) => e.status !== undefined || e.headers !== undefined || e.body !== undefined,
+        'http expect is empty',
+      ),
+  })
+  .superRefine((check, ctx) => {
+    if (check.method === 'GET' && check.body !== undefined) {
+      ctx.addIssue({ code: 'custom', message: 'GET checks cannot have a body', path: ['body'] });
+    }
+  });
 
 export const checkSchema = z.discriminatedUnion('kind', [
   callCheckSchema,

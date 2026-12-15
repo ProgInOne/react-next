@@ -2,66 +2,62 @@ id: next-app.actions.actions.redirect-route
 type: web_task
 difficulty: 3
 concepts:
-  - id: next.actions.form
-    weight: 1
+- id: next.actions.form
+  weight: 1
 tags:
-  - next
-  - app-router
-  - actions
+- next
+- app-router
+- actions
 estimatedSeconds: 300
-prompt: "`/go`가 `/`로 리디렉션하도록 Route Handler를 완성하세요."
+prompt: '`/`의 폼이 Server Action `go`를 호출하고 `/done`으로 이동하도록 완성하세요.'
 spec:
   focus: next
   starter:
     files:
-      - path: src/app/layout.jsx
-        content: |
-          export default function RootLayout({ children }) {
-            return (
-              <html lang="ko">
-                <body>{children}</body>
-              </html>
-            );
-          }
-      - path: src/app/api/go/route.js
-        content: |
-          export function GET() {
-            return new Response("이동");
-          }
+    - path: src/app/layout.jsx
+      content: "export default function RootLayout({ children }) {\n  return (\n    <html lang=\"ko\">\n      <body>{children}</body>\n    </html>\n  );\n}\n"
+    - path: src/app/actions.js
+      content: "'use server';\n\nexport async function go() {\n  return null;\n}\n"
+    - path: src/app/page.jsx
+      content: "import { go } from './actions';\n\nexport default function Page() {\n  return <p>폼</p>;\n}\n"
+    - path: src/app/done/page.jsx
+      content: "export default function Page() {\n  return <h1>도착</h1>;\n}\n"
   solution:
     files:
-      - path: src/app/layout.jsx
-        content: |
-          export default function RootLayout({ children }) {
-            return (
-              <html lang="ko">
-                <body>{children}</body>
-              </html>
-            );
-          }
-      - path: src/app/api/go/route.js
-        content: |
-          export function GET(request) {
-            return Response.redirect(new URL('/', request.url));
-          }
+    - path: src/app/layout.jsx
+      content: "export default function RootLayout({ children }) {\n  return (\n    <html lang=\"ko\">\n      <body>{children}</body>\n    </html>\n  );\n}\n"
+    - path: src/app/actions.js
+      content: "'use server';\n\nimport { redirect } from 'next/navigation';\n\nexport async function go() {\n  redirect('/done');\n}\n"
+    - path: src/app/page.jsx
+      content: "import { go } from './actions';\n\nexport default function Page() {\n  return (\n    <form action={go}>\n      <button>이동</button>\n    </form>\n  );\n}\n"
+    - path: src/app/done/page.jsx
+      content: "export default function Page() {\n  return <h1>도착</h1>;\n}\n"
   checks:
-    - kind: http
-      id: redirect
-      description: "`/go`가 `/`로 리디렉션해야 합니다."
-      path: /go
-      method: GET
-      expect:
-        status:
-          min: 300
-          max: 399
-        headers:
-          location: /
-      requirement: "`/go`가 `/`로 리디렉션해야 합니다."
+  - kind: http
+    id: form
+    description: '`/`에 이동 버튼이 있는 폼이 보여야 합니다.'
+    path: /
+    method: GET
+    expect:
+      status: 200
+      body:
+        includes: 이동
+    requirement: '`/`에 이동 버튼이 있는 폼이 보여야 합니다.'
+  - kind: http
+    id: done
+    description: '`/done` 화면이 열려야 합니다.'
+    path: /done
+    method: GET
+    expect:
+      status: 200
+      body:
+        includes: 도착
+    requirement: '`/done` 화면이 열려야 합니다.'
 hints:
-  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
-  - App Router 파일은 `src/app` 아래에 둬요.
-  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
-explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+- 폼의 `action`에 Server Action을 넘겨요.
+- Server Action 파일 맨 위에는 `'use server'`가 필요해요.
+- '`redirect(''/done'')`으로 이동할 수 있어요.'
+explanation: '`<form action={go}>`는 제출 시 Server Action `go`를 서버에서 호출해요. `go`가 `redirect(''/done'')`을 부르면 `/done` 화면으로 이동해요.'
 origin: authored
 review:
   status: approved

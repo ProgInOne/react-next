@@ -27,7 +27,7 @@ spec:
         content: |
           export default async function Page() {
             await new Promise((resolve) => setTimeout(resolve, 100));
-            return <h1>느린 화면</h1>;
+            return <h1>로딩 전</h1>;
           }
       - path: src/app/slow/loading.jsx
         content: |

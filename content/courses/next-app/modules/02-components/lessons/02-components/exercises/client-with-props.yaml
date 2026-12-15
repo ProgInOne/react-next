@@ -37,7 +37,7 @@ spec:
           'use client';
 
           export default function Counter({ start }) {
-            return <p>개수: {start}</p>;
+            return <p>{`개수: ${start}`}</p>;
           }
   solution:
     files:
@@ -63,7 +63,7 @@ spec:
         content: |
           'use client';
           export default function Counter({ start }) {
-            return <p>개수: {start}</p>;
+            return <p>{`개수: ${start}`}</p>;
           }
   checks:
     - kind: http

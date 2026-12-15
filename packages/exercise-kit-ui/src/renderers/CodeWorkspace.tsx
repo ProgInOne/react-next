@@ -41,6 +41,8 @@ export interface CodeRunProps {
   running?: boolean;
   /** Latest run result, shown in the console tab and as editor error lines. A new result opens the console tab. */
   run?: RunResult | null;
+  /** Failure before a run result exists (server job error, timeout). */
+  runError?: string | null;
   /**
    * Per-check results (quick feedback from `gradeChecks` or `GradeResult.checkResults`). A new
    * array opens the tests tab, so pass the same array while the results stay the same.

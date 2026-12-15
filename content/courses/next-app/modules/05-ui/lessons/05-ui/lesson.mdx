@@ -67,7 +67,7 @@ export default function NotFound() {
 
 <Section kind="pitfalls">
 - error.jsx에는 `'use client'`가 필요해요.
-- loading은 같은 폴더의 page에만 적용돼요.
+- loading은 같은 폴더의 page와 하위 경로에 적용되고, 가까운 loading이 우선해요.
 - 404와 리디렉션은 다릅니다. notFound()는 이동하지 않아요.
 
 <Pitfall misconception="next.mc.error-server">

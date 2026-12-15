@@ -506,6 +506,11 @@ describe('web_task (next)', () => {
   const page = (greeting: string) => ({
     files: [
       {
+        path: 'src/app/layout.jsx',
+        content:
+          'export default function RootLayout({ children }) { return <html lang="ko"><body>{children}</body></html>; }\n',
+      },
+      {
         path: 'src/app/page.jsx',
         content: `export default function Page() { return <h1>${greeting}</h1>; }\n`,
       },
@@ -550,6 +555,7 @@ describe('web_task (next)', () => {
       limits: { maxDurationMs: 180_000 },
     });
     expect(plan?.files.map((f) => [f.path, f.language])).toEqual([
+      ['src/app/layout.jsx', 'jsx'],
       ['src/app/page.jsx', 'jsx'],
       ['src/app/api/health/route.js', 'js'],
       ['src/app/globals.css', 'css'],
@@ -638,6 +644,75 @@ describe('web_task (next)', () => {
         starter: { files: [{ path: 'src/app/page.jsx', content: '' }] },
         solution: { files: [{ path: 'src/app/page.jsx', content: '' }] },
         checks: [{ kind: 'static', id: 's', rule: 'require-call', value: 'fetch' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects tsx files, missing root layouts and unmatched HTTP routes', () => {
+    const files = page('안녕하세요').files;
+    expect(
+      webTaskSpecSchema.safeParse({
+        ...spec,
+        solution: { files: [...files, { path: 'src/app/extra.tsx', content: '' }] },
+      }).success,
+    ).toBe(false);
+    expect(
+      webTaskSpecSchema.safeParse({
+        ...spec,
+        solution: { files: files.filter((f) => !f.path.endsWith('layout.jsx')) },
+      }).success,
+    ).toBe(false);
+    const mismatch = {
+      ...spec,
+      checks: [{ kind: 'http', id: 'nope', path: '/nope', expect: { status: 200 } }],
+    };
+    expect(
+      verifySpec('web_task', mismatch).some((i) => i.code === 'NEXT_CHECK_ROUTE_MISSING'),
+    ).toBe(true);
+  });
+
+  it('matches exact header values and rejects empty or GET-body checks', () => {
+    const headerSpec = webTaskSpecSchema.parse({
+      ...spec,
+      checks: [
+        {
+          kind: 'http',
+          id: 'home',
+          path: '/',
+          expect: { status: 200, headers: { location: { equals: '/' } } },
+        },
+      ],
+    });
+    const ok = makeRun([
+      { op: 'http', id: 'home#0', statusCode: 200, headers: { location: '/' }, body: '' },
+    ]);
+    const bad = makeRun([
+      {
+        op: 'http',
+        id: 'home#0',
+        statusCode: 200,
+        headers: { location: '/wrong' },
+        body: '',
+      },
+    ]);
+    expect(webTask.grade({ spec: headerSpec, answer: page('안녕하세요'), run: ok }).correct).toBe(
+      true,
+    );
+    expect(webTask.grade({ spec: headerSpec, answer: page('안녕하세요'), run: bad }).correct).toBe(
+      false,
+    );
+    expect(
+      webTaskSpecSchema.safeParse({
+        ...spec,
+        checks: [{ kind: 'http', id: 'x', path: '/', expect: { headers: {} } }],
+      }).success,
+    ).toBe(false);
+    expect(
+      webTaskSpecSchema.safeParse({
+        ...spec,
+        checks: [
+          { kind: 'http', id: 'x', path: '/', method: 'GET', body: 'x', expect: { status: 200 } },
+        ],
       }).success,
     ).toBe(false);
   });

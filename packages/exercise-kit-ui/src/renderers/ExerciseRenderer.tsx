@@ -49,6 +49,7 @@ export function ExerciseRenderer(props: ExerciseRendererProps) {
     ...(props.onStop === undefined ? {} : { onStop: props.onStop }),
     ...(props.running === undefined ? {} : { running: props.running }),
     ...(props.run === undefined ? {} : { run: props.run }),
+    ...(props.runError === undefined ? {} : { runError: props.runError }),
     ...(props.checkResults === undefined ? {} : { checkResults: props.checkResults }),
     ...(props.saveStatus === undefined ? {} : { saveStatus: props.saveStatus }),
     ...(props.autocomplete === undefined ? {} : { autocomplete: props.autocomplete }),

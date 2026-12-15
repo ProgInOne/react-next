@@ -2,88 +2,58 @@ id: next-app.data.data.filter-params
 type: web_task
 difficulty: 3
 concepts:
-  - id: next.data.cache
-    weight: 1
+- id: next.data.cache
+  weight: 1
 tags:
-  - next
-  - app-router
-  - data
+- next
+- app-router
+- data
 estimatedSeconds: 300
-prompt: "`/posts?q=둘`에서 검색어에 맞는 글만 보이도록 `searchParams`를 읽으세요."
+prompt: '`/posts?q=둘`에서 검색어에 맞는 글만 보이도록 `searchParams`를 읽으세요. 검색어마다 결과가 달라지므로 요청마다 새로 렌더링해요.'
 spec:
   focus: next
   starter:
     files:
-      - path: src/app/layout.jsx
-        content: |
-          export default function RootLayout({ children }) {
-            return (
-              <html lang="ko">
-                <body>{children}</body>
-              </html>
-            );
-          }
-      - path: src/app/page.jsx
-        content: >
-          const posts = [
-            { id: '1', title: '첫 글' },
-            { id: '2', title: '둘째 글' },
-          ];
-
-
-          export default async function Page({ searchParams }) {
-            return <ul>{posts.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;
-          }
+    - path: src/app/layout.jsx
+      content: "export default function RootLayout({ children }) {\n  return (\n    <html lang=\"ko\">\n      <body>{children}</body>\n    </html>\n  );\n}\n"
+    - path: src/app/page.jsx
+      content: "import Link from 'next/link';\n\nexport default function Page() {\n  return <Link href=\"/posts?q=둘\">둘째 글 찾기</Link>;\n}\n"
+    - path: src/app/posts/page.jsx
+      content: "export const dynamic = 'force-dynamic';\n\nexport default async function Page() {\n  return <h1>글 목록</h1>;\n}\n"
   solution:
     files:
-      - path: src/app/layout.jsx
-        content: |
-          export default function RootLayout({ children }) {
-            return (
-              <html lang="ko">
-                <body>{children}</body>
-              </html>
-            );
-          }
-      - path: src/app/page.jsx
-        content: >
-          const posts = [
-            { id: '1', title: '첫 글' },
-            { id: '2', title: '둘째 글' },
-          ];
-
-
-          export default async function Page({ searchParams }) {
-            const { q } = await searchParams;
-            const shown = q ? posts.filter((post) => post.title.includes(q)) : posts;
-            return <ul>{shown.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;
-          }
+    - path: src/app/layout.jsx
+      content: "export default function RootLayout({ children }) {\n  return (\n    <html lang=\"ko\">\n      <body>{children}</body>\n    </html>\n  );\n}\n"
+    - path: src/app/page.jsx
+      content: "import Link from 'next/link';\n\nexport default function Page() {\n  return <Link href=\"/posts?q=둘\">둘째 글 찾기</Link>;\n}\n"
+    - path: src/app/posts/page.jsx
+      content: "export const dynamic = 'force-dynamic';\n\nconst posts = [\n  { id: '1', title: '첫 글' },\n  { id: '2', title: '둘째 글' },\n];\n\nexport default async function Page({ searchParams }) {\n  const { q } = await searchParams;\n  const shown = q ? posts.filter((post) => post.title.includes(q)) : posts;\n  return <ul>{shown.map((post) => <li key={post.id}>{post.title}</li>)}</ul>;\n}\n"
   checks:
-    - kind: http
-      id: filtered
-      description: 검색 결과에 둘째 글이 보여야 합니다.
-      path: /posts?q=둘
-      method: GET
-      expect:
-        status: 200
-        body:
-          includes: 둘째 글
-      requirement: 검색 결과에 둘째 글이 보여야 합니다.
-    - kind: http
-      id: page
-      description: 글 목록 경로가 열려야 합니다.
-      path: /
-      method: GET
-      expect:
-        status: 200
-        body:
-          includes: 첫 글
-      requirement: 글 목록 경로가 열려야 합니다.
+  - kind: http
+    id: filtered
+    description: 검색 결과에 둘째 글이 보여야 합니다.
+    path: /posts?q=둘
+    method: GET
+    expect:
+      status: 200
+      body:
+        includes: 둘째 글
+    requirement: 검색 결과에 둘째 글이 보여야 합니다.
+  - kind: http
+    id: page
+    description: 글 목록 경로가 열려야 합니다.
+    path: /
+    method: GET
+    expect:
+      status: 200
+      body:
+        includes: 둘째 글 찾기
+    requirement: 글 목록 경로가 열려야 합니다.
 hints:
-  - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.
-  - App Router 파일은 `src/app` 아래에 둬요.
-  - 실행으로 HTTP 응답을 확인한 뒤 제출하세요.
-explanation: 화면을 완성하면 실행에서 HTTP 200과 기대한 글이 보이는지 확인하세요.
+- 검색어는 page의 `searchParams`로 들어와요.
+- Next 15에서는 `searchParams`를 `await`해요.
+- '`dynamic = ''force-dynamic''`으로 요청마다 새로 렌더링해요.'
+explanation: '`searchParams`는 요청마다 달라지므로 page를 요청 시점에 렌더링해요. `q`로 거른 목록을 그리면 `/posts?q=둘`에서 둘째 글만 보여요.'
 origin: authored
 review:
   status: approved

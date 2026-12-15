@@ -27,7 +27,7 @@ spec:
         content: |
           export default async function Page() {
             await new Promise((resolve) => setTimeout(resolve, 100));
-            return <h1>대시보드</h1>;
+            return <h1>준비 중</h1>;
           }
       - path: src/app/dashboard/loading.jsx
         content: |
