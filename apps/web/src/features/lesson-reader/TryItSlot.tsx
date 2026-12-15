@@ -21,13 +21,13 @@ import { type RunResult } from '@proginone/run-contract';
 import { Button, Skeleton } from '@proginone/ui';
 import { useQuery } from '@tanstack/react-query';
 import { CircleCheck, PenLine } from 'lucide-react';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ApiRequestError } from '@proginone/web-kit/api/client';
 import { exerciseQuery, openHint, useSettings, viewSolution } from '@proginone/web-kit/api/queries';
 import { runNextApp } from '../../api/next-runs.ts';
 import { fetchRunPlan, submitTryAttempt } from '../../api/queries.ts';
 import { codeFilesOfAnswer } from '../practice/code-files.ts';
-import { isNextWebTask, previewChecks } from '../practice/next-preview.ts';
+import { isNextWebTask, nextStatusMessage, previewChecks } from '../practice/next-preview.ts';
 import {
   loadLocalDraft,
   pickDraft,
@@ -68,7 +68,9 @@ export function TryItSlot({ exerciseId }: { exerciseId: string }) {
       </div>
     );
   }
-  return <TryItWorkspace view={view} exercise={exercise} serverDraft={serverDraft.draft} />;
+  return (
+    <TryItWorkspace key={view.id} view={view} exercise={exercise} serverDraft={serverDraft.draft} />
+  );
 }
 
 function TryItWorkspace({
@@ -92,6 +94,12 @@ function TryItWorkspace({
   const isWeb = exercise.typeId === 'web_task';
   const isNext = isNextWebTask(exercise);
   const nextAbort = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      nextAbort.current?.abort();
+    },
+    [],
+  );
 
   const [running, setRunning] = useState(false);
   const [run, setRun] = useState<RunResult | null>(null);
@@ -120,6 +128,7 @@ function TryItWorkspace({
   const runInteractive = async () => {
     if (running) return;
     setRunning(true);
+    setRun(null);
     setError(null);
     if (isWeb) setPreviewStatus('loading');
     const controller = isNext ? new AbortController() : null;
@@ -153,10 +162,10 @@ function TryItWorkspace({
   const check = async () => {
     if (checking || running) return;
     setChecking(true);
+    setRun(null);
     setError(null);
     try {
       if (isNext) {
-        setRun(await runNextApp(codeFilesOfAnswer(answer) ?? [], previewChecks(exercise.spec)));
         setResult(await submitTryAttempt(view.id, { answer }));
       } else {
         const plan = await fetchRunPlan(view.id, { answer, purpose: 'grading' });
@@ -170,8 +179,8 @@ function TryItWorkspace({
     } finally {
       setChecking(false);
     }
-    // The grading run is hidden; show the page as it is now.
-    if (isWeb) void runInteractive();
+    // The grading run is hidden; show the page as it is now (browser web tasks only).
+    if (isWeb && !isNext) void runInteractive();
   };
 
   const revealHint = async () => {
@@ -196,7 +205,7 @@ function TryItWorkspace({
   };
 
   const feedback = result ? feedbackResultOf(result) : null;
-  const runNote = run && !result ? statusMessage(run) : null;
+  const runNote = run && !result ? (isNext ? nextStatusMessage(run) : statusMessage(run)) : null;
 
   return (
     <section className="lesson-try" aria-labelledby={promptId} data-exercise-id={view.id}>
@@ -217,7 +226,11 @@ function TryItWorkspace({
         autocomplete={settings['editor.autocomplete']}
         checkResults={feedback?.checkResults ?? null}
         onRun={() => void runInteractive()}
-        onStop={isNext ? () => nextAbort.current?.abort() : runner.abort}
+        {...(isNext
+          ? checking
+            ? {}
+            : { onStop: () => nextAbort.current?.abort() }
+          : { onStop: runner.abort })}
         running={running || checking}
         run={run}
         {...(drafts.statusText === undefined ? {} : { saveStatus: drafts.statusText })}
@@ -237,7 +250,7 @@ function TryItWorkspace({
         <Button
           variant="primary"
           icon={<CircleCheck size={16} aria-hidden="true" />}
-          loading={checking}
+          loading={checking || running}
           onClick={() => void check()}
         >
           확인

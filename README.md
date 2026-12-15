@@ -17,6 +17,7 @@
 | `apps/server` | 학습 서버(`createApp` + 앱 확장) |
 | `apps/web` | 학습 웹(Vite + React, 언어 부품 지연 로드) |
 | `packages/runner` | 브라우저 코드 실행 샌드박스 |
+| `packages/next-runner` | Next.js 격리 컨테이너 서버 러너 |
 | `packages/run-contract` | 실행 계획·결과 계약 |
 | `packages/exercise-kit` | 문제 유형과 채점 |
 | `packages/exercise-kit-ui` | 문제 렌더러·에디터 |

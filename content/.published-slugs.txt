@@ -89,6 +89,7 @@ exercise next-app.actions.actions.debug-route-method
 exercise next-app.actions.actions.fill-route-json
 exercise next-app.actions.actions.health-route
 exercise next-app.actions.actions.mcq-route-method
+exercise next-app.actions.actions.mcq-server-action
 exercise next-app.actions.actions.post-echo
 exercise next-app.actions.actions.redirect-route
 exercise next-app.actions.actions.server-action-form

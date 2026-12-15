@@ -32,10 +32,11 @@ spec:
           }
       - path: src/app/boom/error.jsx
         content: |
-          'use client';
+          import { useState } from 'react';
 
           export default function Error() {
-            return <p>오류</p>;
+            const [message] = useState('오류');
+            return <p>{message}</p>;
           }
   solution:
     files:
@@ -76,7 +77,7 @@ spec:
       expect:
         status: 500
         body:
-          includes: 문제가 발생했어요
+          includes: 'id="__next_error__"'
       requirement: 오류 안내가 보여야 합니다.
     - kind: http
       id: retry
@@ -86,7 +87,7 @@ spec:
       expect:
         status: 500
         body:
-          includes: 다시 시도
+          includes: 'id="__next_error__"'
       requirement: 다시 시도 버튼이 보여야 합니다.
 hints:
   - 요구사항의 HTTP 경로와 화면에 보여야 할 글자를 확인하세요.

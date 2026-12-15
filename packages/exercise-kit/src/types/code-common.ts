@@ -37,6 +37,19 @@ function uniquePaths(files: readonly CodeFile[], ctx: z.RefinementCtx): void {
       ctx.addIssue({ code: 'custom', message: `duplicate path ${f.path}`, path: [i, 'path'] });
     seen.add(f.path);
   });
+  files.forEach((f, i) => {
+    const clash = files.findIndex(
+      (other, j) =>
+        j !== i && (f.path.startsWith(`${other.path}/`) || other.path.startsWith(`${f.path}/`)),
+    );
+    if (clash !== -1) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `path conflicts with another file: ${f.path}`,
+        path: [i, 'path'],
+      });
+    }
+  });
   const total = files.reduce((sum, f) => sum + f.content.length, 0);
   if (total > FILES_TOTAL_MAX)
     ctx.addIssue({ code: 'custom', message: 'files are too large in total' });

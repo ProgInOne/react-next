@@ -362,10 +362,22 @@ function evaluateHttp(check: CheckOf<'http'>, index: ObservationIndex): Verdict 
       ([header]) => header.toLowerCase() === name.toLowerCase(),
     )?.[1];
     if (actual === undefined) {
-      return fail('MISMATCH', { path: `${name} 헤더`, expected: wanted, actual: '없음' });
+      return fail('MISMATCH', {
+        path: `${name} 헤더`,
+        expected: typeof wanted === 'string' ? wanted : wanted.equals,
+        actual: '없음',
+      });
     }
-    if (!actual.toLowerCase().includes(wanted.toLowerCase())) {
-      return fail('MISMATCH', { path: `${name} 헤더`, expected: wanted, actual: clip(actual) });
+    if (typeof wanted === 'string') {
+      if (!actual.toLowerCase().includes(wanted.toLowerCase())) {
+        return fail('MISMATCH', { path: `${name} 헤더`, expected: wanted, actual: clip(actual) });
+      }
+    } else if (actual !== wanted.equals) {
+      return fail('MISMATCH', {
+        path: `${name} 헤더`,
+        expected: wanted.equals,
+        actual: clip(actual),
+      });
     }
   }
   const body = expect.body;

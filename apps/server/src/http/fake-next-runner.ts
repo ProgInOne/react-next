@@ -28,14 +28,15 @@ export class FakeNextRunner {
         continue;
       }
       const health = step.path.startsWith('/api/health');
+      const body = health ? '{"ok":true}' : source.slice(0, 500_000);
       observations.push({
         op: 'http',
         id: step.id,
         status: 'ok',
         statusCode: 200,
         headers: { 'content-type': health ? 'application/json' : 'text/html; charset=utf-8' },
-        body: health ? '{"ok":true}' : source,
-        truncated: false,
+        body,
+        truncated: !health && source.length > 500_000,
       });
     }
     return {

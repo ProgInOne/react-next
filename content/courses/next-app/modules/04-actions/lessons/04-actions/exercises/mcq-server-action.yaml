@@ -1,0 +1,32 @@
+id: next-app.actions.actions.mcq-server-action
+type: mcq_single
+difficulty: 1
+concepts:
+  - id: next.actions.server-action
+    weight: 1
+tags:
+  - next
+  - actions
+  - server-action
+estimatedSeconds: 45
+prompt: Server Action 함수를 정의하는 파일 맨 위에 필요한 지시문은 무엇인가요?
+spec:
+  options:
+    - id: a
+      text: "`'use server'`"
+    - id: b
+      text: "`'use client'`"
+    - id: c
+      text: "`'server-only'`"
+  correct: a
+hints:
+  - Server Action은 서버에서 실행되는 async 함수예요.
+  - 파일 맨 위에 서버 지시문을 둬요.
+  - 정답은 `'use server'`예요.
+explanation: |
+  `'use server'`가 붙은 파일의 async 함수는 Server Action이 되어 폼에서 서버로 직접 호출할 수 있어요.
+origin: authored
+review:
+  status: approved
+  draftedBy: ai:claude
+  reviewedBy: ai:reviewer

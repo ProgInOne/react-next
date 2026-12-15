@@ -27,7 +27,33 @@ const isReactEntry = (path: string | undefined): boolean =>
   path !== undefined && /\.(jsx|tsx)$/i.test(path);
 
 /** A Next.js App Router page or route handler (`src/app/.../page.jsx`). */
-const NEXT_ENTRY = /^src\/app\/(?:.+\/)?(?:page|route)\.(?:jsx|tsx|js)$/i;
+const NEXT_ENTRY = /^src\/app\/(?:.+\/)?(?:page|route)\.(?:jsx|js)$/i;
+/** Next projects use the runtime's JavaScript/JSX files only (the image has no TypeScript). */
+const NEXT_FILE = /\.(?:jsx|js|css|json)$/i;
+
+/** URL path served by an App Router page/route file; route groups do not add a segment. */
+export function nextRouteOf(filePath: string): string | null {
+  const match = /^src\/app\/(?:(.+)\/)?(?:page|route)\.(?:jsx|js)$/i.exec(filePath);
+  if (!match) return null;
+  const segments = (match[1] ?? '')
+    .split('/')
+    .filter((segment) => segment !== '' && !/^\(.+\)$/.test(segment));
+  return `/${segments.join('/')}`;
+}
+
+/** Whether a concrete check path is served by a route pattern (`[slug]`, `[...rest]`). */
+export function nextRouteMatches(route: string, path: string): boolean {
+  const pattern = route.split('/').filter(Boolean);
+  const actual = (path.split(/[?#]/, 1)[0] ?? '').split('/').filter(Boolean);
+  for (let i = 0; i < pattern.length; i++) {
+    const segment = pattern[i] ?? '';
+    if (segment.startsWith('[...') || segment.startsWith('[[...')) return true;
+    if (i >= actual.length) return false;
+    if (segment.startsWith('[') && segment.endsWith(']')) continue;
+    if (segment !== actual[i]) return false;
+  }
+  return pattern.length === actual.length;
+}
 
 export const webTaskSpecSchema = z
   .object({
@@ -100,6 +126,18 @@ export const webTaskSpecSchema = z
           ctx.addIssue({
             code: 'custom',
             message: `next web_task ${role} files must be under src/`,
+            path: [role, 'files'],
+          });
+        if (!set.files.every((file) => NEXT_FILE.test(file.path)))
+          ctx.addIssue({
+            code: 'custom',
+            message: `next web_task ${role} supports .jsx, .js, .css and .json only`,
+            path: [role, 'files'],
+          });
+        if (!set.files.some((file) => /^src\/app\/layout\.(?:jsx|js)$/i.test(file.path)))
+          ctx.addIssue({
+            code: 'custom',
+            message: `next web_task ${role} needs a root layout at src/app/layout.jsx`,
             path: [role, 'files'],
           });
         if (!set.files.some((file) => NEXT_ENTRY.test(file.path)))
@@ -275,7 +313,7 @@ export const webTask: ExerciseTypeDef<WebTaskSpec, WebTaskPublicSpec, CodeAnswer
       });
     }
     if (spec.focus === 'next') {
-      const files = toRunFiles(answer.files, ['jsx', 'tsx', 'js', 'css', 'json']);
+      const files = toRunFiles(answer.files, ['jsx', 'js', 'css', 'json']);
       const entry = files.find((file) => NEXT_ENTRY.test(file.path));
       if (!files.every((file) => file.path.startsWith('src/')) || entry === undefined) {
         throw new ExerciseKitError(
@@ -327,6 +365,44 @@ export const webTask: ExerciseTypeDef<WebTaskSpec, WebTaskPublicSpec, CodeAnswer
       hasEntry: false,
       allowHttp: isNext,
     });
+    if (isNext) {
+      const routes = spec.solution.files
+        .map((file) => nextRouteOf(file.path))
+        .filter((route): route is string => route !== null);
+      const hasNotFound = spec.solution.files.some((file) =>
+        /^src\/app\/not-found\.(?:jsx|js)$/i.test(file.path),
+      );
+      const expectsNotFound = (status: unknown): boolean =>
+        status === 404 ||
+        (typeof status === 'object' &&
+          status !== null &&
+          (status as { min?: unknown }).min !== undefined &&
+          (status as { max?: unknown }).max !== undefined &&
+          Number((status as { min?: unknown }).min) <= 404 &&
+          Number((status as { max?: unknown }).max) >= 404);
+      spec.checks.forEach((check, index) => {
+        if (check.kind !== 'http') {
+          issues.push({
+            severity: 'error',
+            code: 'NEXT_CHECK_KIND',
+            message: 'Next.js 문제는 http 체크만 쓸 수 있습니다.',
+            path: `checks.${index}`,
+          });
+          return;
+        }
+        if (
+          !routes.some((route) => nextRouteMatches(route, check.path)) &&
+          !(hasNotFound && expectsNotFound(check.expect.status))
+        ) {
+          issues.push({
+            severity: 'error',
+            code: 'NEXT_CHECK_ROUTE_MISSING',
+            message: `참조 정답에 ${check.path} 경로가 없습니다.`,
+            path: `checks.${index}.path`,
+          });
+        }
+      });
+    }
     if (!isNext && spec.viewports.length > 1) {
       issues.push({
         severity: 'warning',

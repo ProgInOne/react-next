@@ -112,7 +112,9 @@ ensureLearner(userDb);
 
 // One runner for grading and the async preview route; the image is built on the first Next run.
 // E2E sets `PROGINONE_NEXT_RUNNER=fake` so CI never starts Docker (D-015).
-const fakeNext = process.env['PROGINONE_NEXT_RUNNER'] === 'fake';
+const fakeNext =
+  process.env['PROGINONE_NEXT_RUNNER'] === 'fake' &&
+  process.env['PROGINONE_AI_PROVIDER'] === 'mock';
 if (fakeNext) log.warn('테스트용 Next 러너를 사용합니다 (E2E 전용).');
 const nextRunner = fakeNext ? new FakeNextRunner() : new NextRunner();
 

@@ -29,7 +29,7 @@ export const TEMPLATE_TYPES: ReadonlySet<string> = new Set([
 
 /**
  * The exercise kit's engine behind `TemplateEngine`. Both sides keep the 64-bit seed as
- * `bigint` (content-kit 0.13.0), so sample seeds reach the engine unchanged and every variant
+ * `bigint` (content-kit 0.14.0), so sample seeds reach the engine unchanged and every variant
  * ID, expectation hash and `content.db` row stays the same.
  */
 export const javascriptTemplateEngine: TemplateEngine = {

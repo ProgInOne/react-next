@@ -1,7 +1,7 @@
 /**
- * Phase 2 content quantity settings. The counting and rule code are common
- * (`@proginone/content-kit` quantity.ts); this file holds the JavaScript and React families and
- * the product targets (D-007, D-013).
+ * Content quantity settings. The counting and rule code are common
+ * (`@proginone/content-kit` quantity.ts); this file holds the JavaScript, React and Next.js
+ * families and the product targets (D-007, D-013, D-020).
  */
 import type {
   ConceptSource,
@@ -18,7 +18,7 @@ import type {
   QuantityRule,
 } from '@proginone/content-kit';
 
-/** JavaScript units and React component units. Next.js joins in Phase 4. */
+/** JavaScript units, React component units and Next.js app units. */
 export type Family = 'js' | 'react' | 'next';
 
 /** Base category of each exercise type. */

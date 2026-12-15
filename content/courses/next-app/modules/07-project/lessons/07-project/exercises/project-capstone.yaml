@@ -111,7 +111,7 @@ spec:
       expect:
         status: 200
         body:
-          includes: 할 일 앱
+          includes: "<title>할 일 앱</title>"
       requirement: 문서 제목이 할 일 앱이어야 합니다.
   milestones:
     - id: screen

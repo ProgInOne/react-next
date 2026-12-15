@@ -7,7 +7,7 @@ import { fetchRunPlan } from '../../api/queries.ts';
 import { examplePlan, statusMessage } from '../runner/plans.ts';
 import { codeFilesOf, runSummaryOf } from '../tutor/context.ts';
 import { codeFilesOfAnswer } from './code-files.ts';
-import { isNextWebTask, previewChecks } from './next-preview.ts';
+import { isNextWebTask, nextStatusMessage, previewChecks } from './next-preview.ts';
 import { CODE_TYPES } from './types.ts';
 import { useExerciseRunner } from './useExerciseRunner.ts';
 
@@ -29,10 +29,11 @@ export function useReactNextItemRuntime(input: ItemRuntimeInput): ItemRuntime {
  * observations. Submission sends only the files; the server's `RunSource` runs and grades them.
  */
 function useNextItemRuntime(input: ItemRuntimeInput): ItemRuntime {
-  const { view, answer, onError, clearError } = input;
+  const { view, answer, submitting, onError, clearError } = input;
   const exercise = input.exercise as Extract<RenderableExercise, { typeId: 'web_task' }>;
   const [running, setRunning] = useState(false);
   const [run, setRun] = useState<RunResult | null>(null);
+  const [runError, setRunError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const work = useRef({ answer, run });
   useEffect(() => {
@@ -46,16 +47,21 @@ function useNextItemRuntime(input: ItemRuntimeInput): ItemRuntime {
   );
 
   const start = async () => {
-    if (running || !view.requiresRun) return;
+    if (running || submitting || !view.requiresRun) return;
     const controller = new AbortController();
     abort.current = controller;
     setRunning(true);
+    setRun(null);
+    setRunError(null);
     clearError();
     try {
       const files = codeFilesOfAnswer(answer) ?? [];
       setRun(await runNextApp(files, previewChecks(exercise.spec), controller.signal));
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError')) onError(e);
+      if (!(e instanceof DOMException && e.name === 'AbortError')) {
+        setRunError(e instanceof Error ? e.message : 'Next.js 실행에 실패했습니다.');
+        onError(e);
+      }
     } finally {
       abort.current = null;
       setRunning(false);
@@ -66,20 +72,37 @@ function useNextItemRuntime(input: ItemRuntimeInput): ItemRuntime {
     rendererProps: {
       onRun: () => void start(),
       onStop: () => abort.current?.abort(),
-      running,
+      running: running || submitting,
       run,
+      runError,
     },
     // Next grades on the server from the files; the browser sends no run result.
     beforeSubmit: () => Promise.resolve({}),
     reset: () => {
       setRun(null);
+      setRunError(null);
     },
-    note: run ? (statusMessage(run) ?? run.errors[0]?.message ?? null) : null,
+    note: run ? nextStatusMessage(run) : runError,
     onRunShortcut: () => void start(),
     tutor: {
       code: () => codeFilesOf(work.current.answer),
-      run: (checks) => runSummaryOf(work.current.run, checks),
-      hasRun: run !== null,
+      run: (checks) => {
+        const summary = runSummaryOf(work.current.run, checks);
+        if (summary || !checks) return summary;
+        return {
+          status: 'graded',
+          console: [],
+          error: null,
+          failedChecks: checks
+            .filter((c) => c.visible && !c.passed)
+            .slice(0, 20)
+            .map((c) => ({
+              id: c.id.slice(0, 120),
+              description: (c.description ?? c.id).slice(0, 500),
+            })),
+        };
+      },
+      hasRun: run !== null || runError !== null,
     },
   };
 }

@@ -57,7 +57,7 @@ spec:
       - path: src/app/Greeting.jsx
         content: |
           export default function Greeting({ name }) {
-            return <p>안녕, {name}</p>;
+            return <p>{`안녕, ${name}`}</p>;
           }
   checks:
     - kind: http
