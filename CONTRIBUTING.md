@@ -39,6 +39,16 @@ pnpm content:check:run --frozen
 pnpm content:build
 ```
 
+Next.js `web_task`를 바꿨다면 Docker가 있는 환경에서 실제 컨테이너 검증도 돌립니다(기본 CI에서는
+Docker를 쓰지 않습니다, D-015).
+
+```shell
+pnpm content:check:next
+# 일부만: pnpm content:check:next -- --filter home-page
+```
+
+GitHub Actions의 `Next content check` 워크플로를 수동 실행(`workflow_dispatch`)해도 됩니다.
+
 빌드·검증은 scratch 워크트리에서 합니다. 실행 중인 학습 서버(4310·4311·4320)와 학습자 데이터는
 건드리지 않습니다. `ProgInOne/javascript`, `ProgInOne/go`, `ProgInOne/core`는 읽기만 합니다.
 공통 패키지 변경이 필요하면 코드를 쓰지 말고 설계 요약·이유·대안을 먼저 보고합니다.

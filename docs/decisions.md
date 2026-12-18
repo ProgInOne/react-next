@@ -245,3 +245,10 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **결정**: `NextRunner.runWithMetrics(plan, signal)`가 중단 신호를 받아 실행 중 컨테이너를 `docker kill`하고 `status: 'aborted'`로 끝냅니다. `/next-runs`는 작업별 `AbortController`를 두고 `DELETE /api/v1/next-runs/:id`로 취소하며, 취소된 작업은 `cancelled` 상태로 남습니다.
 - **웹**: 폴링 중단(중지 버튼·화면 이탈) 시 서버 취소를 호출해 슬롯을 반환합니다. 새 실행이 바로 429로 막히지 않습니다.
 - **검증**: 라우트 단위 테스트(취소 후 슬롯 해제)와 실제 Docker에서 1.5초 뒤 중단 시 `aborted` 및 컨테이너 잔존 없음 확인.
+
+
+## D-023. Next 콘텐츠 실제 Docker 전수 검증 — `확정`
+- 2026-12-18, Phase 4 후속.
+- **결정**: `pnpm content:check:next`가 승인된 모든 Next `web_task`에 대해 실제 `NextRunner`로 참조 정답의 필수 체크 통과와 시작 코드의 필수 체크 실패를 확인합니다. 동시 실행 수는 기본 2이고 `--concurrency`로 조절합니다.
+- **CI**: 기본 CI에는 넣지 않습니다(D-015). 대신 GitHub-hosted `workflow_dispatch` 워크플로 `Next content check`로 수동 실행합니다. self-hosted runner는 쓰지 않습니다.
+- **검증**: 35개 문제에서 참조 정답 통과·시작 코드 실패를 확인했고, 스크립트 자체는 `home-page` 1건으로 동작을 확인했습니다.
