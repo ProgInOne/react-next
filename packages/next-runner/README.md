@@ -5,7 +5,7 @@ Next.js 학습 프로젝트를 **로컬 격리 Docker 컨테이너**에서 빌�
 
 ## 동작
 
-- `runtime/`의 고정 이미지(Next 15.5.29, React 19.3.1)를 처음 사용할 때 빌드합니다.
+- `runtime/`의 고정 이미지(Next 15.5.29, React 19.3.1, 태그 `proginone-next-runner:15.5.29-r2`)를 처음 사용할 때 빌드합니다.
 - 학습자 파일은 `src/` 아래에만 쓸 수 있고, 컨테이너에는 `/app/src`로 **읽기 전용** 마운트합니다.
 - 컨테이너는 `--network none`, `--read-only`, `--cap-drop ALL`, `--no-new-privileges`,
   `--memory 1g`, `--cpus 1`, `--pids-limit 256`으로 실행합니다. `SETUID`·`SETGID`·`KILL`만
@@ -35,6 +35,6 @@ pnpm --filter @proginone/next-runner spike
 ## 알려진 한계
 
 - 이미지 빌드는 네트워크가 필요합니다(1회). 실행은 네트워크 없이 동작합니다.
-- 이미지 태그는 Next 버전으로 고정되어 있습니다. `runtime/`이 바뀌면 태그를 올립니다.
+- 이미지 태그는 Next 버전에 런타임 개정(`-r2`)을 붙여 고정합니다. `runtime/`이 바뀌면 접미사를 올려 기존 호스트도 이미지를 다시 만들게 합니다.
 - E2E는 Docker 대신 `PROGINONE_NEXT_RUNNER=fake`를 씁니다. 실제 컨테이너 검증은 로컬
   Docker에서 합니다(D-015).

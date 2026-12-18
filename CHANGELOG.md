@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 수정
+
+- Next 러너 이미지 태그를 `proginone-next-runner:15.5.29-r2`로 올려 런타임 보강이 새 이미지로 반영되게 했습니다.
+
 ### 추가
 
 - Phase 0 시작: 저장소 골격, pnpm workspace, lint·format·typecheck CI, 결정 기록 D-001~D-006.
