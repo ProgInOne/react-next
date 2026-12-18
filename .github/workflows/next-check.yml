@@ -1,0 +1,57 @@
+# Real-Docker Next.js content verification. Manual only: the default CI never runs Next
+# containers (D-015). GitHub-hosted runners only; no self-hosted runners.
+name: Next content check
+
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: '검증할 문제 ID 부분 문자열 (비우면 전체)'
+        required: false
+        default: ''
+      concurrency:
+        description: '동시 Docker 실행 수'
+        required: false
+        default: '3'
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: next-content-check
+  cancel-in-progress: false
+
+jobs:
+  next-content:
+    name: next content check (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          dest: ${{ runner.temp }}/setup-pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@proginone'
+
+      - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Next web_task content in Docker
+        env:
+          NEXT_CHECK_FILTER: ${{ inputs.filter }}
+          NEXT_CHECK_CONCURRENCY: ${{ inputs.concurrency }}
+        run: |
+          args=(--concurrency "$NEXT_CHECK_CONCURRENCY")
+          if [ -n "$NEXT_CHECK_FILTER" ]; then
+            args+=(--filter "$NEXT_CHECK_FILTER")
+          fi
+          node tools/content-cli/src/next-check.ts "${args[@]}"

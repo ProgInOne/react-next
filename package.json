@@ -25,6 +25,7 @@
     "content:check": "node tools/content-cli/src/cli.ts check --dir content",
     "content:check:run": "node tools/content-cli/src/cli.ts check --dir content --run",
     "content:check:run:frozen": "node tools/content-cli/src/cli.ts check --dir content --run --frozen",
+    "content:check:next": "node tools/content-cli/src/next-check.ts",
     "content:build": "node tools/content-cli/src/cli.ts build --dir content --out content/dist/content.db",
     "content:build:dev": "node tools/content-cli/src/cli.ts build --dir content --out content/dist/content.db --include-drafts",
     "content:report": "node tools/content-cli/src/cli.ts report --dir content",

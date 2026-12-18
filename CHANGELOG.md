@@ -6,6 +6,7 @@
 
 - Next 러너 이미지 태그를 `proginone-next-runner:15.5.29-r2`로 올려 런타임 보강이 새 이미지로 반영되게 했습니다.
 - Next 실행 취소: `DELETE /api/v1/next-runs/:id`가 실행 중 컨테이너를 종료하고, 웹의 중지·화면 이탈 시 서버 작업도 취소합니다.
+- `pnpm content:check:next`와 수동 `Next content check` 워크플로: 실제 Docker에서 Next `web_task` 참조 정답 통과·시작 코드 실패를 검증합니다.
 
 ### 추가
 
