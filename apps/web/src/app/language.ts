@@ -56,10 +56,17 @@ export function fenceKey(lang: string): string | null {
   return FENCE_KEYS[lang] ?? null;
 }
 
+const isNextWebTask = (typeId: string, spec: unknown): boolean =>
+  typeId === 'web_task' &&
+  typeof spec === 'object' &&
+  spec !== null &&
+  (spec as { focus?: unknown }).focus === 'next';
+
 /**
- * This app's language for the shared screens (web-kit `WebLanguageProvider`, D-003). The server's
- * pair is `REACT_NEXT_LANGUAGE` (apps/server/src/config/language.ts); both say the browser runs
- * the code. Phase 0 uses the copied JavaScript renderers for modern JavaScript content.
+ * This app's language for the shared screens (web-kit `WebLanguageProvider`, D-003, D-016). The
+ * server's pair is `REACT_NEXT_LANGUAGE` (apps/server/src/config/language.ts): React and the
+ * other code types run in the browser, Next `web_task` runs and grades on the server. The web
+ * resolver marks Next as `server` and provides the preview runtime the item uses for "실행".
  */
 export const REACT_NEXT_WEB_LANGUAGE: WebLanguageKit = {
   exercises: {
@@ -83,10 +90,14 @@ export const REACT_NEXT_WEB_LANGUAGE: WebLanguageKit = {
     loadLegacyDraft: ({ setId, itemId }) => loadLegacyDraft(`${setId}:${itemId}`, itemId),
     checkLabels: JS_CHECK_LABELS,
   },
-  // Browser-run problems use packages/runner; a Next `web_task` uses the same hook for its async
-  // preview, while the server's per-type `RunSource` grades it (D-016). The tutor may see the code
-  // and the last preview, and 설정 > AI says so (D-091).
-  run: { kind: 'client', useItemRuntime: useReactNextItemRuntime },
+  // Browser-run problems use packages/runner; a Next `web_task` is a server run with the same
+  // hook as its preview runtime (D-016, D-024). The tutor may see the code and the last preview.
+  run: {
+    resolve: (typeId, spec) =>
+      isNextWebTask(typeId, spec)
+        ? { kind: 'server', useItemRuntime: useReactNextItemRuntime }
+        : { kind: 'client', useItemRuntime: useReactNextItemRuntime },
+  },
   CodeItemLayout: JsCodeItemLayout,
   lessonComponents: {
     RunnableExample: JsLessonExample,

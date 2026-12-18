@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { codeLanguageKey, fenceKey, REACT_NEXT_WEB_LANGUAGE } from './language.ts';
 
 describe('REACT_NEXT_WEB_LANGUAGE', () => {
-  it('runs code in the browser in Phase 0', () => {
-    expect(runOf(REACT_NEXT_WEB_LANGUAGE.run, 'web_task', {}).kind).toBe('client');
+  it('resolves browser runs for React and server runs for Next web tasks', () => {
+    expect(runOf(REACT_NEXT_WEB_LANGUAGE.run, 'web_task', { focus: 'react' }).kind).toBe('client');
+    const next = runOf(REACT_NEXT_WEB_LANGUAGE.run, 'web_task', { focus: 'next' });
+    expect(next.kind).toBe('server');
+    expect('useItemRuntime' in next && typeof next.useItemRuntime).toBe('function');
   });
 
   it('uses the copied JavaScript renderers for code exercise types', () => {
