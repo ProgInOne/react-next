@@ -24,7 +24,8 @@ import type {
  * `RunResult` shape (`http` observations), so grading can use the same contract.
  */
 
-export const DEFAULT_NEXT_IMAGE = 'proginone-next-runner:15.5.29';
+/** Bump the suffix whenever `runtime/` changes so existing hosts rebuild the image. */
+export const DEFAULT_NEXT_IMAGE = 'proginone-next-runner:15.5.29-r2';
 const RUNTIME_DIR = fileURLToPath(new URL('../runtime', import.meta.url));
 const DEFAULT_TIMEOUT_MS = 180_000;
 const MAX_CONSOLE_LINES = 200;
