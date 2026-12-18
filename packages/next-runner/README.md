@@ -22,7 +22,9 @@ Next.js 학습 프로젝트를 **로컬 격리 Docker 컨테이너**에서 빌�
 ```ts
 import { NextRunner } from '@proginone/next-runner';
 
-const outcome = await new NextRunner().runWithMetrics(plan); // plan.mode === 'next'
+const controller = new AbortController();
+const outcome = await new NextRunner().runWithMetrics(plan, controller.signal); // plan.mode === 'next'
+controller.abort(); // 실행 중이면 컨테이너를 종료하고 status: 'aborted'로 끝납니다
 console.log(outcome.metrics, outcome.result.observations);
 ```
 

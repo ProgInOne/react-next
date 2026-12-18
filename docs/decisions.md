@@ -239,3 +239,9 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **검증**: Next `web_task`는 `.jsx`·`.js`·`.css`·`.json`만 허용하고 루트 layout을 요구하며, `verify`가 `http` 외 체크와 참조 정답에 없는 경로를 거부합니다. 헤더는 `{ equals }` 정확 비교를 지원합니다.
 - **UI**: Next TryIt 확인은 미리보기 빌드를 반복하지 않고, 실행/확인 중 상태와 이전 결과를 정리하며, `NextRunPanel`이 공개 HTTP 기대값으로 통과/실패를 표시합니다.
 - **콘텐츠**: Next 라우트·SSR 출력·시작 코드 통과·개념 태그·오개념 연결을 고치고, 실제 Docker에서 35개 `web_task`의 참조 정답 통과와 시작 코드 실패를 전수 확인했습니다.
+
+## D-022. Next 실행 취소 — `확정`
+- 2026-12-18, Phase 4 후속.
+- **결정**: `NextRunner.runWithMetrics(plan, signal)`가 중단 신호를 받아 실행 중 컨테이너를 `docker kill`하고 `status: 'aborted'`로 끝냅니다. `/next-runs`는 작업별 `AbortController`를 두고 `DELETE /api/v1/next-runs/:id`로 취소하며, 취소된 작업은 `cancelled` 상태로 남습니다.
+- **웹**: 폴링 중단(중지 버튼·화면 이탈) 시 서버 취소를 호출해 슬롯을 반환합니다. 새 실행이 바로 429로 막히지 않습니다.
+- **검증**: 라우트 단위 테스트(취소 후 슬롯 해제)와 실제 Docker에서 1.5초 뒤 중단 시 `aborted` 및 컨테이너 잔존 없음 확인.
