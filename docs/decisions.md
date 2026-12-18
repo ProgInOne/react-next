@@ -252,3 +252,10 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **결정**: `pnpm content:check:next`가 승인된 모든 Next `web_task`에 대해 실제 `NextRunner`로 참조 정답의 필수 체크 통과와 시작 코드의 필수 체크 실패를 확인합니다. 동시 실행 수는 기본 2이고 `--concurrency`로 조절합니다.
 - **CI**: 기본 CI에는 넣지 않습니다(D-015). 대신 GitHub-hosted `workflow_dispatch` 워크플로 `Next content check`로 수동 실행합니다. self-hosted runner는 쓰지 않습니다.
 - **검증**: 35개 문제에서 참조 정답 통과·시작 코드 실패를 확인했고, 스크립트 자체는 `home-page` 1건으로 동작을 확인했습니다.
+
+## D-024. 서버 실행 전 검증과 서버 미리보기 런타임 — `확정`
+- 2026-12-18, core PR [#80](https://github.com/ProgInOne/core/pull/80)·[#81](https://github.com/ProgInOne/core/pull/81).
+- **A1**: `server-kit` `AttemptService`가 서버 러너를 호출하기 전에 항목·세트·평가 상태를 검증합니다. 종료된 세트·이미 답한 평가 문항은 서버 툴체인(Next 컨테이너 빌드)을 시작하지 않고 4xx로 끝납니다.
+- **A2**: `web-kit` `WebRun`의 `server` 값이 선택적 `useItemRuntime`을 받습니다. `PracticeItem`은 `server`에서 `beforeSubmit`을 호출하지 않고 `runResult`를 보내지 않으며, 런타임은 미리보기·튜터 표시에만 씁니다.
+- **앱 전환**: 웹 `WebLanguageKit.run`이 `web_task`의 공개 `focus: 'next'`를 `server`(미리보기 런타임 포함)로, 나머지를 `client`로 해석합니다. 서버의 resolver와 같은 기준입니다.
+- **검증**: core PR CI, 앱 typecheck·테스트 491개·build·e2e 10개, Next 사전 배포판 `0.18.0-next.20261218125902` 적용.
