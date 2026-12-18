@@ -12,7 +12,7 @@ import { z } from 'zod';
  */
 
 export interface NextRunnerLike {
-  run(plan: RunPlan): Promise<RunResult>;
+  run(plan: RunPlan, signal?: AbortSignal): Promise<RunResult>;
 }
 
 const fileSchema = z.object({
@@ -75,10 +75,11 @@ const toPlan = (request: NextRunRequest): RunPlan => {
 };
 
 interface Job {
-  status: 'running' | 'done' | 'error';
+  status: 'running' | 'done' | 'error' | 'cancelled';
   result?: RunResult;
   error?: string;
   startedAt: number;
+  controller?: AbortController;
 }
 
 const JOB_TTL_MS = 5 * 60_000;
@@ -125,11 +126,12 @@ export function nextRunRoutes(runner: NextRunnerLike) {
     }
 
     const id = randomUUID();
-    const job: Job = { status: 'running', startedAt: Date.now() };
+    const controller = new AbortController();
+    const job: Job = { status: 'running', startedAt: Date.now(), controller };
     jobs.set(id, job);
     let started: Promise<RunResult>;
     try {
-      started = runner.run(plan);
+      started = runner.run(plan, controller.signal);
     } catch {
       release();
       jobs.delete(id);
@@ -137,12 +139,16 @@ export function nextRunRoutes(runner: NextRunnerLike) {
     }
     void started
       .then((result) => {
-        job.status = 'done';
-        job.result = result;
+        if (job.status === 'running') {
+          job.status = 'done';
+          job.result = result;
+        }
       })
       .catch(() => {
-        job.status = 'error';
-        job.error = RUNNER_ERROR;
+        if (job.status === 'running') {
+          job.status = 'error';
+          job.error = RUNNER_ERROR;
+        }
       })
       .finally(() => {
         release();
@@ -165,6 +171,21 @@ export function nextRunRoutes(runner: NextRunnerLike) {
       ...(job.result === undefined ? {} : { result: job.result }),
       ...(job.error === undefined ? {} : { error: job.error }),
     });
+  });
+
+  app.delete('/:id', (c) => {
+    const id = c.req.param('id');
+    const job = jobs.get(id);
+    if (!job)
+      return c.json(
+        errorBody('NOT_FOUND', 'Next.js 실행을 찾을 수 없습니다. 다시 실행해 주세요.'),
+        404,
+      );
+    if (job.status === 'running') {
+      job.status = 'cancelled';
+      job.controller?.abort();
+    }
+    return c.json({ id, status: job.status });
   });
 
   return app;

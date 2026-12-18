@@ -163,7 +163,11 @@ function NextRunPanel({
               빌드하고 있어요…
             </>
           ) : runError ? (
-            '실행에 문제가 있어요.'
+            runError === '실행을 중지했어요.' ? (
+              '실행을 중지했어요.'
+            ) : (
+              '실행에 문제가 있어요.'
+            )
           ) : run ? (
             run.status !== 'completed' ? (
               '실행에 문제가 있어요.'

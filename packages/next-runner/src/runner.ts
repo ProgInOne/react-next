@@ -261,8 +261,8 @@ export class NextRunner {
   }
 
   /** CodeRunner entry point: the wrapped v1 result. */
-  async run(plan: RunPlan): Promise<RunResult> {
-    return (await this.runWithMetrics(plan)).result;
+  async run(plan: RunPlan, signal?: AbortSignal): Promise<RunResult> {
+    return (await this.runWithMetrics(plan, signal)).result;
   }
 
   /** `CodeRunner.runPlan` alias (server-kit's per-type server run source). */
@@ -271,15 +271,27 @@ export class NextRunner {
   }
 
   /** Runs a plan and returns the result plus Phase 3 measurements. */
-  runWithMetrics(plan: RunPlan): Promise<NextRunOutcome> {
-    const task = this.queue.then(() => this.execute(plan));
+  runWithMetrics(plan: RunPlan, signal?: AbortSignal): Promise<NextRunOutcome> {
+    const task = this.queue.then(() => {
+      if (signal?.aborted) {
+        const error = new Error('Next.js 실행이 취소되었습니다.');
+        error.name = 'AbortError';
+        throw error;
+      }
+      return this.execute(plan, signal);
+    });
     this.queue = task.catch(() => undefined);
     return task;
   }
 
-  private async execute(plan: RunPlan): Promise<NextRunOutcome> {
+  private async execute(plan: RunPlan, signal?: AbortSignal): Promise<NextRunOutcome> {
     if (plan.mode !== 'next') throw new Error('NextRunner는 mode: next 계획만 실행합니다.');
     const image = await this.ensureImage();
+    if (signal?.aborted) {
+      const error = new Error('Next.js 실행이 취소되었습니다.');
+      error.name = 'AbortError';
+      throw error;
+    }
     const root = await mkdtemp(join(tmpdir(), 'proginone-next-'));
     const srcDir = join(root, 'src');
     await mkdir(srcDir, { recursive: true });
@@ -353,13 +365,14 @@ export class NextRunner {
         this.image,
       ];
 
-      const container = await this.runContainer(args, name);
+      const container = await this.runContainer(args, name, signal);
       const hostDurationMs = Math.round(performance.now() - started);
       const report = parseReport(container.stdout, marker);
       const log = report?.log ?? container.stderr;
       const console = consoleEntries(log);
-      const status: RunResult['status'] =
-        report === null
+      const status: RunResult['status'] = container.aborted
+        ? 'aborted'
+        : report === null
           ? container.timedOut
             ? 'timeout'
             : 'crashed'
@@ -369,15 +382,17 @@ export class NextRunner {
               ? 'crashed'
               : 'error';
       const errors: RunError[] =
-        report === null
-          ? [
-              errorOf(
-                container.timedOut ? 'NextTimeout' : 'NextContainerError',
-                container.timedOut
-                  ? `${this.timeoutMs}ms 안에 Next.js 실행이 끝나지 않았습니다.`
-                  : container.stderr || 'Next.js 컨테이너가 결과를 만들지 못했습니다.',
-              ),
-            ]
+        container.aborted || report === null
+          ? container.aborted
+            ? []
+            : [
+                errorOf(
+                  container.timedOut ? 'NextTimeout' : 'NextContainerError',
+                  container.timedOut
+                    ? `${this.timeoutMs}ms 안에 Next.js 실행이 끝나지 않았습니다.`
+                    : container.stderr || 'Next.js 컨테이너가 결과를 만들지 못했습니다.',
+                ),
+              ]
           : report.status === 'build_error' || report.status === 'start_error'
             ? [
                 errorOf(
@@ -415,7 +430,7 @@ export class NextRunner {
           startMs: report?.startMs ?? 0,
           totalMs: report?.totalMs ?? 0,
           peakMemoryBytes: report?.peakMemoryBytes ?? null,
-          containerStatus: report?.status ?? 'missing',
+          containerStatus: container.aborted ? 'aborted' : (report?.status ?? 'missing'),
           hostDurationMs,
         },
         log,
@@ -428,7 +443,8 @@ export class NextRunner {
   private runContainer(
     args: string[],
     name: string,
-  ): Promise<{ timedOut: boolean; stdout: string; stderr: string }> {
+    signal?: AbortSignal,
+  ): Promise<{ timedOut: boolean; aborted: boolean; stdout: string; stderr: string }> {
     return new Promise((resolve) => {
       const child = spawn(this.docker, args, { stdio: ['ignore', 'pipe', 'pipe'] });
       let stdout = '';
@@ -441,6 +457,7 @@ export class NextRunner {
         stderr = (stderr + chunk.toString()).slice(-20_000);
       });
       let timedOut = false;
+      let aborted = false;
       let settled = false;
       let hardTimer: NodeJS.Timeout | undefined;
       const finish = (value: { timedOut: boolean; stdout: string; stderr: string }) => {
@@ -448,16 +465,27 @@ export class NextRunner {
         settled = true;
         clearTimeout(timer);
         if (hardTimer) clearTimeout(hardTimer);
-        resolve(value);
+        signal?.removeEventListener('abort', onAbort);
+        resolve({ ...value, aborted });
       };
-      const timer = setTimeout(() => {
-        timedOut = true;
+      const forceStop = () => {
         spawn(this.docker, ['kill', name], { stdio: 'ignore' });
-        hardTimer = setTimeout(() => {
+        hardTimer ??= setTimeout(() => {
           child.kill('SIGKILL');
           finish({ timedOut, stdout, stderr });
         }, 5_000);
+      };
+      const onAbort = () => {
+        if (aborted || settled) return;
+        aborted = true;
+        forceStop();
+      };
+      const timer = setTimeout(() => {
+        timedOut = true;
+        forceStop();
       }, this.timeoutMs);
+      if (signal?.aborted) onAbort();
+      else signal?.addEventListener('abort', onAbort, { once: true });
       child.on('error', (error) => {
         finish({ timedOut: false, stdout, stderr: String(error) });
       });

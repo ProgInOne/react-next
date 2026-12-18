@@ -96,6 +96,33 @@ describe('next run routes', () => {
     expect([a.status, b.status].sort()).toEqual([202, 429]);
   });
 
+  it('cancels a running job and frees the single slot', async () => {
+    let aborted = false;
+    const app = nextRunRoutes({
+      run: (_plan, signal) =>
+        new Promise<RunResult>((resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            aborted = true;
+            reject(new Error('aborted'));
+          });
+          setTimeout(() => {
+            resolve(result);
+          }, 200);
+        }),
+    });
+    const started = await request(app, '/', { method: 'POST', body: JSON.stringify(body) });
+    const { id } = (await started.json()) as { id: string };
+    const cancelled = await request(app, `/${id}`, { method: 'DELETE' });
+    expect(cancelled.status).toBe(200);
+    expect(await cancelled.json()).toMatchObject({ id, status: 'cancelled' });
+    expect(aborted).toBe(true);
+    const after = await waitForJob(app, id);
+    expect(after.status).toBe('cancelled');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const next = await request(app, '/', { method: 'POST', body: JSON.stringify(body) });
+    expect(next.status).toBe(202);
+  });
+
   it('rejects files outside src/', async () => {
     const app = nextRunRoutes({ run: () => Promise.resolve(result) });
     const res = await request(app, '/', {

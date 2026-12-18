@@ -58,7 +58,9 @@ function useNextItemRuntime(input: ItemRuntimeInput): ItemRuntime {
       const files = codeFilesOfAnswer(answer) ?? [];
       setRun(await runNextApp(files, previewChecks(exercise.spec), controller.signal));
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError')) {
+      if (e instanceof DOMException && e.name === 'AbortError') {
+        setRunError('실행을 중지했어요.');
+      } else {
         setRunError(e instanceof Error ? e.message : 'Next.js 실행에 실패했습니다.');
         onError(e);
       }
