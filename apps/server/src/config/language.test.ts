@@ -119,6 +119,26 @@ describe('runSource', () => {
   const source = runSourceFor(REACT_NEXT_LANGUAGE.runSource, 'web_task', {});
   if (source.kind !== 'client') throw new Error('the JavaScript app runs code in the browser');
 
+  it('asks for execution verification of generated find_bug_line candidates', () => {
+    const needs = REACT_NEXT_LANGUAGE.generatedVerificationNeedsRun;
+    if (!needs) throw new Error('generatedVerificationNeedsRun hook is missing');
+    expect(needs('find_bug_line', {})).toBe(true);
+    expect(needs('predict_output', { code: 'console.log(1)', answerKind: 'console' })).toBe(true);
+    expect(
+      needs('predict_output', {
+        code: 'console.log(1)',
+        answerKind: 'console',
+        expected: { kind: 'console', lines: ['1'] },
+      }),
+    ).toBe(false);
+    expect(needs('fill_blank', { mode: 'code' })).toBe(true);
+    expect(needs('fill_blank', { mode: 'text' })).toBe(false);
+    expect(needs('implement_function', {})).toBe(true);
+    expect(needs('fix_bug', {})).toBe(true);
+    expect(needs('mcq_single', {})).toBe(false);
+    expect(REACT_NEXT_LANGUAGE.registry.implementedExerciseTypes()).toContain('find_bug_line');
+  });
+
   it('runs a next web_task on the server and every other type in the browser', () => {
     expect(runSourceFor(REACT_NEXT_LANGUAGE.runSource, 'web_task', { focus: 'next' }).kind).toBe(
       'server',
