@@ -259,3 +259,10 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **A2**: `web-kit` `WebRun`의 `server` 값이 선택적 `useItemRuntime`을 받습니다. `PracticeItem`은 `server`에서 `beforeSubmit`을 호출하지 않고 `runResult`를 보내지 않으며, 런타임은 미리보기·튜터 표시에만 씁니다.
 - **앱 전환**: 웹 `WebLanguageKit.run`이 `web_task`의 공개 `focus: 'next'`를 `server`(미리보기 런타임 포함)로, 나머지를 `client`로 해석합니다. 서버의 resolver와 같은 기준입니다.
 - **검증**: core PR CI, 앱 typecheck·테스트 491개·build·e2e 10개, Next 사전 배포판 `0.18.0-next.20261218125902`로 검증한 뒤 정식 `0.18.0`을 배포해 앱을 `^0.18.0`으로 전환했습니다.
+
+## D-025. AI 생성 모의고사(D-104) 이식 — `확정`
+- 2026-12-22, JavaScript 앱 PR #83·#84·#85의 기능을 이 앱에 이식했습니다.
+- **서버**: core `MockExamService`를 생성해 `createApp({ mockExam })`으로 연결하고, 앱 확장으로 `/api/v1/generated-exercises/:id/run-plan`·`/verify`를 엽니다. 생성 후보는 학습자 본인의 `draft`만 열고, 브라우저 샌드박스가 숨김 검증 계획을 실행한 뒤 서버가 판정합니다.
+- **언어**: `generatedVerificationNeedsRun` hook을 추가해 `find_bug_line` 생성 후보도 실행 검증 대상으로 보냅니다. `predict_output.requiresRun`은 답 키가 없을 때만 참이 됩니다(생성 후보 검증).
+- **웹**: `/mock-exams`·`/mock-exams/:examId` 화면(생성 진행·검증 핸드셰이크·시험 응시·결과·신고), AI 사용량 동기화(`AiUsageSync`)를 추가했습니다. 생성 유형은 core의 8개 유형(웹 과제 제외)이라 미리보기 런타임은 기존 브라우저 런타임을 씁니다.
+- **검증**: 서버 확장 라우트·언어 hook·웹 화면·검증 핸드셰이크·AI 사용량 동기화 단위 테스트를 이식했고, 전체 테스트 516개·typecheck·lint·build·e2e 10개를 통과했습니다.

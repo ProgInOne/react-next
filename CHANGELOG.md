@@ -62,3 +62,7 @@
 - 콘텐츠: `next-app` 7단원(라우팅·컴포넌트·데이터·액션·UI·배포·통합 프로젝트), 개념 21, 문제 71.
 - 테스트: Next e2e(가짜 러너), 접근성 1, 시각 2, Next 체크·HTTP 평가 단위 테스트.
 - Phase 4 보고서와 D-017~D-020.
+
+### Phase 4 후속
+
+- AI 생성 모의고사(D-104) 이식: `/mock-exams` 목록·생성 진행·검증 핸드셰이크·응시·결과 화면, `MockExamService` 서버 연결, `/generated-exercises` 검증 라우트, `AiUsageSync`, `predict_output`/`find_bug_line` 생성 검증 규칙.

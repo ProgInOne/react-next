@@ -10,6 +10,7 @@ import { AiService } from '@proginone/server-kit/ai';
 import { ModelSelection } from '@proginone/server-kit/ai/model-selection';
 import { SettingsService } from '@proginone/server-kit/settings';
 import { EvaluatorService } from '@proginone/server-kit/tutor/evaluator';
+import { MockExamService } from '@proginone/server-kit/mock-exam';
 import { MemoryService } from '@proginone/server-kit/tutor/memory';
 import { TutorService } from '@proginone/server-kit/tutor/tutor';
 import { REACT_NEXT_APP } from '../config/app.ts';
@@ -90,6 +91,14 @@ export async function practiceApp(
     log: silentLog,
     memory,
   });
+  const mockExam = new MockExamService({
+    userDb: ctx.userDb,
+    content,
+    ai: aiService,
+    runner,
+    log: silentLog,
+    now,
+  });
   const app = createApp({
     identity: REACT_NEXT_APP,
     config: { port: 4320, mode: 'production' },
@@ -100,8 +109,9 @@ export async function practiceApp(
     content,
     practice,
     ai: { ai: aiService, tutor, memory, evaluator, keepAliveMs: 50 },
+    mockExam,
     maintenance: ctx.maintenance,
-    extensions: reactNextExtensions(),
+    extensions: reactNextExtensions({ generated: { content, userDb: ctx.userDb } }),
   });
   ctx.userDb.sqlite
     .prepare(

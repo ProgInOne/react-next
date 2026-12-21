@@ -33,6 +33,10 @@ export default defineConfig({
           name: 'web',
           environment: 'jsdom',
           include: [WEB_TESTS],
+          setupFiles: [
+            'packages/exercise-kit-ui/src/test/jsdom-setup.ts',
+            'apps/web/src/test/setup.ts',
+          ],
         },
       },
     ],
