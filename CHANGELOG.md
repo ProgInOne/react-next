@@ -66,3 +66,4 @@
 ### Phase 4 후속
 
 - AI 생성 모의고사(D-104) 이식: `/mock-exams` 목록·생성 진행·검증 핸드셰이크·응시·결과 화면, `MockExamService` 서버 연결, `/generated-exercises` 검증 라우트, `AiUsageSync`, `predict_output`/`find_bug_line` 생성 검증 규칙.
+- core `0.19.0` 적용과 모의고사 상단 메뉴(`navItems`): 헤더에 `/mock-exams` 링크를 추가했습니다(D-026).

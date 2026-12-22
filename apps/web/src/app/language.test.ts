@@ -1,6 +1,11 @@
 import { runOf } from '@proginone/web-kit/language';
 import { describe, expect, it } from 'vitest';
-import { codeLanguageKey, fenceKey, REACT_NEXT_WEB_LANGUAGE } from './language.ts';
+import {
+  codeLanguageKey,
+  fenceKey,
+  REACT_NEXT_WEB_EXTENSIONS,
+  REACT_NEXT_WEB_LANGUAGE,
+} from './language.ts';
 
 describe('REACT_NEXT_WEB_LANGUAGE', () => {
   it('resolves browser runs for React and server runs for Next web tasks', () => {
@@ -25,5 +30,9 @@ describe('REACT_NEXT_WEB_LANGUAGE', () => {
 
   it('labels the modern JavaScript course language', () => {
     expect(REACT_NEXT_WEB_LANGUAGE.codeLanguage.courseLabels['javascript']).toBe('JavaScript');
+  });
+
+  it('adds the mock exam item to the app menu', () => {
+    expect(REACT_NEXT_WEB_EXTENSIONS.navItems).toEqual([{ to: '/mock-exams', label: '모의고사' }]);
   });
 });

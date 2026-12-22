@@ -128,9 +128,13 @@ export const REACT_NEXT_WEB_LANGUAGE: WebLanguageKit = {
 };
 
 /**
- * This app's additions to the shared screens: the shortcuts of the code editor and run features.
+ * This app's additions to the shared screens: the shortcuts of the code editor and run features,
+ * and the mock exam entry in the header menu (D-104, D-025).
  */
 export const REACT_NEXT_WEB_EXTENSIONS: WebKitExtensions = {
+  // web-kit places app menu items after 복습 in both the wide and narrow header menus and marks
+  // them current on nested paths (/mock-exams/:id).
+  navItems: [{ to: '/mock-exams', label: '모의고사' }],
   shortcutItems: [
     {
       group: '학습 화면',
