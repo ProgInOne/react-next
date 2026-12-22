@@ -6,6 +6,8 @@
 
 - 상태: Phase 4(Next.js 앱 개발) 완료 — [보고서](docs/reports/phase4.md)
 - 공통 패키지: `@proginone/*`(ProgInOne/core, GitHub Packages)
+- 공통 기능 현황: [ProgInOne/core/docs/platform-changes.md](https://github.com/ProgInOne/core/blob/develop/docs/platform-changes.md) — 작업 시작 전에 확인
+- 문서 안내: [docs/README.md](docs/README.md)
 - 앱 표시 이름: ProgInOne React Next
 - 서버 포트: 4320, 웹 개발 포트: 5175
 - 데이터 폴더: `ProgInOne React Next`
