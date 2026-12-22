@@ -266,3 +266,9 @@ ProgInOne React Next 앱의 설계·운영 결정을 번호로 남깁니다.
 - **언어**: `generatedVerificationNeedsRun` hook을 추가해 `find_bug_line` 생성 후보도 실행 검증 대상으로 보냅니다. `predict_output.requiresRun`은 답 키가 없을 때만 참이 됩니다(생성 후보 검증).
 - **웹**: `/mock-exams`·`/mock-exams/:examId` 화면(생성 진행·검증 핸드셰이크·시험 응시·결과·신고), AI 사용량 동기화(`AiUsageSync`)를 추가했습니다. 생성 유형은 core의 8개 유형(웹 과제 제외)이라 미리보기 런타임은 기존 브라우저 런타임을 씁니다.
 - **검증**: 서버 확장 라우트·언어 hook·웹 화면·검증 핸드셰이크·AI 사용량 동기화 단위 테스트를 이식했고, 전체 테스트 516개·typecheck·lint·build·e2e 10개를 통과했습니다.
+
+## D-026. core `0.19.0` 적용과 모의고사 상단 메뉴 — `확정`
+- 2026-12-23, core `v0.19.0`(`AppHeader`의 `navItems` 확장, core PR [#86](https://github.com/ProgInOne/core/pull/86)).
+- **버전**: 공통 패키지를 `^0.19.0`으로 올렸습니다. core `0.19.0`의 메뉴 확장점을 사용합니다.
+- **메뉴**: `REACT_NEXT_WEB_EXTENSIONS.navItems`에 `{ to: '/mock-exams', label: '모의고사' }`를 넘겨 넓은 화면·좁은 화면 메뉴 모두에서 복습 다음에 보이게 했습니다. `/mock-exams/:id`에서도 현재 항목으로 표시됩니다.
+- **검증**: 상단 메뉴 링크 순서 테스트, 전체 테스트 518개, build·bundle gzip 207.85KB, Docker 시각 회귀 기준선 재생성 확인(학습 화면은 집중 머리글이라 차이 없음).
