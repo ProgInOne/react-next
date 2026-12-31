@@ -68,3 +68,4 @@
 - AI 생성 모의고사(D-104) 이식: `/mock-exams` 목록·생성 진행·검증 핸드셰이크·응시·결과 화면, `MockExamService` 서버 연결, `/generated-exercises` 검증 라우트, `AiUsageSync`, `predict_output`/`find_bug_line` 생성 검증 규칙.
 - core `0.19.0` 적용과 모의고사 상단 메뉴(`navItems`): 헤더에 `/mock-exams` 링크를 추가했습니다(D-026).
 - core `0.20.0` 적용: 단원 평가 결과 문항에 내 답 표시가 응답 필드 추가로 자동 적용됩니다(D-027).
+- core `0.21.0` 적용: 복습 세트의 변형 그룹 순환(`ENGINE_VERSION` 1.6.0)이 의존성 올림으로 자동 적용됩니다(D-028).
